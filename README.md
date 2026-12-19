@@ -9,6 +9,7 @@ WORL-D is an offline Windows desktop editor for novelists and worldbuilders. Wri
 **[Download WORL-D 1.2.0 for Windows x64](https://github.com/salvadorrenovell/WORL-D/raw/main/downloads/WORL-D_1.2.0_Windows_x64.zip)** directly from this repository. Do not use GitHub’s automatic source archive to install the app. Extract it and run `WORL-D-Instalar.exe`. Requires Windows x64 and .NET Framework 4.8. The installer is not publicly code-signed. Version 1.2.0 is a **test release candidate**; keep a copy of existing projects before trying it.
 
 - [Quick start (English)](QUICKSTART-EN.md)
+- [Complete user manual (English, PDF)](WORL-D_User_Manual_EN.pdf)
 - [Complete user manual (Spanish, PDF)](WORL-D_Manual_de_uso.pdf)
 - [Build instructions (English)](BUILD-EN.md) · [Compilación (Español)](COMPILAR.txt)
 

@@ -14,7 +14,7 @@ app=(root/'dist/WORL-D.exe').read_bytes()
 if not app.startswith(b'MZ') or not installer.startswith(b'MZ') or installer.count(app)!=1:
     raise SystemExit('El instalador debe contener exactamente una copia del editor compilado.')
 items={'LICENSE':(root.parent/'LICENSE').read_bytes(),'WORL-D-Instalar.exe':installer}
-for name in ('NOTICE-MIT.txt','QUICKSTART-EN.md','BUILD-EN.md'):
+for name in ('NOTICE-MIT.txt','QUICKSTART-EN.md','BUILD-EN.md','WORL-D_User_Manual_EN.pdf'):
     path=root.parent/name
     if path.is_file():items[name]=path.read_bytes()
 for folder in ["src","tools","tests","art","release"]:

@@ -65,17 +65,61 @@ internal sealed class ManuscriptImage {
         double scale=Math.Min(Math.Min(requestedWidth,availableWidth)/(double)WidthTwips,availableHeight/(double)HeightTwips);
         return new ManuscriptImage(png,Width,Height,Math.Max(1,(int)Math.Round(WidthTwips*scale)),Math.Max(1,(int)Math.Round(HeightTwips*scale)));
     }
-    internal string PictureRtf(){
+    internal string PictureRtf(){return Picture(@"\pngblip",png,Width,Height);}
+    string Picture(string encoding,byte[] data,int width,int height){
         const string hex="0123456789ABCDEF";
-        var rtf=new StringBuilder(png.Length*2+128).Append(@"{\pict\pngblip\picw").Append(Width).Append(@"\pich").Append(Height)
+        var rtf=new StringBuilder(data.Length*2+128).Append(@"{\pict").Append(encoding).Append(@"\picw").Append(width).Append(@"\pich").Append(height)
             .Append(@"\picwgoal").Append(WidthTwips).Append(@"\pichgoal").Append(HeightTwips).Append(' ');
-        for(int i=0;i<png.Length;i++){
+        for(int i=0;i<data.Length;i++){
             if(i%64==0)rtf.Append('\n');
-            rtf.Append(hex[png[i]>>4]).Append(hex[png[i]&15]);
+            rtf.Append(hex[data[i]>>4]).Append(hex[data[i]&15]);
         }
         return rtf.Append('}').ToString();
     }
     internal string InlineRtf(){return @"{\rtf1\ansi "+PictureRtf()+"}";}
+
+    [DllImport("gdiplus.dll",ExactSpelling=true)]
+    static extern uint GdipEmfToWmfBits(IntPtr emf,uint length,[Out] byte[] bytes,int mode,int flags);
+    // Older RichEdit engines can silently discard pngblip. Convert only our own decoded pixels.
+    string WindowsPicture(){
+        using(var input=new MemoryStream(png,false))
+        using(var bitmap=Image.FromStream(input))
+        using(var reference=Graphics.FromHwnd(IntPtr.Zero))
+        using(var stream=new MemoryStream()){
+            Metafile file;
+            IntPtr dc=reference.GetHdc();
+            try{file=new Metafile(stream,dc,new Rectangle(0,0,Width,Height),MetafileFrameUnit.Pixel,EmfType.EmfOnly);}
+            finally{reference.ReleaseHdc(dc);}
+            using(file){
+                using(var canvas=Graphics.FromImage(file)){
+                    canvas.PageUnit=GraphicsUnit.Pixel;
+                    canvas.FillRectangle(Brushes.White,0,0,Width,Height);
+                    canvas.DrawImage(bitmap,new Rectangle(0,0,Width,Height),0,0,Width,Height,GraphicsUnit.Pixel);
+                }
+                IntPtr handle=file.GetHenhmetafile();
+                try{
+                    uint size=GdipEmfToWmfBits(handle,0,null,8,0);
+                    if(size==0||size>MaxBytes)throw new InvalidDataException("IMAGE_WMF_SIZE");
+                    byte[] data=new byte[(int)size];
+                    if(GdipEmfToWmfBits(handle,size,data,8,0)!=size)throw new InvalidDataException("IMAGE_WMF_WRITE");
+                    return Picture(@"\wmetafile8",data,Math.Max(1,(int)Math.Round(WidthTwips*2540.0/1440)),
+                        Math.Max(1,(int)Math.Round(HeightTwips*2540.0/1440)));
+                }finally{DeleteEnhMetaFile(handle);}
+            }
+        }
+    }
+    internal string WindowsRtf(){return @"{\rtf1\ansi "+WindowsPicture()+"}";}
+    [ThreadStatic] static bool? acceptsPng;
+    internal string EditorPicture(){
+        if(Environment.OSVersion.Platform!=PlatformID.Win32NT)return PictureRtf();
+        if(!acceptsPng.HasValue){
+            using(var probe=new RichTextBox{DetectUrls=false,MaxLength=Int32.MaxValue}){
+                probe.Rtf=InlineRtf();
+                acceptsPng=ImagePositions.Text(probe)==Marker.ToString()&&ImagePositions.Read(probe).SequenceEqual(new[]{0});
+            }
+        }
+        return acceptsPng.Value?PictureRtf():WindowsPicture();
+    }
 
     // RichEdit may serialize the same bitmap as a PNG, JPEG, EMF or WMF picture.
     // A selected picture never needs to open an OLE stream or follow a reference to a file.

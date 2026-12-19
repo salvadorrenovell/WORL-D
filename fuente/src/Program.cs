@@ -13,9 +13,9 @@ using L = System.Collections.Generic.List<object>;
 
 [assembly: AssemblyTitle("WORL-D")]
 [assembly: AssemblyProduct("WORL-D")]
-[assembly: AssemblyVersion("1.2.0.0")]
-[assembly: AssemblyFileVersion("1.2.0.0")]
-[assembly: AssemblyInformationalVersion("1.2.0-dev")]
+[assembly: AssemblyVersion("1.3.9.0")]
+[assembly: AssemblyFileVersion("1.3.9.0")]
+[assembly: AssemblyInformationalVersion("1.3.9-preview.10")]
 
 namespace WorldDesktop {
 internal static class Program {
@@ -23,6 +23,7 @@ internal static class Program {
  const string UnKey=@"Software\Microsoft\Windows\CurrentVersion\Uninstall\WORL-D-Nativo";
  const string Types=@"Software\Classes\";
  static string Folder{get{return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Programs","WORL-D");}}
+ internal static string InstallPath{get{return Exe;}}
  static string Exe{get{return Path.Combine(Folder,"WORL-D.exe");}}
  static string Shortcut{get{return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs),"WORL-D.lnk");}}
  [DllImport("shell32.dll")] static extern void SHChangeNotify(int e,uint flags,IntPtr a,IntPtr b);
@@ -91,6 +92,13 @@ internal static class Program {
         });
     }
 
+    internal void RestoreExecutableOnFailure(string path,string prior){
+        rollback.Push(()=>{
+            if(prior==null)File.Delete(path);
+            else Model.Atomic(path,tmp=>File.Copy(prior,tmp),false);
+        });
+    }
+
     internal void Rollback(Exception failure){
         var errors=new System.Collections.Generic.List<Exception>{failure};
         while(rollback.Count>0){
@@ -118,13 +126,16 @@ internal static class Program {
  }
 
  static void PublishInstallation(string source,string destination,string shortcut,Action<string> createShortcut,
-        Action<InstallationChanges> register){
+        Action<InstallationChanges> register,Action verify=null){
     string id=Model.Id();
     string staging=Path.Combine(Path.GetDirectoryName(shortcut),".wd-"+id+".lnk");
     string previous=Path.Combine(Path.GetDirectoryName(shortcut),".wd-"+id+".bak");
+    string rescue=Path.Combine(Path.GetDirectoryName(destination),".wd-"+id+".restore");
     var changes=new InstallationChanges();
     bool keepBackup=false;
     try{
+        bool replacing=File.Exists(destination);
+        if(replacing)File.Copy(destination,rescue);
         createShortcut(staging);
         if(File.Exists(shortcut))File.Copy(shortcut,previous);
         changes.PublishShortcut(shortcut,staging,previous);
@@ -132,13 +143,16 @@ internal static class Program {
         Model.Atomic(destination,temporary=>{
             File.Copy(source,temporary);
             if(Model.Hash(source)!=Model.Hash(temporary))throw new IOException("La copia del ejecutable no coincide con el paquete.");
-        },true);
+        },true,null,replacing);
+        changes.RestoreExecutableOnFailure(destination,replacing?rescue:null);
+        if(Model.Hash(source)!=Model.Hash(destination))throw new IOException(Locale.T("No se pudo verificar el archivo instalado."));
+        if(verify!=null)verify();
     }catch(Exception failure){
         try{changes.Rollback(failure);}
         catch{keepBackup=true;throw;}
         throw;
     }finally{
-        foreach(string file in keepBackup?new[]{staging}:new[]{staging,previous}){
+        foreach(string file in keepBackup?new[]{staging}:new[]{staging,previous,rescue}){
             try{File.Delete(file);}catch(IOException){}catch(UnauthorizedAccessException){}
         }
     }
@@ -151,17 +165,57 @@ internal static class Program {
         Assert(ImagePositions.Text(editor)==sample,"disponibilidad de RichEdit y del texto Unicode");
     }
  }
+ internal static readonly Version Release=Assembly.GetExecutingAssembly().GetName().Version;
+ internal static string Revision {get{return Release.ToString(3);}}
+ internal static string ActionFor(Version installed){
+    if(installed==null)return "Instalar";
+    int order=installed.CompareTo(Release);
+    return order<0?"Actualizar":order==0?"Reinstalar":"Instalar versión anterior";
+ }
+ static Version Installed(){
+    if(!File.Exists(Exe))return null;
+    try{return AssemblyName.GetAssemblyName(Exe).Version;}
+    catch(BadImageFormatException){return new Version(0,0,0,0);}
+ }
+ internal static void VerifyUpgradeActions(){
+    Assert(ActionFor(null)=="Instalar"&&ActionFor(Release)=="Reinstalar"&&
+        ActionFor(new Version(1,3,8,0))=="Actualizar"&&ActionFor(new Version(1,10,0,0))=="Instalar versión anterior",
+        "comparación numérica de versiones");
+ }
+ static bool Busy(){
+    if(!File.Exists(Exe))return false;
+    foreach(var app in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(Exe))){
+        using(app){
+            try{if(String.Equals(app.MainModule.FileName,Exe,StringComparison.OrdinalIgnoreCase))return true;}
+            catch(System.ComponentModel.Win32Exception){}catch(InvalidOperationException){}
+        }
+    }
+    try{using(File.Open(Exe,FileMode.Open,FileAccess.ReadWrite,FileShare.None))return false;}
+    catch(IOException){return true;}
+ }
  static int Install(){
-    string chosen=Locale.Choose(null,true);
+    var prior=Installed();
+    var priorDigest=ProjectStorage.HashIfPresent(Exe);
+    string chosen=Locale.Choose(null,true,prior);
     if(chosen==null)return 0;
     Locale.Use(chosen);
+    if(prior!=null&&(prior>Release||prior.Major==0&&prior.Minor==0&&prior.Build==0)&&
+        MessageBox.Show(Locale.T("Se sustituirá la instalación actual. ¿Continuar?"),"WORL-D",MessageBoxButtons.YesNo,
+          MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return 0;
     VerifyRuntime();Directory.CreateDirectory(Folder);
-    using(ProjectStorage.AcquireLease(Exe))PublishInstallation(Application.ExecutablePath,Exe,Shortcut,Link,changes=>{
-        RegisterInstallation(changes);
-        changes.Register(Locale.RegistryPath,Locale.RegistryValue,chosen);
-    });
+    using(ProjectStorage.AcquireLease(Exe)){
+        while(Busy())if(MessageBox.Show(Locale.T("Guarda el trabajo y cierra WORL-D para continuar."),"WORL-D",
+            MessageBoxButtons.RetryCancel,MessageBoxIcon.Information)!=DialogResult.Retry)return 0;
+        if(!Object.Equals(prior,Installed())||ProjectStorage.HashIfPresent(Exe)!=priorDigest)throw new IOException(Locale.T("La instalación ha cambiado. Vuelve a abrir el instalador."));
+        PublishInstallation(Application.ExecutablePath,Exe,Shortcut,Link,changes=>{
+            RegisterInstallation(changes);
+            changes.Register(Locale.RegistryPath,Locale.RegistryValue,chosen);
+        },()=>{
+            if(!Release.Equals(Installed()))throw new IOException(Locale.T("No se pudo verificar el archivo instalado."));
+        });
+    }
     SHChangeNotify(0x08000000,0,IntPtr.Zero,IntPtr.Zero);
-    if(Locale.InstalledPrompt()){
+    if(Locale.InstalledPrompt(prior)){
         try{Start(Exe,"");}
         catch(System.ComponentModel.Win32Exception error){MessageBox.Show(error.Message,Locale.T("WORL-D instalado"),MessageBoxButtons.OK,MessageBoxIcon.Warning);}
     }
@@ -170,7 +224,24 @@ internal static class Program {
  static int Uninstall(){if(MessageBox.Show(Locale.T("¿Desinstalar WORL-D de este equipo? Tus archivos de novela seguirán en sus carpetas."),"WORL-D",MessageBoxButtons.YesNo)!=DialogResult.Yes)return 0;var temp=Path.Combine(Path.GetTempPath(),"wd-maintenance-"+Guid.NewGuid().ToString("N")+".exe");File.Copy(Exe,temp);Start(temp,"--finish-uninstall "+Process.GetCurrentProcess().Id);return 0;}
  static int Finish(string pid){int n;if(!Int32.TryParse(pid,out n))return 1;try{using(var old=Process.GetProcessById(n))if(!old.WaitForExit(10000))throw new IOException("Cierra WORL-D para completar la desinstalación.");}catch(ArgumentException){}using(ProjectStorage.AcquireLease(Exe)){File.Delete(Exe);File.Delete(Exe+ProjectStorage.BackupSuffix);File.Delete(Shortcut);Registry.CurrentUser.DeleteSubKeyTree(UnKey,false);Registry.CurrentUser.DeleteSubKeyTree(Types+"WORL-D.Novela",false);using(var k=Registry.CurrentUser.OpenSubKey(Types+".world",true))if(k!=null&&Convert.ToString(k.GetValue(""))=="WORL-D.Novela")k.DeleteValue("",false);using(var k=Registry.CurrentUser.OpenSubKey(Types+@".world\OpenWithProgids",true))if(k!=null)k.DeleteValue("WORL-D.Novela",false);}if(Directory.Exists(Folder)&&!Directory.EnumerateFileSystemEntries(Folder).Any())Directory.Delete(Folder);SHChangeNotify(0x08000000,0,IntPtr.Zero,IntPtr.Zero);MessageBox.Show(Locale.T("WORL-D se ha desinstalado."),"WORL-D");return 0;}
  static void Assert(bool b,string what){if(!b)throw new InvalidDataException("Comprobación fallida: "+what);}
+ internal static void VerifyFileTransaction(string folder){
+    string source=Path.Combine(folder,"src.exe"),dest=Path.Combine(folder,"dst.exe"),link=Path.Combine(folder,"qa.lnk");
+    File.WriteAllText(source,"B");
+    foreach(bool existing in new[]{false,true}){
+        if(existing){File.WriteAllText(dest,"A");File.WriteAllText(link,"L");}
+        bool rejected=false;
+        try{PublishInstallation(source,dest,link,p=>File.WriteAllText(p,"N"),changes=>{},()=>{
+            Assert(File.ReadAllText(dest)=="B","QA staging");
+            throw new InvalidDataException("forced verification failure");
+        });}catch(InvalidDataException ex){rejected=ex.Message=="forced verification failure";}
+        Assert(rejected&&File.Exists(dest)==existing&&File.Exists(link)==existing&&
+            (!existing||(File.ReadAllText(dest)=="A"&&File.ReadAllText(link)=="L")),"QA rollback");
+    }
+    PublishInstallation(source,dest,link,p=>File.WriteAllText(p,"N"),changes=>{});
+    Assert(File.ReadAllText(dest)=="B"&&File.ReadAllText(dest+".bak")=="A"&&File.ReadAllText(link)=="N","QA update");
+ }
  static void CheckInstallationRollback(string folder){
+    VerifyFileTransaction(folder);
     string scope=@"Software\WORL-D-QA-"+Model.Id(),child=scope+@"\Shell\Open";
     string incoming=Path.Combine(folder,"nuevo.exe"),current=Path.Combine(folder,"instalado.exe");
     string shortcut=Path.Combine(folder,"Prueba á.lnk");
@@ -201,6 +272,12 @@ internal static class Program {
                 existing.GetValueKind("Versión")==RegistryValueKind.DWord&&Object.Equals(existing.GetValue("Versión"),17)&&
                 absent==null,"actualización bloqueada conserva binario, acceso y valor de registro");
         }
+        failed=false;
+        try{PublishInstallation(incoming,current,shortcut,stage,update,()=>{throw new InvalidDataException("QA");});}
+        catch(InvalidDataException){failed=true;}
+        using(var key=Registry.CurrentUser.OpenSubKey(scope))
+            Assert(failed&&File.ReadAllText(current)=="binario anterior"&&File.ReadAllText(shortcut)=="acceso anterior"&&
+                Object.Equals(key.GetValue("Versión"),17),"verificación final restaura ejecutable, acceso y registro");
         PublishInstallation(incoming,current,shortcut,stage,update);
         Assert(Model.Hash(current)==Model.Hash(incoming)&&File.ReadAllText(shortcut)=="acceso nuevo"&&
             File.ReadAllText(current+ProjectStorage.BackupSuffix)=="binario anterior","actualización verificada con generación anterior");
@@ -360,7 +437,17 @@ internal static class Program {
     try{Model.Docx(book,docx);}catch(InvalidDataException){blocked=true;}
     Assert(blocked&&Model.Hash(docx)==old,"el anclaje ambiguo no sobrescribe la exportación existente");
  }
+ internal static void CheckPageBoundary(){
+    Assert(NativeType.PageEnd(25,2,25,25)==25&&NativeType.PageEnd(26,2,25,25)==25&&
+        NativeType.PageEnd(24,2,25,25)==24&&NativeType.PageEnd(12,2,12,25)==12,"PRINT_BOUNDARY");
+    foreach(int bad in new[]{-1,1,27}){
+        try{NativeType.PageEnd(bad,2,25,25);}
+        catch(InvalidDataException){continue;}
+        Assert(false,"PRINT_RANGE");
+    }
+ }
  static void CheckManuscriptImages(string folder){
+    CheckPageBoundary();
     var book=Model.New("Ilustraciones");
     var chapter=Model.Chapter("La costa","I");
     const string source="Texto antes.\n\nTexto después.";
@@ -385,7 +472,8 @@ internal static class Program {
     string path=Path.Combine(folder,"imagen.world");Model.Save(book,path,false);
     var reopened=Model.Load(path);var reopenedChapter=Model.Rows(reopened,"chapters").Single();
     using(var copy=new RichTextBox())
-    using(var page=new System.Drawing.Bitmap(640,760))
+    using(var screen=System.Drawing.Graphics.FromHwnd(IntPtr.Zero))
+    using(var page=new System.Drawing.Bitmap((int)Math.Ceiling(6.4*screen.DpiX),(int)Math.Ceiling(7.6*screen.DpiY)))
     using(var surface=System.Drawing.Graphics.FromImage(page)){
         RichDocument.LoadChapter(copy,reopenedChapter);
         var imageAt=ImagePositions.At(copy,position);
@@ -395,15 +483,18 @@ internal static class Program {
         surface.Clear(System.Drawing.Color.White);
         var print=new System.Drawing.Printing.PrintPageEventArgs(surface,bounds,
             new System.Drawing.Rectangle(0,0,640,760),null);
-        Assert(NativeType.FormatPage(copy,print,bounds,0,copy.TextLength,true)==copy.TextLength,
-            "el recorrido de impresión contiene el capítulo ilustrado completo");
+        int expected=body.Length;
+        int measured=NativeType.FormatPage(copy,print,bounds,0,expected,false);
+        int drawn=NativeType.FormatPage(copy,print,bounds,0,expected,true);
+        Assert(measured==expected&&drawn==expected&&copy.TextLength==expected,
+            "PRINT_COVERAGE "+measured+" / "+drawn+" / "+expected+" · el recorrido de impresión contiene el capítulo ilustrado completo");
         bool rendered=false;
         for(int y=0;y<page.Height&&!rendered;y+=4)
             for(int x=0;x<page.Width&&!rendered;x+=4){
                 var pixel=page.GetPixel(x,y);
                 rendered=pixel.R>200&&pixel.G<50&&pixel.B<50;
             }
-        Assert(rendered,"la impresión dibuja los píxeles de la ilustración");
+        Assert(rendered,"PRINT_PIXELS · la impresión dibuja los píxeles de la ilustración");
     }
     string docx=Path.Combine(folder,"imagen.docx");Model.Docx(reopened,docx);
     using(var zip=new ZipArchive(File.OpenRead(docx),ZipArchiveMode.Read,false)){
@@ -423,7 +514,10 @@ internal static class Program {
     }
     var layout=Model.Obj("id",Model.Id(),"wrap","wrapSquare","hfrom","column","halign","right",
         "vfrom","paragraph","y","91440","behind","0");
-    WordFloating.SetAnchor(layout,sized,body,position);
+    using(var actual=new RichTextBox()){
+        RichDocument.LoadChapter(actual,reopenedChapter);
+        WordFloating.SetAnchor(layout,ImagePositions.At(actual,position),body,position);
+    }
     Model.A(reopenedChapter,WordFloating.Key).Add(layout);
     string anchored=Path.Combine(folder,"imagen-flotante.docx");
     Model.Docx(reopened,anchored);
@@ -517,6 +611,12 @@ internal static class Program {
     try{ManuscriptReplacement.Undo(reopened);}catch(InvalidDataException){rejected=true;}
     Assert(rejected&&Model.Encode(reopened)==stale,"deshacer respeta una edición posterior en otro capítulo");
     chapters[1]["html"]=editedHtml;
+    var later=Model.A(chapters[1],"comments");
+    later.Add(Model.Obj("text","Anotación posterior","id",Model.Id()));
+    stale=Model.Encode(reopened);rejected=false;
+    try{ManuscriptReplacement.Undo(reopened);}catch(InvalidDataException){rejected=true;}
+    Assert(rejected&&Model.Encode(reopened)==stale,"deshacer protege comentarios posteriores en el segundo capítulo");
+    later.RemoveAt(later.Count-1);
     ManuscriptReplacement.Undo(reopened);
     Assert(Model.S(chapters[0],"nativeRtf")==firstRtf&&Model.S(Footnotes.Read(chapters[0]).Single(),"quote")=="Puerto"&&
         Model.Plain(Model.S(chapters[1],"html"))==second&&ManuscriptReplacement.Last(reopened)==null,"deshacer tras reabrir restaura texto, formato y anclajes");
@@ -1557,8 +1657,75 @@ internal static class Program {
         }
     }
  }
- static void SelfTest(){var dir=Path.Combine(Path.GetTempPath(),"wd-test-"+Model.Id());Directory.CreateDirectory(dir);try{Locale.Verify();Locale.VerifySetupLayout();LibraryChecks.Run(Path.Combine(dir,"biblioteca"));CheckStorage(dir);CheckIncrementalProject(dir);CheckInstallationRollback(dir);CheckRichExport(dir);CheckExplicitPageBreaks(dir);CheckFootnotes(dir);CheckManuscriptImages(dir);CheckManuscriptReview(dir);CheckWordReview(dir);CheckNarrativeModel(dir);CheckFieldBatch(dir);CheckFieldRulesAndEntryMerge(dir);CheckInteractorTypes(dir);CheckDeletedInteractorType(dir);CheckEntityTableViews(dir);Studio.CheckTableViewLayout();CheckFieldMigration(dir);CheckFieldMerge(dir);CheckFieldDeletion(dir);CheckEntryDeletion(dir);CheckNarrativeGraph();CheckRelationConstraints();CheckChapterOutline(dir);CheckEpub(dir);CheckCompilation(dir);CheckPdfOutput(dir);Studio.CheckStoryBoard();CheckManuscriptTables(dir);CheckContinuity();var p=Model.New("Verificación");Assert(Model.A(p,"chapters").Count+Model.A(p,"entries").Count+Model.A(p,"events").Count==0,"novela vacía");Assert(Catalog.Schema("Personajes").Count==26,"campos de personaje");var c=Model.Chapter("Capítulo de prueba","Parte I");c["html"]="<p>Árbol &amp; río</p>";Model.A(p,"chapters").Add(c);var a=Model.Entry("A","Personajes");var b=Model.Entry("B","Lugares");Model.A(p,"entries").Add(a);Model.A(p,"entries").Add(b);Model.Fields(a)["Lugar de origen"]=Model.S(b,"id");Model.A(a,"chapters").Add(Model.S(c,"id"));p["datoDesconocido"]="Conservar";string path=Path.Combine(dir,"prueba.world");Model.Save(p,path,false);var second=Model.Load(path);Assert(Model.Encode(second)==Model.Encode(p),"ida y vuelta de JSON");Assert(Model.Related(p,a,b)&&Model.Related(p,c,a),"relaciones");Assert(Model.Plain(Model.S(c,"html"))=="Árbol & río","Unicode y entidades");p["name"]="Versión posterior";Model.Save(p,path,true);Assert(Model.S(Model.Load(path+".bak"),"name")=="Verificación","respaldo anterior");Model.Docx(p,path+".docx");using(var z=new ZipArchive(File.OpenRead(path+".docx"),ZipArchiveMode.Read,false))Assert(z.GetEntry("word/document.xml")!=null,"exportación DOCX");using(var edit=new RichTextBox()){edit.Text="Texto del motor nativo";string rtf=edit.Rtf;edit.Clear();edit.Rtf=rtf;Assert(edit.Text=="Texto del motor nativo","RichEdit RTF");}using(var studio=new Studio(null)){Assert(studio.Text=="WORL-D","arranque sin novela");studio.CheckProjectSearch(p,a,b);studio.CheckNavigation();studio.CheckNavigator();studio.CheckLivePage();studio.CheckNativePdf(dir);}}finally{Directory.Delete(dir,true);}}
- [STAThread] static int Main(string[] args){AppContext.SetSwitch("Switch.System.Windows.Forms.DoNotLoadLatestRichEditControl",false);VerificationMode=args.Any(value=>value.StartsWith("--verify",StringComparison.Ordinal)||value=="--self-test");Locale.Initialize(VerificationMode);StudioPalette.Initialize(VerificationMode);Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);try{
+ static void CheckRichMedia(string dir){
+    var failures=new System.Collections.Generic.List<Exception>();
+    try{CheckManuscriptImages(dir);}catch(Exception ex){failures.Add(ex);}
+    try{CheckManuscriptTables(dir);}catch(Exception ex){failures.Add(ex);}
+    if(failures.Count!=0)throw new AggregateException("RichMedia",failures);
+ }
+ static void SelfTest(){
+    var dir=Path.Combine(Path.GetTempPath(),"wd-test-"+Model.Id());
+    Directory.CreateDirectory(dir);
+    var failures=new System.Collections.Generic.List<Exception>();
+    Action<string,Action> check=(name,action)=>{
+        try{action();}
+        catch(Exception ex){failures.Add(new InvalidDataException(name,ex));}
+    };
+    try{
+        check("Locale.Verify",()=>Locale.Verify());
+        check("VerifyUpgradeActions",()=>VerifyUpgradeActions());
+        check("Locale.VerifySetupLayout",()=>Locale.VerifySetupLayout());
+        check("LibraryChecks.Run",()=>LibraryChecks.Run(Path.Combine(dir,"biblioteca")));
+        check("CheckStorage",()=>CheckStorage(dir));
+        check("CheckIncrementalProject",()=>CheckIncrementalProject(dir));
+        check("CheckInstallationRollback",()=>CheckInstallationRollback(dir));
+        check("CheckRichExport",()=>CheckRichExport(dir));
+        check("CheckExplicitPageBreaks",()=>CheckExplicitPageBreaks(dir));
+        check("CheckFootnotes",()=>CheckFootnotes(dir));
+        check("CheckRichMedia",()=>CheckRichMedia(dir));
+        check("CheckManuscriptReview",()=>CheckManuscriptReview(dir));
+        check("CheckWordReview",()=>CheckWordReview(dir));
+        check("CheckNarrativeModel",()=>CheckNarrativeModel(dir));
+        check("CheckFieldBatch",()=>CheckFieldBatch(dir));
+        check("CheckFieldRulesAndEntryMerge",()=>CheckFieldRulesAndEntryMerge(dir));
+        check("CheckInteractorTypes",()=>CheckInteractorTypes(dir));
+        check("CheckDeletedInteractorType",()=>CheckDeletedInteractorType(dir));
+        check("CheckEntityTableViews",()=>CheckEntityTableViews(dir));
+        check("Studio.CheckTableViewLayout",()=>Studio.CheckTableViewLayout());
+        check("CheckFieldMigration",()=>CheckFieldMigration(dir));
+        check("CheckFieldMerge",()=>CheckFieldMerge(dir));
+        check("CheckFieldDeletion",()=>CheckFieldDeletion(dir));
+        check("CheckEntryDeletion",()=>CheckEntryDeletion(dir));
+        check("CheckNarrativeGraph",()=>CheckNarrativeGraph());
+        check("CheckRelationConstraints",()=>CheckRelationConstraints());
+        check("CheckChapterOutline",()=>CheckChapterOutline(dir));
+        check("CheckEpub",()=>CheckEpub(dir));
+        check("CheckCompilation",()=>CheckCompilation(dir));
+        check("CheckPdfOutput",()=>CheckPdfOutput(dir));
+        check("Studio.CheckStoryBoard",()=>Studio.CheckStoryBoard());
+        check("CheckContinuity",()=>CheckContinuity());
+        check("CheckProjectSession",()=>CheckProjectSession(dir,check));
+        if(failures.Count!=0)throw new AggregateException("WORL-D",failures);
+    }finally{Directory.Delete(dir,true);}
+ }
+ static void CheckProjectSession(string dir,Action<string,Action> check){
+    var p=Model.New("Verificación");Assert(Model.A(p,"chapters").Count+Model.A(p,"entries").Count+Model.A(p,"events").Count==0,"novela vacía");Assert(Catalog.Schema("Personajes").Count==26,"campos de personaje");var c=Model.Chapter("Capítulo de prueba","Parte I");c["html"]="<p>Árbol &amp; río</p>";Model.A(p,"chapters").Add(c);var a=Model.Entry("A","Personajes");var b=Model.Entry("B","Lugares");Model.A(p,"entries").Add(a);Model.A(p,"entries").Add(b);Model.Fields(a)["Lugar de origen"]=Model.S(b,"id");Model.A(a,"chapters").Add(Model.S(c,"id"));p["datoDesconocido"]="Conservar";string path=Path.Combine(dir,"prueba.world");Model.Save(p,path,false);var second=Model.Load(path);Assert(Model.Encode(second)==Model.Encode(p),"ida y vuelta de JSON");Assert(Model.Related(p,a,b)&&Model.Related(p,c,a),"relaciones");Assert(Model.Plain(Model.S(c,"html"))=="Árbol & río","Unicode y entidades");p["name"]="Versión posterior";Model.Save(p,path,true);Assert(Model.S(Model.Load(path+".bak"),"name")=="Verificación","respaldo anterior");Model.Docx(p,path+".docx");using(var z=new ZipArchive(File.OpenRead(path+".docx"),ZipArchiveMode.Read,false))Assert(z.GetEntry("word/document.xml")!=null,"exportación DOCX");using(var edit=new RichTextBox()){edit.Text="Texto del motor nativo";string rtf=edit.Rtf;edit.Clear();edit.Rtf=rtf;Assert(edit.Text=="Texto del motor nativo","RichEdit RTF");}using(var studio=new Studio(null)){Assert(studio.Text=="WORL-D","arranque sin novela");check("CheckProjectSearch",()=>studio.CheckProjectSearch(p,a,b));check("CheckNavigation",studio.CheckNavigation);check("CheckNavigator",studio.CheckNavigator);check("CheckLivePage",studio.CheckLivePage);check("CheckNativePdf",()=>studio.CheckNativePdf(dir));}
+ }
+ internal static void PerformanceSample(string file){
+    var project=Model.New("QA");
+    var paragraph=String.Join(" ",Enumerable.Repeat("Un libro de la saga.",40));
+    var body=String.Join("\n",Enumerable.Repeat(paragraph,5));
+    for(int i=1;i<=150;i++){
+        var c=Model.Chapter("QA "+i,"QA "+((i-1)/10+1));
+        c["html"]=Model.Html(body);
+        Model.A(project,"chapters").Add(c);
+        var entry=Model.Entry("QA "+i,"Personajes");
+        Model.A(entry,"chapters").Add(Model.S(c,"id"));
+        Model.A(project,"entries").Add(entry);
+    }
+    Model.Save(project,file,false);
+ }
+ [STAThread] static int Main(string[] args){AppContext.SetSwitch("Switch.System.Windows.Forms.DoNotLoadLatestRichEditControl",false);VerificationMode=args.Any(value=>value.StartsWith("--verify",StringComparison.Ordinal)||value=="--self-test");Locale.Initialize(VerificationMode);StudioPalette.Initialize(VerificationMode);if(args.Length==2&&args[0]=="--verify-layout")Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);try{
  if(args.Length==2&&args[0]=="--verify-research"){
     try{File.WriteAllText(args[1],"",Encoding.UTF8);Studio.VerifyResearch(args[1]);return 0;}
     catch(Exception error){File.AppendAllText(args[1],error.ToString(),Encoding.UTF8);return 1;}
@@ -1576,7 +1743,7 @@ internal static class Program {
     try{
         Directory.CreateDirectory(folder);
         string copy=Path.Combine(folder,"corpus.world");
-        File.Copy(args[1],copy);
+        if(args[1]=="--sample")PerformanceSample(copy);else File.Copy(args[1],copy);
         using(var studio=new Studio(null))studio.VerifyPerformance(copy,args[2]);
         return 0;
     }catch(Exception error){File.WriteAllText(args[2]+".error.txt",error.ToString(),Encoding.UTF8);return 1;}
@@ -1600,7 +1767,42 @@ internal static class Program {
     catch(Exception error){File.WriteAllText(args[1],error.ToString(),Encoding.UTF8);return 1;}
     finally{if(Directory.Exists(folder))Directory.Delete(folder,true);}
  }if(args.Length==2&&args[0]=="--verify-layout"){
-    try{using(var studio=new Studio(null))studio.VerifyWorkspace(args[1]);return 0;}
+    try{
+        Directory.CreateDirectory(args[1]);
+        var failureLog=Path.Combine(args[1],"callback.txt");
+        Exception callback=null;
+        Application.ThreadException+=(sender,e)=>{
+            if(callback==null)callback=e.Exception;
+            try{File.AppendAllText(failureLog,e.Exception.ToString()+Environment.NewLine,Encoding.UTF8);}catch(IOException){}
+        };
+        Action<string> stage=value=>File.WriteAllText(Path.Combine(args[1],"fase.txt"),value);
+        stage("UI_START");
+        Exception failure=null;
+        bool completed=false;
+        using(var studio=new Studio(null)){
+            studio.StartPosition=FormStartPosition.Manual;
+            studio.Bounds=Screen.PrimaryScreen.WorkingArea;
+            studio.Shown+=(sender,e)=>studio.BeginInvoke(new Action(()=>{
+                try{
+                    stage("UI_CHECK");
+                    studio.VerifyWorkspace(args[1]);
+                    completed=true;
+                }catch(Exception error){failure=error;}
+                finally{
+                    stage("UI_CLOSE");
+                    studio.CloseVerification();
+                }
+            }));
+            studio.FormClosed+=(sender,e)=>stage("UI_CLOSED");
+            Application.Run(studio);
+            stage("UI_DISPOSE");
+        }
+        stage("UI_EXIT");
+        if(failure!=null)throw new InvalidOperationException("VerifyWorkspace",failure);
+        if(!completed)throw new InvalidOperationException("UI_INTERRUPTED");
+        if(callback!=null)throw new InvalidOperationException("UI_CALLBACK",callback);
+        return 0;
+    }
     catch(Exception error){Directory.CreateDirectory(args[1]);File.WriteAllText(Path.Combine(args[1],"error.txt"),error.ToString(),Encoding.UTF8);return 1;}
  }if(args.Length==2&&args[0]=="--verify"){try{SelfTest();File.WriteAllText(args[1],"OK: pruebas del proyecto, editor e intercambio.",Encoding.UTF8);return 0;}catch(Exception error){File.WriteAllText(args[1],error.ToString(),Encoding.UTF8);return 1;}}if(args.Length==1&&args[0]=="--install")return Install();if(args.Length==1&&args[0]=="--uninstall")return Uninstall();if(args.Length==2&&args[0]=="--finish-uninstall")return Finish(args[1]);if(args.Length==1&&args[0]=="--self-test"){SelfTest();MessageBox.Show(Locale.T("Comprobaciones superadas."),"WORL-D");return 0;}Application.Run(new Studio(args.Length==1?args[0]:null));return 0;}catch(Exception ex){if(args.Length==1&&args[0]=="--install"){try{File.WriteAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"instalacion.txt"),ex.ToString(),Encoding.UTF8);}catch(IOException){}catch(UnauthorizedAccessException){}}MessageBox.Show(ex.Message,"WORL-D",MessageBoxButtons.OK,MessageBoxIcon.Error);return 1;}}
 }

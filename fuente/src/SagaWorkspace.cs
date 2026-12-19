@@ -42,14 +42,17 @@ internal partial class Studio {
             RefreshInspector();
         }
     }
-    void ShareChanges(){
+    void ShareChanges(bool bodyOnly){
         if(saga==null)return;
-        saga.Publish(book);
+        // The text buffer is local to this volume. Only structural edits can
+        // replace collections shared by the other volumes.
+        if(!bodyOnly)saga.Publish(book);
         foreach(var other in Editors){
             if(other==this)continue;
+            bool firstEdit=!other.dirty;
             other.editRevision++;other.dirty=true;other.pendingUniverse=true;
             other.undoRelation=null;other.lastFieldBatch=null;other.continuityIndex=null;other.continuityBook=null;
-            other.UpdateStatus();
+            if(firstEdit||!bodyOnly)other.UpdateStatus();
         }
         var root=RootStudio;
         if(root.path!=null&&!root.recovery.Enabled)root.recovery.Start();

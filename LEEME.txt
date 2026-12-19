@@ -1,18 +1,39 @@
-WORL-D   /   Windows x64   /   Candidata 1.2.0   /   GPL-3.0-only
+WORL-D   /   Windows x64   /   1.3.9   /   GPL-3.0-only
 
 INSTALACIÓN
 1. Guarda tus proyectos y cierra las ventanas de WORL-D.
 2. Pulsa con el botón derecho sobre el ZIP y elige «Extraer todo».
    Usa una carpeta nueva. Abre esa carpeta en el Explorador.
 3. Ejecuta WORL-D-Instalar.exe con tu cuenta habitual. Elige el idioma y
-   pulsa Instalar. El editor ya está compilado. Requiere .NET Framework 4.8
+   confirma la operación y la versión de destino. El editor ya está compilado. Requiere .NET Framework 4.8
    de Windows, sin SDK ni descarga de componentes durante la instalación.
    Esta compilación no tiene firma pública de editor.
 4. Abre WORL-D desde el asistente o el menú Inicio. Pulsa Nueva novela
    o Nueva saga. Para la saga, escribe primero su nombre y después el del
    primer libro. Elige la carpeta de destino del archivo .world.
-5. Abre WORL-D_Manual_de_uso.pdf para consultar el índice interactivo.
+5. Abre manuals/WORL-D_es.pdf. La carpeta manuals contiene ocho idiomas.
    El Taller narrativo se abre con Ctrl + Mayús + T.
+
+NOVEDADES
+Consulta NOVEDADES-CHANGES.txt como suplemento del manual. Prueba Ctrl+J
+para cambiar de capítulo y Ctrl+F1 para plegar o mostrar la cinta.
+
+INICIO DE COMPATIBILIDAD
+Si tras instalar falla la nueva interfaz, cierra el programa y ejecuta
+Abrir_compatibilidad.cmd desde la carpeta extraída. Esta opción inicia el
+mismo ejecutable con los controles alternativos para esa sesión.
+
+DIAGNÓSTICO OPCIONAL EN WINDOWS
+Tras la instalación, cierra WORL-D y ejecuta Diagnostico_Windows.cmd desde la
+carpeta extraída. Oculta información privada antes de continuar. Durante la
+prueba deja libre la pantalla. Se generan capturas y resultados en una nueva
+carpeta temporal local. No se envían archivos. Al finalizar se abre la carpeta.
+Consulta resumen.txt y cada matriz.csv. En rendimiento.csv encontrarás
+mediciones en milisegundos y memoria en bytes. Las pruebas usan datos
+temporales. No muevas las ventanas durante la captura.
+Los resultados dependen del monitor,
+del escalado y de las fuentes disponibles. No sustituyen la prueba manual
+de instalación con una versión anterior.
 
 ANTES DE MIGRAR
 Haz una copia de tu carpeta de trabajo, incluidos los medios y el historial.
@@ -29,14 +50,12 @@ Comprobar_interfaz genera capturas en los tres temas. Conserva los informes
 si se produce un fallo. Estas pruebas no requieren compilar el proyecto.
 
 ALCANCE
-Se han comprobado el empaquetado, la reproducción de los binarios, modelos,
-formatos y recorridos gráficos adaptados en Linux. Siguen pendientes las
-pruebas nativas en Windows, la instalación sin red en un equipo limpio, una
-sesión de doce horas, la accesibilidad con lector de pantalla y la validación
-con proyectos auténticos de Scrivener y aplicaciones externas de destino.
-La carpeta Validacion contiene los resultados disponibles. Para usar el
-programa no necesitas abrir fuente ni ejecutar instrucciones de COMPILAR.
+El editor superó 9 de 9 bloques en Windows x64 a 3840 × 2160 y 225 %.
+Se han probado la actualización y la instalación limpia. No se certifican
+la instalación sin red, las sesiones de doce horas, los lectores de pantalla
+ni la interoperabilidad con todas las aplicaciones externas.
+El identificador interno 1.3.9-preview.10 corresponde al binario probado.
 
 LICENCIA
-WORL-D 1.2.0 se distribuye bajo GPLv3 (solo version 3). Consulta LICENSE.
+WORL-D 1.3.9 se distribuye bajo GPLv3 (solo version 3). Consulta LICENSE.
 NOTICE-MIT.txt conserva el aviso del codigo previamente publicado bajo MIT.

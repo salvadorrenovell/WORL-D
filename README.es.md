@@ -6,7 +6,15 @@ WORL-D es un editor de escritorio para Windows que funciona sin conexión. Puede
 
 ## Descarga e instalación
 
-**[Descarga WORL-D 1.2.0 para Windows x64](https://github.com/salvadorrenovell/WORL-D/raw/main/downloads/WORL-D_1.2.0_Windows_x64.zip)** directamente desde este repositorio. El archivo automático de código fuente de GitHub no sirve para instalar la aplicación. Extráelo y ejecuta `WORL-D-Instalar.exe`. Requiere Windows x64 y .NET Framework 4.8. El instalador no lleva firma pública de editor. La 1.2.0 es una **versión candidata para pruebas**: guarda una copia de tus proyectos antes de probarla.
+**[Descarga WORL-D 1.3.9 para Windows x64](https://github.com/salvadorrenovell/WORL-D/raw/main/downloads/WORL-D_1.3.9_Windows_x64.zip)** directamente desde este repositorio. El archivo automático de código fuente de GitHub no sirve para instalar la aplicación. Extráelo y ejecuta `WORL-D-Instalar.exe`. Requiere Windows x64 y .NET Framework 4.8. El instalador no lleva firma pública de editor. Guarda una copia de tus proyectos antes de actualizar. El ejecutable probado conserva el identificador interno `1.3.9-preview.10`.
+
+[SHA-256 del ZIP](downloads/WORL-D_1.3.9_SHA256.txt) · [Novedades](NOVEDADES-CHANGES.txt)
+
+## Manuales de uso en PDF
+
+[Español](manuals/WORL-D_es.pdf) · [English](manuals/WORL-D_en.pdf) · [Français](manuals/WORL-D_fr.pdf) · [Italiano](manuals/WORL-D_it.pdf) · [हिन्दी](manuals/WORL-D_hi.pdf) · [日本語](manuals/WORL-D_ja.pdf) · [简体中文](manuals/WORL-D_zh-Hans.pdf) · [繁體中文](manuals/WORL-D_zh-Hant.pdf)
+
+El ZIP incluye estas ocho guías en la carpeta `manuals`.
 
 - [Manual completo de uso (Español, PDF)](WORL-D_Manual_de_uso.pdf)
 - [Manual completo de uso (English, PDF)](WORL-D_User_Manual_EN.pdf)

@@ -832,40 +832,82 @@ internal partial class Studio {
             }
             return sb.ToString();
         }
-        internal void VerifyRichPassages(D node){
-            var original=PassageState(node);
-            using(var box=new RichTextBox{DetectUrls=false}){
-                box.Text="Antes\n";box.Select(box.TextLength,0);
-                ManuscriptTables.Insert(box,1,2,new BookPage(volume));
-                box.SelectedText="Sol";
+        static ManuscriptTables.Row VerifyTableRow(string value,string stage){
+            var rows=ManuscriptTables.Rows(value);
+            if(rows.Count!=1||rows[0].Stops.Length!=2)
+                throw new InvalidDataException(stage+" rows="+rows.Count);
+            return rows[0];
+        }
+        void VerifyTablePassage(D node){
+            // Use the same insertion and RTF round trip as the manuscript.
+            var book=Model.New("QA");var test=Model.Chapter("QA","");
+            Model.A(book,"chapters").Add(test);
+            const string before="Antes\n";
+            test["html"]=Model.Html(before+"Después");
+            ManuscriptReplacement.ApplyTable(book,test,before.Length,0,1,2);
+            using(var box=new RichTextBox{DetectUrls=false,MaxLength=Int32.MaxValue}){
+                RichDocument.LoadChapter(box,test);
+                var initial=VerifyTableRow(ManuscriptTables.Text(box),"TABLE_LOAD");
+                box.Select(initial.CellStart(0),0);box.SelectedText="Sol";
                 string source=ManuscriptTables.Text(box);
+                var row=VerifyTableRow(source,"TABLE_INPUT");
+                int start=row.CellStart(0);
+                if(source.Substring(start,row.Stops[0]-start)!="Sol")throw new InvalidDataException("TABLE_TEXT");
                 node["nativeRtf"]=box.Rtf;node["html"]=Model.Html(source);
-                int start=ManuscriptTables.Rows(source).Single().CellStart(0);
                 Read(new List<D>{node});SelectPassage(0,start,0,start+3);ReplacePassage("Luna");
-                if(!Draft.Text(node).Contains("Luna")||ManuscriptTables.Rows(Draft.Text(node)).Single().Stops.Length!=2)
-                    throw new InvalidDataException("Table cell replacement");
+                VerifyTableRow(Draft.Text(node),"TABLE_REPLACE");
+                if(Draft.Text(node)!=source.Remove(start,3).Insert(start,"Luna"))throw new InvalidDataException("TABLE_CHANGED");
                 UndoPassage();
-                int emptyCell=ManuscriptTables.Rows(source).Single().CellStart(1);
+                if(Draft.Text(node)!=source)throw new InvalidDataException("TABLE_UNDO");
+                int emptyCell=row.CellStart(1);
                 SelectPassage(0,emptyCell,0,emptyCell,true);ReplacePassage("Mar");
-                if(Draft.Text(node)!=source.Insert(emptyCell,"Mar"))throw new InvalidDataException("Empty cell insertion");
+                if(Draft.Text(node)!=source.Insert(emptyCell,"Mar"))throw new InvalidDataException("TABLE_EMPTY");
                 UndoPassage();
-                box.Clear();box.Text="Antes ";
-                using(var bitmap=new Bitmap(24,18))using(var stream=new MemoryStream()){
-                    bitmap.SetPixel(3,3,Color.Navy);bitmap.Save(stream,System.Drawing.Imaging.ImageFormat.Png);stream.Position=0;
-                    box.Select(box.TextLength,0);box.SelectedRtf=ManuscriptImage.FromRaster(stream).InlineRtf();
-                }
-                source=ManuscriptTables.Text(box);
-                int image=ImagePositions.Read(box).Single();
+                if(Draft.Text(node)!=source)throw new InvalidDataException("TABLE_EMPTY_UNDO");
+            }
+        }
+        void VerifyImagePassage(D node){
+            // Never reuse a table's RichEdit buffer for an OLE object.
+            var book=Model.New("QA");var test=Model.Chapter("QA","");
+            Model.A(book,"chapters").Add(test);
+            const string text="Antes  final";const int image=6;
+            test["html"]=Model.Html(text);
+            using(var bitmap=new Bitmap(24,18))using(var stream=new MemoryStream()){
+                using(var g=Graphics.FromImage(bitmap))g.Clear(Color.White);
+                bitmap.SetPixel(3,3,Color.Navy);bitmap.Save(stream,System.Drawing.Imaging.ImageFormat.Png);stream.Position=0;
+                ManuscriptReplacement.ApplyImage(book,test,image,0,ManuscriptImage.FromRaster(stream));
+            }
+            using(var box=new RichTextBox{DetectUrls=false,MaxLength=Int32.MaxValue}){
+                RichDocument.LoadChapter(box,test);
+                string source=ManuscriptTables.Text(box);
+                var positions=ImagePositions.Read(box);
+                if(positions.Length!=1||positions[0]!=image||source!=text.Insert(image,ManuscriptImage.Marker.ToString()))
+                    throw new InvalidDataException("IMAGE_READ count="+positions.Length);
                 var layout=Model.Obj("id",Model.Id());
                 WordFloating.SetAnchor(layout,ImagePositions.At(box,image),source,image);
                 node[WordFloating.Key]=new L{layout};node["nativeRtf"]=box.Rtf;node["html"]=Model.Html(source);
                 Read(new List<D>{node});SelectPassage(0,0,0,5);ReplacePassage("Después");
-                if(Footnotes.Locate(Draft.Text(node),Model.Rows(node,WordFloating.Key).Single())!=image+2)
-                    throw new InvalidDataException("Floating image moved");
+                var anchors=Model.Rows(node,WordFloating.Key).ToList();
+                if(anchors.Count!=1||Footnotes.Locate(Draft.Text(node),anchors[0])!=image+2)
+                    throw new InvalidDataException("IMAGE_ANCHOR count="+anchors.Count);
                 UndoPassage();
+                if(Draft.Text(node)!=source)throw new InvalidDataException("IMAGE_UNDO");
             }
-            foreach(var key in PassageKeys)if(original.ContainsKey(key))node[key]=original[key];else node.Remove(key);
-            Read(new List<D>{node});
+        }
+        internal void VerifyRichPassages(D node){
+            Flush();
+            var original=PassageState(node);var failures=new List<Exception>();
+            foreach(var kind in new[]{"TABLE","IMAGE"}){
+                try{
+                    if(kind=="TABLE")VerifyTablePassage(node);else VerifyImagePassage(node);
+                }catch(Exception error){failures.Add(new InvalidDataException("RICH_"+kind,error));}
+                finally{
+                    ResetPassage();undoPassage=null;
+                    foreach(var key in PassageKeys)if(original.ContainsKey(key))node[key]=original[key];else node.Remove(key);
+                    Read(new List<D>{node});
+                }
+            }
+            if(failures.Count>0)throw new AggregateException("VerifyRichPassages",failures);
         }
         void EditSelection(){EditSelection(null);}
         void EditSelection(string initial){

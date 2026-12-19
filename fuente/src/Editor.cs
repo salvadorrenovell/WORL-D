@@ -85,6 +85,22 @@ internal sealed class ManuscriptReplacement {
         return result;
     }
     static string Stamp(D state){
+        // Native RTF can be created after comments or roles. Always use the same field order.
+        return OrderedStamp(Snapshot(state));
+    }
+    static bool MatchesJournal(D chapter,D record){
+        string expected=Model.S(record,"after");
+        if(Stamp(chapter)==expected)return true;
+        // Older builds appended the newly created RTF field last. Compare every
+        // tracked value in that historical order, without changing the chapter.
+        var before=(D)record["before"];
+        if(before.ContainsKey("nativeRtf")||!chapter.ContainsKey("nativeRtf"))return false;
+        var legacy=new D();
+        foreach(string key in Keys)if(key!="nativeRtf"&&chapter.ContainsKey(key))legacy[key]=chapter[key];
+        legacy["nativeRtf"]=chapter["nativeRtf"];
+        return OrderedStamp(legacy)==expected;
+    }
+    static string OrderedStamp(D state){
         using(var sha=SHA256.Create())return Convert.ToBase64String(sha.ComputeHash(Encoding.UTF8.GetBytes(Model.Encode(state))));
     }
     static void Write(D chapter,D state){
@@ -231,15 +247,22 @@ internal sealed class ManuscriptReplacement {
         var chapters=Model.Rows(book,"chapters").ToArray();
         if(!chapters.Contains(chapter))throw new InvalidDataException(Locale.T("El capítulo ya no está en la novela."));
         using(var draft=CreateEditor()){
-            LoadDraft(draft,chapter,draft.Rtf);
+            string emptyRtf=draft.Rtf;LoadDraft(draft,chapter,emptyRtf);
             string source=ImagePositions.Text(draft),marker=ManuscriptImage.Marker.ToString();
             if(start<0||start>source.Length-length||length<0||length>1||SplitsPair(source,start)||
                 length==1&&source[start]!=ManuscriptImage.Marker)
                 throw new InvalidDataException(Locale.T("Selecciona el cursor o una sola imagen."));
-            draft.Select(start,length);draft.SelectedRtf=image.InlineRtf();
-            string result=ImagePositions.Text(draft);
-            if(result!=source.Remove(start,length).Insert(start,marker)||!ImagePositions.Read(draft).Contains(start))
-                throw new InvalidDataException(Locale.T("El editor no pudo insertar la imagen en esta posición."));
+            string expected=source.Remove(start,length).Insert(start,marker);
+            string result=null;
+            // Each attempt starts from the original chapter. Nothing is committed until the RTF round trip succeeds.
+            for(int attempt=0;attempt<2;attempt++){
+                if(attempt!=0)LoadDraft(draft,chapter,emptyRtf);
+                draft.Select(start,length);
+                draft.SelectedRtf=attempt==0?image.InlineRtf():image.WindowsRtf();
+                result=ImagePositions.Text(draft);
+                if(result==expected&&ImagePositions.Read(draft).Contains(start))break;
+                if(attempt==1)throw new InvalidDataException((result==expected?"IMAGE_OBJECT ":result.Length!=expected.Length?"IMAGE_LENGTH ":"IMAGE_POSITION ")+Locale.T("El editor no pudo insertar la imagen en esta posición."));
+            }
             var state=BuildState(draft,chapter,new[]{new Hit(chapter,source,start,length)},marker,source,result);
             draft.Rtf=(string)state["nativeRtf"];
             if(ImagePositions.Text(draft)!=result||!ImagePositions.Read(draft).Contains(start))
@@ -258,8 +281,9 @@ internal sealed class ManuscriptReplacement {
             string source=ImagePositions.Text(draft);
             if(start<0||length<0||start>source.Length-length||SplitsPair(source,start))
                 throw new InvalidDataException(Locale.T("Selecciona una posición válida del manuscrito."));
+            draft.Select(start,length);
             if(length==0)ManuscriptTables.Insert(draft,rows,columns,new BookPage(book));
-            else{draft.Select(start,length);draft.SelectedText="";}
+            else draft.SelectedText="";
             string result=ImagePositions.Text(draft);
             int inserted=result.Length-source.Length+length;
             if(inserted<0||String.CompareOrdinal(source,0,result,0,start)!=0||
@@ -297,7 +321,7 @@ internal sealed class ManuscriptReplacement {
         var records=Model.Rows(operation,"chapters").ToArray();
         foreach(var record in records){
             D chapter;
-            if(!chapters.TryGetValue(Model.S(record,"id"),out chapter)||Stamp(Snapshot(chapter))!=Model.S(record,"after"))
+            if(!chapters.TryGetValue(Model.S(record,"id"),out chapter)||!MatchesJournal(chapter,record))
                 throw new InvalidDataException(Locale.T("Un capítulo afectado tiene cambios posteriores. Se conserva el estado actual."));
         }
         foreach(var record in records)Write(chapters[Model.S(record,"id")],(D)record["before"]);
@@ -797,16 +821,51 @@ internal partial class Studio {
         };
         track.ClientSizeChanged+=(s,e)=>adjustTrack();pager.TextChanged+=(s,e)=>adjustTrack();
         deskArea.Controls.Add(track);desk.CountChanged=(n,t)=>{previous.Enabled=n>1;following.Enabled=n<t;pager.Text=Locale.F("Página {0} de {1}    ·    {2} %", n, t, desk.ZoomPercent);};
-        text.TextChanged+=(s,e)=>{if(!mute&&inspector.Visible&&drawerMode.SelectedIndex==0){inspectorIdle.Stop();inspectorIdle.Start();}};
+
         page.Controls.Add(deskArea);page.Controls.SetChildIndex(deskArea,0);deskArea.Visible=false;
         text.SelectionChanged+=(s,e)=>{FormatState();UpdateEditingCommands();};text.TextChanged+=(s,e)=>UpdateEditingCommands();
     }
     Panel paperStage,drawerBody,summaryPane,referencePane,notesPane,reviewPane;
     Button drawerTab,pinReference,clearPin;
-    Label drawerTitle,wordCountLabel,reviewCounts,referenceHint,continuityHint;
+    Label drawerTitle,reviewCounts,referenceHint,continuityHint;
     TextBox synopsisBox,referenceFilter,referenceText;
-    ComboBox drawerMode;
-    ProgressBar goalMeter;
+    sealed class ChapterProgress : Button {
+        internal int Words,Goal;
+        internal ChapterProgress(){
+            DoubleBuffered=true;FlatStyle=FlatStyle.Flat;FlatAppearance.BorderSize=0;
+            Cursor=Cursors.Hand;BackColor=Surface.Mist;Dock=DockStyle.Top;
+            AccessibleName=Locale.T("Objetivo de escritura");
+            Height=70;
+        }
+        internal void UpdateProgress(int words,int goal){
+            Words=words;Goal=goal;
+            Text=goal>0?Locale.F("{0} / {1} palabras",words,goal):Locale.F("{0} palabras",words);
+            AccessibleDescription=Text;Height=Math.Max(66,Font.Height*3+12);Invalidate();
+        }
+        protected override void OnPaint(PaintEventArgs e){
+            if(SystemInformation.HighContrast){base.OnPaint(e);return;}
+            var g=e.Graphics;g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            g.Clear(Surface.Canvas);Surface.Fill(g,Rectangle.Inflate(ClientRectangle,-1,-1),Surface.Mist,10);
+            int d=Math.Min(Height-22,Width/4),left=12;
+            int percent=Goal<=0?0:(int)Math.Min(100L,Words*100L/Goal);
+            var flags=TextFormatFlags.VerticalCenter|TextFormatFlags.EndEllipsis|TextFormatFlags.SingleLine|TextFormatFlags.NoPrefix;
+            if(d>=32&&Goal>0){
+                var r=new Rectangle(left,(Height-d)/2,d,d);
+                using(var pen=new Pen(Surface.Line,4))g.DrawEllipse(pen,r);
+                if(percent>0)using(var pen=new Pen(Surface.Active,4))g.DrawArc(pen,r,-90,percent*3.6f);
+                using(var small=new Font(Font.FontFamily,Math.Max(7,Math.Min(10,d/5f)),FontStyle.Bold))
+                    TextRenderer.DrawText(g,percent.ToString()+"%",small,r,Surface.Navy,flags|TextFormatFlags.HorizontalCenter);
+                left+=d+14;
+            }
+            var line=new Rectangle(left,Height/2-Font.Height-2,Math.Max(1,Width-left-8),Font.Height+2);
+            TextRenderer.DrawText(g,Locale.T("Objetivo de escritura"),Font,line,Surface.Muted,flags);
+            line.Offset(0,line.Height);
+            using(var bold=new Font(Font,FontStyle.Bold))TextRenderer.DrawText(g,Text,bold,line,Surface.Ink,flags);
+            if(Focused&&ShowFocusCues)ControlPaint.DrawFocusRectangle(g,Rectangle.Inflate(ClientRectangle,-4,-4));
+        }
+    }
+    SectionStrip drawerMode;
+    ChapterProgress goalMeter;
     SplitContainer referenceSplit;
     D inspectedChapter,inspectedBook,pinnedReference;
     bool inspectorBinding,layingDrawer;
@@ -815,6 +874,34 @@ internal partial class Studio {
     ViewportPaint repaintDrawer;
     static readonly System.Text.RegularExpressions.Regex WordPattern=new System.Text.RegularExpressions.Regex(
         @"[\p{L}\p{N}][\p{L}\p{M}\p{N}]*(?:[’'-][\p{L}\p{N}][\p{L}\p{M}\p{N}]*)*");
+    // Same UTF-16 categories and joiners as WordPattern, without a Match per word.
+    static int CountWords(string value){
+        int total=0;bool inside=false,join=false;
+        foreach(char ch in value){
+            if(char.IsLetter(ch)||char.IsNumber(ch)){
+                if(!inside&&!join)total++;
+                inside=true;join=false;continue;
+            }
+            if(inside){
+                var category=char.GetUnicodeCategory(ch);
+                if(category==System.Globalization.UnicodeCategory.NonSpacingMark||
+                    category==System.Globalization.UnicodeCategory.SpacingCombiningMark||
+                    category==System.Globalization.UnicodeCategory.EnclosingMark)continue;
+            }
+            join=inside&&(ch=='-'||ch=='’'||ch==(char)39);inside=false;
+        }
+        return total;
+    }
+    static void CheckWordCounter(){
+        var rng=new Random(134);
+        string alphabet="aÉ中3Ⅵ½́⃝ाבカह’-'— 。\r\n🚀";
+        for(int i=0;i<512;i++){
+            var chars=new char[i%121];
+            for(int j=0;j<chars.Length;j++)chars[j]=alphabet[rng.Next(alphabet.Length)];
+            string sample=new string(chars);
+            if(CountWords(sample)!=WordPattern.Matches(sample).Count)throw new InvalidDataException("Unicode / "+i);
+        }
+    }
     static Panel Pane(){return new Panel{Dock=DockStyle.Fill,BackColor=Surface.Canvas,Padding=new Padding(10),Visible=false};}
     static Label InspectorLabel(string name){
         var label=new Label{Text=name,Dock=DockStyle.Top,AutoEllipsis=true,ForeColor=Surface.Muted,Padding=new Padding(0,4,0,4)};
@@ -841,10 +928,10 @@ internal partial class Studio {
             width=>{preferredDrawerWidth=LogicalWidth(width);LayoutDrawer();},SaveDrawerPreferences);
         var header=new Panel{Dock=DockStyle.Top,BackColor=Surface.Dark,Padding=new Padding(10,4,5,4)};
         var close=Surface.Button("Cerrar",()=>OpenDrawer(false));close.AccessibleName=Locale.T("Cerrar inspector y volver al manuscrito");close.Dock=DockStyle.Right;
-        var heading=InspectorLabel("Inspector");heading.Dock=DockStyle.Fill;heading.ForeColor=Surface.ChromeInk;heading.TextAlign=ContentAlignment.MiddleLeft;
+        var heading=InspectorLabel("Inspector");heading.Font=new Font("Segoe UI",12,FontStyle.Bold);heading.Dock=DockStyle.Fill;heading.ForeColor=Surface.ChromeInk;heading.TextAlign=ContentAlignment.MiddleLeft;
         header.Controls.Add(heading);header.Controls.Add(close);header.Height=Math.Max(close.PreferredSize.Height,heading.Font.Height)+header.Padding.Vertical;
-        drawerTitle=InspectorLabel("");drawerTitle.ForeColor=Surface.Navy;drawerTitle.Padding=new Padding(10,6,6,6);
-        drawerMode=AtlasUi.Choice(new[]{"Capítulo","Referencias","Notas","Revisión"},"Capítulo");drawerMode.AccessibleName=Locale.T("Sección del inspector");
+        drawerTitle=InspectorLabel("");drawerTitle.ForeColor=Surface.Navy;drawerTitle.Padding=new Padding(14,10,10,10);drawerTitle.BackColor=Surface.Tint;
+        drawerMode=new SectionStrip(new[]{"Capítulo","Referencias","Notas","Revisión"}.Select(x=>Locale.T(x)).ToArray(),false,0);
         drawerBody=new Panel{Dock=DockStyle.Fill,BackColor=Surface.Canvas};
         summaryPane=Pane();referencePane=Pane();notesPane=Pane();reviewPane=Pane();
         foreach(var pane in new[]{summaryPane,referencePane,notesPane,reviewPane})drawerBody.Controls.Add(pane);
@@ -852,13 +939,23 @@ internal partial class Studio {
 
         synopsisBox=DrawerText("Sinopsis del capítulo",false);
         var summaryActions=DrawerActions();
-        summaryActions.Controls.Add(Surface.Button("Objetivo…",()=>Safe(()=>{ChapterCount();RefreshDrawerMetrics();})));
         summaryActions.Controls.Add(Surface.Button("Propiedades…",()=>Safe(()=>EditChapter(false))));
-        continuityHint=InspectorLabel("Continuidad");
-        summaryActions.Controls.Add(Surface.Button("Revisar continuidad…",()=>Safe(()=>ReviewContinuity(true))));
-        wordCountLabel=InspectorLabel("");goalMeter=new ProgressBar{Dock=DockStyle.Top,Height=7,Maximum=100,AccessibleName=Locale.T("Objetivo de escritura")};
-        summaryPane.Controls.Add(synopsisBox);summaryPane.Controls.Add(InspectorLabel("Sinopsis"));summaryPane.Controls.Add(goalMeter);
-        summaryPane.Controls.Add(wordCountLabel);summaryPane.Controls.Add(continuityHint);summaryPane.Controls.Add(summaryActions);
+        summaryActions.Controls.Add(Surface.Button("Objetivo…",()=>Safe(()=>{ChapterCount();RefreshDrawerMetrics();})));
+        continuityHint=InspectorLabel("Continuidad");continuityHint.Cursor=Cursors.Hand;
+        continuityHint.AccessibleName=Locale.T("Revisar continuidad…");tips.SetToolTip(continuityHint,continuityHint.AccessibleName);
+        continuityHint.Click+=(s,e)=>Safe(()=>ReviewContinuity(true));
+        goalMeter=new ChapterProgress();
+        goalMeter.Click+=(s,e)=>Safe(()=>{ChapterCount();RefreshDrawerMetrics();});
+        tips.SetToolTip(goalMeter,Locale.T("Objetivo…"));
+        var summaryText=new PaintedPanel{Dock=DockStyle.Fill,Padding=new Padding(9,8,7,8),BackColor=Surface.Mist};
+        synopsisBox.BackColor=Surface.Mist;summaryText.Controls.Add(synopsisBox);
+        summaryPane.Controls.Add(summaryText);summaryPane.Controls.Add(InspectorLabel("Sinopsis"));
+        summaryPane.Controls.Add(continuityHint);summaryPane.Controls.Add(goalMeter);summaryPane.Controls.Add(summaryActions);
+        summaryPane.AutoScroll=true;
+        summaryPane.SizeChanged+=(s,e)=>{
+            int min=goalMeter.Height+continuityHint.Height+summaryActions.Height+summaryPane.Padding.Vertical+Font.Height*6;
+            if(summaryPane.AutoScrollMinSize.Height!=min)summaryPane.AutoScrollMinSize=new Size(0,min);
+        };
         noteBox=DrawerText("Notas privadas del capítulo",false);notesPane.Controls.Add(noteBox);notesPane.Controls.Add(InspectorLabel("Notas de trabajo"));
         synopsisBox.TextChanged+=(s,e)=>WriteDrawerText(synopsisBox,"synopsis");
         noteBox.TextChanged+=(s,e)=>WriteDrawerText(noteBox,"note");
@@ -887,9 +984,10 @@ internal partial class Studio {
         var reviewScroll=new ScrollSurface{Dock=DockStyle.Fill,AutoScroll=true,BackColor=Surface.Canvas};
         var reviewStack=AtlasUi.Stack();reviewStack.Padding=new Padding(0);reviewCounts=InspectorLabel("");reviewCounts.AutoSize=true;
         AtlasUi.Add(reviewStack,reviewCounts);
-        foreach(var entry in new[]{Choice("Comentarios…",Comments),Choice("Proponer sobre la selección…",SuggestEdit),
+        foreach(var entry in new[]{Choice("Revisar continuidad…",()=>ReviewContinuity(true)),Choice("Comentarios…",Comments),Choice("Proponer sobre la selección…",SuggestEdit),
                 Choice("Revisar propuestas…",ReviewEdits),Choice("Notas al pie…",EditFootnotes),Choice("Guardar copia del capítulo…",Checkpoint),Choice("Comparar versiones…",History)}){
-            var action=entry.Item2;AtlasUi.Add(reviewStack,Surface.Button(entry.Item1,()=>Safe(()=>{action();RefreshInspector();})));
+            var action=entry.Item2;var command=Surface.Button(entry.Item1,()=>Safe(()=>{action();RefreshInspector();}));
+            command.Dock=DockStyle.Top;command.TextAlign=ContentAlignment.MiddleLeft;AtlasUi.Add(reviewStack,command);
         }
         reviewScroll.Controls.Add(reviewStack);reviewPane.Controls.Add(reviewScroll);
         drawerMode.SelectedIndexChanged+=(s,e)=>ShowDrawerMode();
@@ -914,7 +1012,7 @@ internal partial class Studio {
         if(book==null||chapter==null||view!="Manuscrito")return;
         if(fullscreen&&open)ToggleFocus();
         inspectorChoice=open;LayoutDrawer();if(remember)SaveDrawerPreferences();
-        if(open){RefreshInspector();drawerMode.Focus();}else text.Focus();
+        if(open){RefreshInspector();drawerMode.FocusActive();}else text.Focus();
     }
     void LayoutDrawer(){
         if(layingDrawer||paperStage==null||drawerTab==null||drawerBody==null)return;
@@ -930,6 +1028,7 @@ internal partial class Studio {
             bool wasOpen=inspector.Visible,wasTabVisible=drawerTab.Visible;
             var padding=new Padding(0,0,fullscreen?0:open?(overlay?0:width):rail,0);
             if(paperStage.Padding!=padding)paperStage.Padding=padding;
+            drawerTitle.Visible=height>=Font.Height*26;
             inspector.Visible=open;drawerTab.Visible=!open&&!fullscreen;
             inspector.SetBounds(available-width,0,width,height);drawerTab.SetBounds(Math.Max(0,available-rail),0,rail,height);
             if(wasOpen!=inspector.Visible||wasTabVisible!=drawerTab.Visible){
@@ -955,7 +1054,7 @@ internal partial class Studio {
         try{
             if(newBook)pinnedReference=null;
             inspectedBook=book;inspectedChapter=chapter;
-            drawerTitle.Text=ActName(chapter)+"   /   "+Model.Name(chapter);
+            drawerTitle.Text=Model.Name(chapter);
             if(switched){referenceFilter.Clear();contextLinks.Items.Clear();}
             if(noteBox.Text!=S(chapter,"note"))noteBox.Text=S(chapter,"note");
             if(synopsisBox.Text!=S(chapter,"synopsis"))synopsisBox.Text=S(chapter,"synopsis");
@@ -967,12 +1066,12 @@ internal partial class Studio {
     void RefreshDrawerMetrics(){
         if(chapter==null||drawerMode==null)return;
         if(drawerMode.SelectedIndex==0){
-            int goal;int.TryParse(S(chapter,"goal"),out goal);int words=WordPattern.Matches(text.Text).Count;
-            wordCountLabel.Text=goal>0?Locale.F("{0} / {1} palabras", words, goal):Locale.F("{0} palabras", words);goalMeter.Visible=goal>0;
-            goalMeter.Value=goal<=0?0:(int)Math.Min(100L,words*100L/goal);
+            int goal;int.TryParse(S(chapter,"goal"),out goal);int words=CountWords(text.Text);
+            goalMeter.UpdateProgress(words,goal);
             string id=S(chapter,"id");
             int pending=ContinuityFindings().Count(f=>f.Status!=ContinuityStatus.Conforms&&S(f.Rule,"exception")==""&&
                 (S(f.First,"chapter")==id||S(f.Second,"chapter")==id||S(f.Relief,"chapter")==id));
+            continuityHint.ForeColor=pending==0?Surface.Muted:Surface.Error;
             continuityHint.Text=pending==0?Locale.T("Continuidad · sin avisos pendientes"):Locale.F("Continuidad · {0} por revisar", pending);
         }else if(drawerMode.SelectedIndex==3){
             int comments=Model.Rows(chapter,"comments").Count(c=>!String.Equals(S(c,"done"),"true",StringComparison.OrdinalIgnoreCase));
@@ -1019,7 +1118,7 @@ internal partial class Studio {
         var reference=entity;A(reference,"chapters").Add(S(first,"id"));reference["desc"]="Referencia para continuidad";
         bool? choice=inspectorChoice;
         try{
-            Switch("Manuscrito");OpenDrawer(true,false);drawerMode.SelectedIndex=0;
+            Switch("Manuscrito");OpenDrawer(true,false);drawerMode.SelectedIndex=0;Application.DoEvents();drawerMode.Verify();
             synopsisBox.Text=Locale.T("Sinopsis del primero");drawerMode.SelectedIndex=2;noteBox.Text=Locale.T("Nota del primero");
             int caret=Math.Min(3,text.TextLength);text.Select(caret,Math.Min(6,text.TextLength-caret));int length=text.SelectionLength;
             OpenDrawer(false,false);OpenDrawer(true,false);
@@ -1744,7 +1843,13 @@ internal sealed class WordRevisions {
             bool remove=item.Name==w+"del";
             string author=(string)item.Attribute(w+"author")??"",date=(string)item.Attribute(w+"date")??"";
             string next="";
-            var sibling=item.NextNode as XElement;
+            // Indentation between revision elements is XML formatting. Never cross
+            // an actual run (even a single space), a bookmark or any other markup.
+            XNode adjacent=item.NextNode;
+            while(adjacent is XText&&!(adjacent is XCData)&&
+                ((XText)adjacent).Value.All(ch=>ch==' '||ch=='\t'||ch=='\r'||ch=='\n'))
+                adjacent=adjacent.NextNode;
+            var sibling=adjacent as XElement;
             if(remove&&sibling!=null&&sibling.Name==w+"ins"&&
                 ((string)sibling.Attribute(w+"author")??"")==author&&TryText(sibling,w,out next))sibling.Remove();
             else next="";
@@ -1985,7 +2090,7 @@ internal static class WordImport {
                     markers.Add(token,WordFloating.Import(floating,out simplified));body.Append(token);
                     floatingPictures++;if(simplified)simplifiedFloats++;
                 }
-                body.Append(image.PictureRtf());chapterPictures++;
+                body.Append(image.EditorPicture());chapterPictures++;
             };
             Action<XElement> writeMark=part=>{
                 string content;
@@ -2477,6 +2582,7 @@ internal partial class Studio{
         if(roles.Count>n)roles.RemoveRange(n,roles.Count-n);while(roles.Count<n)roles.Add("");return roles;
     }
     void FollowRoles(){
+        if(chapter==null||!chapter.ContainsKey("roles"))return;
         string now=text.Text;
         AlignRoles(chapter,roleText,now);roleText=now;
     }
@@ -2509,7 +2615,7 @@ internal partial class Studio{
         if(bindingDesk||chapter==null)return;string name=Convert.ToString(styleChoice.SelectedItem);
         var style=Styles(book).FirstOrDefault(s=>S(s,"name")==name);
         int start=text.SelectionStart,length=text.SelectionLength;string value=text.Text;
-        var roles=Roles(chapter,value);int first=LinesBefore(value,start),last=LinesBefore(value,Math.Max(start,start+length-1));
+        roleText=value;var roles=Roles(chapter,value);int first=LinesBefore(value,start),last=LinesBefore(value,Math.Max(start,start+length-1));
         string[] lines=value.Split('\n');int offset=0;
         for(int i=0;i<=last;i++){
             if(i>=first){roles[i]=style==null?"":name;if(style!=null){text.Select(offset,lines[i].Length);ApplyType(text,style);}}

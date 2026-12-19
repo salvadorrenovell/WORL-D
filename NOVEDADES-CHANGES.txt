@@ -1,0 +1,142 @@
+WORL-D 1.3.9     /     Windows x64     /     GPL-3.0-only
+
+ESPAÑOL
+
+Cambios en las Preview 6 a 10
+• Ajustes de tamaño del asistente y repintado del mapa.
+• Correcciones de inserción de tablas e imágenes e impresión ilustrada.
+• Deshacer tras reabrir proyectos y revisión de sustituciones en DOCX.
+• Comprobación de la instalación con Comprobar_version.cmd.
+
+Cambios en Preview 5
+• El formulario común de capítulos, relaciones, comentarios, escenas y estilos
+  usa controles WPF en Windows. Los campos de varias líneas admiten Intro para
+  un salto de línea y Ctrl+Intro para confirmar. Esc cancela.
+• Al elegir una ficha, escribe varias palabras para acotar la lista. Las
+  flechas permiten recorrer resultados. Intro elige el elemento seleccionado.
+• Crear ficha muestra tarjetas adaptables con el número de campos por tipo.
+  Si el filtro deja un único tipo, pulsa Intro para seleccionarlo.
+• En las fichas y los asistentes editoriales, el título y el índice de secciones
+  pasan a WPF. Ctrl+Av Pág y Ctrl+Re Pág cambian de sección. Los controles del
+  cuerpo, el Taller y el editor siguen utilizando componentes WinForms y RichEdit.
+• El diagnóstico identifica la interfaz activa en matriz.csv. Las comprobaciones
+  de formularios incluyen selección, texto Unicode y valores internos de opciones.
+• Si falla la presentación de Windows, cierra WORL-D y ejecuta
+  Abrir_compatibilidad.cmd desde la carpeta extraída. El siguiente inicio normal
+  vuelve a utilizar WPF salvo que Windows tenga activado el alto contraste.
+
+Cambios en Preview 4
+• En Windows, la barra lateral, las acciones de cabecera y el texto de estado
+  usan WPF. El menú WORL-D mantiene los comandos nativos y sus atajos.
+• Pulsa Ctrl+K y escribe un nombre, una sección o un atajo como Ctrl+J.
+  Primero aparecen las coincidencias exactas y luego las parciales. Usa las
+  flechas e Intro para elegir o Esc para cancelar. Con el campo vacío verás
+  primero las seis últimas acciones elegidas en esa ventana.
+• El recuento de palabras evita generar una coincidencia por cada palabra.
+  Escribir en un volumen evita volver a enlazar las colecciones del universo.
+• El diagnóstico de Windows incluye una prueba con datos temporales de 150
+  capítulos, 150 fichas y 150 000 palabras. No se añade a tu biblioteca.
+
+Cambios anteriores
+• Las pestañas reparten el ancho disponible y se organizan en filas según el texto.
+• El navegador reutiliza los fragmentos durante cada consulta de capítulos.
+• Si falla la verificación final, se intenta restaurar la instalación anterior.
+• Diagnostico_Windows.cmd reúne siete comprobaciones. Consulta LEEME.txt.
+
+Actualización y diagnóstico
+Cierra WORL-D y extrae el ZIP en una carpeta nueva. Abre WORL-D-Instalar.exe.
+El asistente comprueba el archivo del usuario actual en la ubicación habitual.
+Sin instalación previa verás Instalar. Si tienes la edición 1.2.0, verás
+Actualizar y la transición 1.2.0 → 1.3.9. Si coincide la versión numérica,
+verás Reinstalar. Para retroceder se pide una confirmación adicional.
+Una versión desconocida aparece con un interrogante. Si has movido o
+copiado el programa a otra carpeta, esa copia queda fuera del proceso.
+
+Al terminar se verifica el ejecutable por versión y SHA-256. Abre WORL-D
+desde Inicio y comprueba la versión de la cabecera. En el menú WORL-D elige
+Ayuda → Acerca de WORL-D para consultar la compilación, la ubicación y la
+huella. Comprobar_version.cmd contrasta el archivo instalado con este paquete
+usando PowerShell de Windows. La coincidencia no acredita la identidad del editor.
+
+Interfaz
+• Biblioteca. Galería muestra portadas tipográficas generadas desde el título,
+  en grupos de 24. Pulsa una para abrirla. Vuelve a Lista para editar la ficha,
+  archivar o gestionar archivos. En alto contraste se mantiene la lista.
+• Manuscrito. La cinta ajusta los rótulos al ancho. En la barra compacta pasa el
+  puntero por los iconos para consultar la función. Usa Ctrl+F1 para plegar o recuperar la cinta.
+• Inspector. Elige Capítulo, Referencias, Notas o Revisión. Pulsa el círculo de
+  progreso para editar el objetivo. Abre Propiedades para modificar el capítulo
+  o entra en Revisión para comprobar la continuidad.
+• Ir a capítulo (Ctrl+J). Busca por título, obra, acto, estado o sinopsis. Puedes
+  combinar palabras de varios campos. Lee el fragmento antes de abrir el capítulo
+  con Intro. Esc cierra el buscador y conserva tu posición. Para buscar dentro
+  del texto completo utiliza Buscar en novela.
+• Universo y Tipos. Las fichas muestran la categoría y los campos en bloques.
+• Cronología. Línea temporal muestra los eventos en el orden elegido. Escribe
+  un título o fecha, selecciona una fila y pulsa Abrir. Cada escala temporal
+  se calcula de forma independiente. La barra amarilla indica incertidumbre.
+• Corcho. El borde superior refleja la categoría y la tarjeta seleccionada
+  cambia de fondo. Se conservan las posiciones y los enlaces del proyecto.
+
+Los manuales explican las funciones generales. Este suplemento describe los
+cambios de esta edición. Además de la navegación descrita arriba, usan WPF la galería,
+la vista previa de capítulos y las pestañas de la cinta y del inspector. El resto
+de la aplicación conserva componentes WinForms y el editor RichEdit.
+El editor superó la matriz en un PC Windows. El instalador sigue sin firma pública.
+
+ENGLISH
+
+Preview 10 includes updates to the setup layout, map redraw, table and image
+insertion, printing, undo after reopening and DOCX tracked changes.
+
+Preview 5 brings shared input dialogs, selection lists, record type cards and
+the section browser to WPF. Use Ctrl+Enter to confirm a multiline field, Esc
+to cancel, and Ctrl+Page Up or Ctrl+Page Down to switch sections. Search using
+multiple words and use Enter to choose the selected result. Other areas still
+use WinForms and RichEdit. If the Windows presentation fails, close WORL-D
+and run Abrir_compatibilidad.cmd from this folder. It only affects that run.
+
+Preview 4 uses WPF for the workspace sidebar, header actions, status text and
+the command palette. Press Ctrl+K to search by name, section or shortcut. Use
+the arrow keys and Enter to choose or Esc to close. Clear the query to find
+up to six recent choices in the same window. Word counting and series updates
+during typing have been optimized. Windows diagnostics now include a temporary
+150-chapter, 150-record, 150,000-word project and write rendimiento.csv.
+
+The previous release adapts the ribbon and inspector tabs to available width, caches
+excerpts while the chapter dialog is open and attempts rollback if the final
+installation check fails. For optional diagnostics, close WORL-D, hide private
+information and run Diagnostico_Windows.cmd. Leave the screen free. Results
+and screenshots are saved locally. Check resumen.txt and each matriz.csv.
+
+Close WORL-D and extract the ZIP to a new folder. Run WORL-D-Instalar.exe.
+The wizard checks the standard installation for the current Windows user.
+Depending on the existing file it offers Install, Update, Reinstall or Install
+older version. Downgrading requires additional confirmation. An unreadable
+version is shown as a question mark. Copies outside the standard location are
+not updated. Once installed, the file is checked by version and SHA-256.
+
+Open WORL-D from Start. Use WORL-D → Help → About WORL-D to check the build,
+location and digest. Run Comprobar_version.cmd to compare the installed file
+against this package with Windows PowerShell. A match does not authenticate
+the publisher.
+
+• Library. Gallery groups generated title covers into pages of 24. Select a
+  cover to open it. Use List for project management or high contrast.
+• Manuscript. The ribbon adapts to available space. Hover over compact icons
+  to identify commands. Press Ctrl+F1 to collapse or restore the ribbon.
+• Inspector. Select Chapter, References, Notes or Review. Click the progress
+  ring to edit the writing goal, open Properties to edit chapter details or use
+  Review for continuity checks.
+• Go to chapter (Ctrl+J). Combine words from the title, volume, act, status or
+  synopsis. Read the excerpt and press Enter to open or Esc to stay where you
+  are. Use the novel search for full-text queries.
+• Universe and Types display categories and field groups on the record.
+• Timeline. Select the order, filter by title or date and open an event.
+  Each time axis is scaled independently. Yellow bars indicate uncertainty.
+• Corkboard. Category stripes and selection backgrounds identify cards.
+
+This supplement covers changes since the included manuals. The WPF migration
+also covers the gallery, chapter previews and ribbon and inspector tabs.
+Other areas still use WinForms and RichEdit.
+The installer is unsigned. The tested build retains its 1.3.9-preview.10 identifier.

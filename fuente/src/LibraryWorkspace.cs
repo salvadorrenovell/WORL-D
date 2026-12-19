@@ -32,6 +32,12 @@ internal sealed class LibraryWorkspace : UserControl {
     bool busy,refreshing;
     string loadWarning="";
 
+    internal static Color CoverColor(string title){
+        uint h=0;foreach(char c in title)h=unchecked(h*31+c);
+        var colors=new[]{0x374D86,0x276061,0x803C59,0x52437B,0x274358,0x8B523C};
+        return Color.FromArgb(unchecked((int)0xff000000)|colors[h%colors.Length]);
+    }
+    Control gallery;Action refreshGallery;bool covers;
     internal LibraryWorkspace(NovelLibraryStorage store,Action<string> create,Action<string> open,Action createSeries=null){
         this.store=store;this.open=open;
         Dock=DockStyle.Fill;Padding=new Padding(18);BackColor=Surface.Mist;ForeColor=Surface.Ink;
@@ -76,7 +82,20 @@ internal sealed class LibraryWorkspace : UserControl {
             BorderStyle=BorderStyle.None,BackgroundColor=Surface.Canvas,GridColor=Surface.Line,CellBorderStyle=DataGridViewCellBorderStyle.SingleHorizontal,
             EnableHeadersVisualStyles=false,ColumnHeadersHeightSizeMode=DataGridViewColumnHeadersHeightSizeMode.AutoSize,
             AccessibleName=Locale.T("Novelas de la biblioteca")};
-        grid.RowTemplate.Height=Math.Max(34,Font.Height+15);
+        grid.RowTemplate.Height=Math.Max(68,Font.Height*4);
+        grid.CellPainting+=(sender,args)=>{
+            if(args.RowIndex<0||args.ColumnIndex!=0||args.RowIndex>=rows.Count||SystemInformation.HighContrast)return;
+            args.PaintBackground(args.ClipBounds,true);
+            string title=NovelLibrary.Label(rows[args.RowIndex]);
+            int height=args.CellBounds.Height-16;
+            var bounds=new Rectangle(args.CellBounds.Left+10,args.CellBounds.Top+8,height*2/3,height);
+            Surface.Fill(args.Graphics,bounds,CoverColor(title),4);
+            using(var pen=new Pen(Surface.Canary,2))args.Graphics.DrawLine(pen,bounds.Left+5,bounds.Y+4,bounds.Left+5,bounds.Bottom-4);
+            var label=Rectangle.FromLTRB(bounds.Right+12,args.CellBounds.Top,args.CellBounds.Right-4,args.CellBounds.Bottom);
+            if(label.Width>0)TextRenderer.DrawText(args.Graphics,Convert.ToString(args.FormattedValue),args.CellStyle.Font,label,Surface.Ink,
+                TextFormatFlags.EndEllipsis|TextFormatFlags.SingleLine|TextFormatFlags.VerticalCenter|TextFormatFlags.NoPrefix);
+            args.Handled=true;
+        };
         grid.DefaultCellStyle=new DataGridViewCellStyle{Font=Font,BackColor=Surface.Canvas,ForeColor=Surface.Ink,SelectionBackColor=Surface.Tint,
             SelectionForeColor=Surface.Ink,Padding=new Padding(8,4,8,4)};
         grid.AlternatingRowsDefaultCellStyle=new DataGridViewCellStyle{Font=Font,BackColor=Surface.Mist};
@@ -106,15 +125,33 @@ internal sealed class LibraryWorkspace : UserControl {
         listing.Controls.Add(grid);listing.Controls.Add(details);listing.Controls.Add(top);
         var introduction=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=1,BackColor=Surface.Canvas,AutoScroll=true};
         var prompts=new FlowLayoutPanel{AutoSize=true,Anchor=AnchorStyles.None,WrapContents=false,FlowDirection=FlowDirection.TopDown,Padding=new Padding(15)};
-        var introTitle=AtlasUi.Title(Locale.T("Nueva saga"),18);
+        var introTitle=AtlasUi.Title(Locale.T("Biblioteca"),24);
         var introBody=new Label{AutoSize=true,ForeColor=Surface.Muted,UseMnemonic=false,
             Text=Locale.T("Varios manuscritos, un universo compartido."),Margin=new Padding(1,1,1,14)};
         prompts.Controls.Add(introTitle);prompts.Controls.Add(introBody);
+        prompts.Controls.Add(Surface.Button("Nueva novela",()=>Run(()=>create(SelectedShelf.Saga)),true));
         if(createSeries!=null)prompts.Controls.Add(Surface.Button("Crear saga",()=>Run(createSeries),true));
+        prompts.Controls.Add(Surface.Button("Abrir proyecto…",()=>Run(()=>open(null))));
         introduction.Controls.Add(prompts,0,0);
         listing.Controls.Add(introduction);introduction.BringToFront();
         introduction.SizeChanged+=(s,e)=>introBody.MaximumSize=introTitle.MaximumSize=new Size(Math.Max(180,introduction.ClientSize.Width-84),0);
         emptyCatalog=introduction;searchTools=top;aboutSelection=details;
+        Button galleryButton=null;
+        if(Input.Native){
+            var toggle=Surface.Button("Galería",()=>{});
+            toggle.Click+=(sender,args)=>Run(()=>{
+                if(gallery==null){
+                    gallery=BookGallery.Create(()=>rows,index=>{
+                        if(index<0||index>=rows.Count||busy)return;
+                        Run(()=>{grid.CurrentCell=grid.Rows[index].Cells[0];OpenSelection();});
+                    },out refreshGallery);
+                    gallery.Visible=false;listing.Controls.Add(gallery);listing.Controls.SetChildIndex(gallery,listing.Controls.GetChildIndex(grid));
+                }
+                covers=!covers;toggle.Text=Locale.T(covers?"Lista":"Galería");ShowSelection();
+                if(covers)refreshGallery();
+            });
+            galleryButton=toggle;top.Controls.Add(toggle);
+        }
         split.Panel2.Controls.Add(listing);
         Controls.Add(split);Controls.Add(footer);Controls.Add(banner);
 
@@ -127,6 +164,11 @@ internal sealed class LibraryWorkspace : UserControl {
         timer.Tick+=(s,e)=>{timer.Stop();RefreshRows();};
         query.TextChanged+=(s,e)=>{timer.Stop();timer.Start();};
         Reload();
+        if(galleryButton!=null&&!Program.VerificationMode){
+            EventHandler onVisible=null;
+            onVisible=(s,e)=>{if(!Visible||!IsHandleCreated||rows.Count==0)return;VisibleChanged-=onVisible;HandleCreated-=onVisible;BeginInvoke((Action)(()=>{if(!IsDisposed&&Visible&&!covers)galleryButton.PerformClick();}));};
+            VisibleChanged+=onVisible;HandleCreated+=onVisible;
+        }
     }
 
     internal void VerifyLayout(){
@@ -230,7 +272,7 @@ internal sealed class LibraryWorkspace : UserControl {
                 grid.CurrentCell=grid.Rows[newIndex].Cells[0];
             }
         }finally{refreshing=false;}
-        ShowSelection();
+        ShowSelection();if(covers)refreshGallery();
     }
     void ReadCell(DataGridViewCellValueEventArgs e){
         if(e.RowIndex<0||e.RowIndex>=rows.Count)return;
@@ -261,7 +303,9 @@ internal sealed class LibraryWorkspace : UserControl {
         ShowFooterActions(has);
         bool first=catalog!=null&&!catalog.Novels.Any()&&!busy;
         if(emptyCatalog!=null){
-            emptyCatalog.Visible=first;grid.Visible=aboutSelection.Visible=searchTools.Visible=!first;
+            emptyCatalog.Visible=first;grid.Visible=aboutSelection.Visible=!first&&!covers;searchTools.Visible=!first;
+            if(gallery!=null)gallery.Visible=covers&&!first;
+            if(covers)ShowFooterActions(false);
         }
         openSelected.Enabled=edit.Enabled=favorite.Enabled=archive.Enabled=link.Enabled=remove.Enabled=show.Enabled=canEdit&&has;
         move.Enabled=canEdit&&has&&V(row,"saga")!="";
@@ -500,6 +544,107 @@ internal partial class Studio {
             LoadText();RefreshView();
         }
         libraryWorkspace.Reload();libraryWorkspace.Focus();
+    }
+}
+}
+
+namespace WorldDesktop {
+using UI=System.Windows;
+using W=System.Windows.Controls;
+using Media=System.Windows.Media;
+using Host=System.Windows.Forms.Integration.ElementHost;
+internal static class BookGallery {
+    internal static Media.Brush Brush(Color color){
+        var b=new Media.SolidColorBrush(Media.Color.FromRgb(color.R,color.G,color.B));b.Freeze();return b;
+    }
+    internal static W.TextBlock Label(string value,int size,Color color){
+        return new W.TextBlock{Text=value,FontSize=size,Foreground=Brush(color),TextWrapping=UI.TextWrapping.Wrap,
+            Margin=new UI.Thickness(0,4,0,4),FontFamily=new Media.FontFamily("Segoe UI")};
+    }
+    internal static Control Create(Func<IList<D>> data,Action<int> open,out Action refresh){
+        var panel=new W.WrapPanel{Margin=new UI.Thickness(6)};
+        var scroll=new W.ScrollViewer{Content=panel,VerticalScrollBarVisibility=W.ScrollBarVisibility.Auto,
+            HorizontalScrollBarVisibility=W.ScrollBarVisibility.Disabled,Background=Brush(Surface.Mist)};
+        var root=new W.DockPanel{Background=Brush(Surface.Mist)};
+        var nav=new W.StackPanel{Orientation=W.Orientation.Horizontal,HorizontalAlignment=UI.HorizontalAlignment.Center};
+        W.DockPanel.SetDock(nav,W.Dock.Bottom);root.Children.Add(nav);root.Children.Add(scroll);
+        var prev=new W.Button{Content="←",MinWidth=56,MinHeight=32,Margin=new UI.Thickness(6)};
+        var next=new W.Button{Content="→",MinWidth=56,MinHeight=32,Margin=new UI.Thickness(6)};
+        UI.Automation.AutomationProperties.SetName(prev,Locale.T("Página anterior"));
+        UI.Automation.AutomationProperties.SetName(next,Locale.T("Página siguiente"));
+        var count=Label("",14,Surface.Ink);count.VerticalAlignment=UI.VerticalAlignment.Center;
+        nav.Children.Add(prev);nav.Children.Add(count);nav.Children.Add(next);
+        int page=0;const int limit=24;
+        Action paint=()=>{
+            var rows=data();int pages=Math.Max(1,(rows.Count+limit-1)/limit);page=Math.Min(page,pages-1);
+            prev.IsEnabled=page>0;next.IsEnabled=page+1<pages;count.Text=(page+1)+"  /  "+pages;
+            panel.Children.Clear();scroll.ScrollToTop();
+            for(int i=page*limit;i<Math.Min(rows.Count,(page+1)*limit);i++){
+                int index=i;var item=rows[i];string title=NovelLibrary.Label(item);
+                var card=new W.StackPanel{Width=164,Margin=new UI.Thickness(8)};
+                var cover=new W.Grid{Height=178,ClipToBounds=true};
+                var accent=LibraryWorkspace.CoverColor(title);
+                cover.Background=Brush(accent);
+                for(int ring=0;ring<4;ring++)cover.Children.Add(new UI.Shapes.Ellipse{
+                    Stroke=Brush(Color.White),Opacity=.24,StrokeThickness=1,Width=90+ring*25,Height=90+ring*25,
+                    VerticalAlignment=UI.VerticalAlignment.Bottom,HorizontalAlignment=UI.HorizontalAlignment.Right,
+                    Margin=new UI.Thickness(0,0,-36,-27)});
+                var titleText=Label(title,18,Color.White);titleText.FontFamily=new Media.FontFamily("Georgia");
+                titleText.FontWeight=UI.FontWeights.Bold;titleText.Margin=new UI.Thickness(17,21,12,16);
+                titleText.TextTrimming=UI.TextTrimming.CharacterEllipsis;cover.Children.Add(titleText);
+                cover.Children.Add(new W.Border{Background=Brush(Surface.Canary),Height=4,Width=36,
+                    HorizontalAlignment=UI.HorizontalAlignment.Left,VerticalAlignment=UI.VerticalAlignment.Bottom,Margin=new UI.Thickness(17,0,0,11)});
+                card.Children.Add(cover);
+                string status=Locale.T(NovelLibrary.States[(int)item["state"]]);
+                var n=NovelLibrary.Titles(item).Length;
+                card.Children.Add(Label((NovelLibrary.Flag(item,"favorite")?"★  ":"")+(n>0?Locale.T("Saga")+" × "+n+"   ·   ":"")+status,13,Surface.Navy));
+                var button=new W.Button{Content=card,Margin=new UI.Thickness(7),Background=Brush(Surface.Canvas),
+                    BorderBrush=Brush(Surface.Line),ToolTip=title,Cursor=UI.Input.Cursors.Hand};
+                UI.Automation.AutomationProperties.SetName(button,title+" · "+status);
+                button.Click+=(s,e)=>open(index);panel.Children.Add(button);
+            }
+            if(rows.Count==0)panel.Children.Add(Label(Locale.T("Sin coincidencias"),16,Surface.Muted));
+        };
+        prev.Click+=(s,e)=>{if(page>0)page--;paint();};next.Click+=(s,e)=>{page++;paint();};
+        refresh=()=>{page=0;paint();};
+        return new Host{Dock=DockStyle.Fill,Child=root,AccessibleName=Locale.T("Galería")};
+    }
+}
+}
+
+namespace WorldDesktop {
+using UI=System.Windows;
+using W=System.Windows.Controls;
+using Media=System.Windows.Media;
+using Host=System.Windows.Forms.Integration.ElementHost;
+internal static class ChapterReader {
+    internal static Control Create(out Action<string,string,string> display){
+        if(Input.Native)
+            return WindowsPreview(out display);
+        var text=new TextBox{ReadOnly=true,Multiline=true,WordWrap=true,Dock=DockStyle.Fill,BackColor=Surface.Canvas,
+            ForeColor=Surface.Ink,Font=new Font("Georgia",12),BorderStyle=BorderStyle.None,ScrollBars=ScrollBars.Vertical,
+            AccessibleName=Locale.T("Vista previa")};
+        display=(title,summary,body)=>{
+            text.Text=String.Join("\r\n\r\n",new[]{title,summary,body}.Where(x=>x!="")).Replace("\r\n","\n").Replace("\n","\r\n");
+            text.Select(0,0);text.ScrollToCaret();
+        };
+        return text;
+    }
+    static Control WindowsPreview(out Action<string,string,string> display){
+        var stack=new W.StackPanel{Margin=new UI.Thickness(22)};
+        var reader=new W.ScrollViewer{Content=stack,Background=BookGallery.Brush(Surface.Canvas),
+            VerticalScrollBarVisibility=W.ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=W.ScrollBarVisibility.Disabled};
+        UI.Automation.AutomationProperties.SetName(reader,Locale.T("Vista previa"));
+        var title=BookGallery.Label("",24,Surface.Ink);title.FontWeight=UI.FontWeights.SemiBold;
+        var summary=BookGallery.Label("",15,Surface.Navy);summary.LineHeight=23;
+        var body=BookGallery.Label("",17,Surface.Ink);body.FontFamily=new Media.FontFamily("Georgia");body.LineHeight=28;
+        body.Margin=new UI.Thickness(0,15,0,26);
+        stack.Children.Add(title);stack.Children.Add(summary);stack.Children.Add(body);
+        display=(heading,note,prose)=>{
+            title.Text=heading;summary.Text=note;body.Text=prose;
+            summary.Visibility=note.Length==0?UI.Visibility.Collapsed:UI.Visibility.Visible;reader.ScrollToTop();
+        };
+        return new Host{Dock=DockStyle.Fill,Child=reader,AccessibleName=Locale.T("Vista previa")};
     }
 }
 }

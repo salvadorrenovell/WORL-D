@@ -165,7 +165,7 @@ internal partial class Studio {
         Sync();
         var draft=new ChapterOutline(book);
         if(!draft.Rows.Any()){MessageBox.Show(this,Locale.T("Añade un capítulo para empezar la escaleta."),Locale.T("Escaleta"));return;}
-        var words=draft.Rows.ToDictionary(row=>row.Id,row=>WordPattern.Matches(Model.Plain(S(row.Record,"html"))).Count,StringComparer.Ordinal);
+        var words=draft.Rows.ToDictionary(row=>row.Id,row=>CountWords(Model.Plain(S(row.Record,"html"))),StringComparer.Ordinal);
         var eventCounts=Model.Rows(book,"events").GroupBy(row=>S(row,"chapter"),StringComparer.Ordinal)
             .ToDictionary(group=>group.Key,group=>group.Count(),StringComparer.Ordinal);
         D opened=null;

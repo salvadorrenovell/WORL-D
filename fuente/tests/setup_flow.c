@@ -15,7 +15,7 @@ FIXTURE(application);
 #else
 FIXTURE(code_model);FIXTURE(code_storage);FIXTURE(code_recovery);FIXTURE(code_graph);FIXTURE(code_continuity);FIXTURE(code_footnotes);FIXTURE(code_images);FIXTURE(code_search);FIXTURE(code_outline);FIXTURE(code_epub);FIXTURE(code_ui);FIXTURE(code_main);FIXTURE(code_editor);FIXTURE(code_tables);
 FIXTURE(code_appearance);FIXTURE(code_bookpdf);FIXTURE(code_pdfvector);FIXTURE(code_pdfcomposition);FIXTURE(code_markdownimport);FIXTURE(code_proofreading);FIXTURE(code_storyboard);FIXTURE(code_storystructure);FIXTURE(code_novellibrary);FIXTURE(code_libraryworkspace);FIXTURE(code_sagaworkspace);FIXTURE(code_sagadocument);FIXTURE(code_narrativedraft);FIXTURE(code_workshop);FIXTURE(code_studiotools);
-FIXTURE(code_shell);FIXTURE(code_locale);FIXTURE(locale_table);FIXTURE(manifest);FIXTURE(import_sheet);FIXTURE(epub_sheet);FIXTURE(app_icon);
+FIXTURE(code_shell);FIXTURE(code_nativesections);FIXTURE(code_locale);FIXTURE(locale_table);FIXTURE(manifest);FIXTURE(import_sheet);FIXTURE(epub_sheet);FIXTURE(app_icon);
 #endif
 
 enum Mode{NORMAL,CANCEL,MISSING,DISKFULL,COMPILER,APPFAIL,WAITFAIL};
@@ -50,8 +50,8 @@ I CreateProcessW(const W*bin,W*cmd,H a,H b,I inherit,U flags,H env,const W*cwd,S
  assert(strstr(ascii(cmd),"\" --install"));
 #else
  if(launches==1){
-  assert(strstr(ascii(bin),"csc.exe")&&writes==36);
-  const char*line=ascii(cmd);assert(line[0]=='"'&&strstr(line,"/resource:import.xsl,WorldImport")&&strstr(line,"ProjectStorage.cs")&&strstr(line,"RecoveryJournal.cs")&&strstr(line,"NarrativeGraph.cs")&&strstr(line,"Continuity.cs")&&strstr(line,"Footnotes.cs")&&strstr(line,"Images.cs")&&strstr(line,"ProjectSearch.cs")&&strstr(line,"Outline.cs")&&strstr(line,"Epub.cs")&&strstr(line,"/resource:epub.xsl,WorldEpub")&&strstr(line,"Shell.cs")&&strstr(line,"Tables.cs")&&strstr(line,"Locale.cs")&&strstr(line,"/resource:locales.json,WorldLanguages"));
+  assert(strstr(ascii(bin),"csc.exe")&&writes==37);
+  const char*line=ascii(cmd);assert(line[0]=='"'&&strstr(line,"/resource:import.xsl,WorldImport")&&strstr(line,"ProjectStorage.cs")&&strstr(line,"RecoveryJournal.cs")&&strstr(line,"NarrativeGraph.cs")&&strstr(line,"Continuity.cs")&&strstr(line,"Footnotes.cs")&&strstr(line,"Images.cs")&&strstr(line,"ProjectSearch.cs")&&strstr(line,"Outline.cs")&&strstr(line,"Epub.cs")&&strstr(line,"/resource:epub.xsl,WorldEpub")&&strstr(line,"Shell.cs")&&strstr(line,"NativeSections.cs")&&strstr(line,"Tables.cs")&&strstr(line,"Locale.cs")&&strstr(line,"/resource:locales.json,WorldLanguages"));
   assert(strstr(line,"BookPdf.cs")&&strstr(line,"StoryBoard.cs")&&strstr(line,"MarkdownImport.cs")&&strstr(line,"Proofreading.cs"));
   assert(strstr(line,"/win32manifest:app.manifest")&&inherit&&si->out==si->err);
  }else{assert(launches==2&&!inherit);assert(strstr(ascii(cmd),"\" --install"));}
@@ -87,7 +87,7 @@ int main(void){
 #else
   assert(exit_code==(mode==NORMAL||mode==CANCEL?0:1));
   assert(launches==(mode==NORMAL||mode==APPFAIL?2u:mode==COMPILER||mode==WAITFAIL?1u:0u));
-  assert(removed==(mode==NORMAL?1u:0u));assert(deletes==(mode==NORMAL?38u:0u));
+  assert(removed==(mode==NORMAL?1u:0u));assert(deletes==(mode==NORMAL?39u:0u));
 #endif
  }
 #ifdef WD_PREBUILT

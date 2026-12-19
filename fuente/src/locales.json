@@ -19654,5 +19654,167 @@
     "区切り",
     "分隔符",
     "分隔符"
+  ],
+  "Actualizar": [
+    "Update",
+    "Mettre à jour",
+    "Aggiorna",
+    "अपडेट करें",
+    "更新",
+    "更新",
+    "更新"
+  ],
+  "Reinstalar": [
+    "Reinstall",
+    "Réinstaller",
+    "Reinstalla",
+    "फिर से इंस्टॉल करें",
+    "再インストール",
+    "重新安装",
+    "重新安裝"
+  ],
+  "Instalar versión anterior": [
+    "Install older version",
+    "Installer une version antérieure",
+    "Installa versione precedente",
+    "पुराना संस्करण इंस्टॉल करें",
+    "旧版をインストール",
+    "安装旧版",
+    "安裝舊版"
+  ],
+  "Se sustituirá la instalación actual. ¿Continuar?": [
+    "This will replace the current installation. Continue?",
+    "Remplacer l’installation actuelle ?",
+    "Sostituire l’installazione attuale?",
+    "मौजूदा इंस्टॉलेशन बदला जाएगा। जारी रखें?",
+    "現在のインストールを置き換えますか？",
+    "将替换当前安装。继续吗？",
+    "將取代目前的安裝。要繼續嗎？"
+  ],
+  "Guarda el trabajo y cierra WORL-D para continuar.": [
+    "Save your work and close WORL-D to continue.",
+    "Enregistrez votre travail et fermez WORL-D pour continuer.",
+    "Salva il lavoro e chiudi WORL-D per continuare.",
+    "जारी रखने के लिए काम सहेजें और WORL-D बंद करें।",
+    "作業を保存し、WORL-D を終了してください。",
+    "请保存工作并关闭 WORL-D。",
+    "請儲存工作並關閉 WORL-D。"
+  ],
+  "La instalación ha cambiado. Vuelve a abrir el instalador.": [
+    "The installation changed. Restart setup.",
+    "L’installation a changé. Relancez le programme d’installation.",
+    "Installazione modificata. Riavvia il programma di installazione.",
+    "इंस्टॉलेशन बदल गया। इंस्टॉलर फिर खोलें।",
+    "インストールが変更されました。再実行してください。",
+    "安装已更改，请重新运行安装程序。",
+    "安裝已變更，請重新執行安裝程式。"
+  ],
+  "No se pudo verificar el archivo instalado.": [
+    "Could not verify the installed file.",
+    "Impossible de vérifier le fichier installé.",
+    "Impossibile verificare il file installato.",
+    "इंस्टॉल की गई फ़ाइल सत्यापित नहीं हो सकी।",
+    "ファイルを確認できませんでした。",
+    "无法验证安装的文件。",
+    "無法驗證安裝的檔案。"
+  ],
+  "Instalación verificada": [
+    "Installation verified",
+    "Installation vérifiée",
+    "Installazione verificata",
+    "इंस्टॉलेशन सत्यापित",
+    "インストールを確認しました",
+    "安装已验证",
+    "安裝已驗證"
+  ],
+  "Hay una versión más reciente instalada.": [
+    "A newer version is installed.",
+    "Une version plus récente est installée.",
+    "È installata una versione più recente.",
+    "नया संस्करण पहले से इंस्टॉल है।",
+    "新しいバージョンがインストールされています。",
+    "已安装更新版本。",
+    "已安裝較新版本。"
+  ],
+  "Ayuda": [
+    "Help",
+    "Aide",
+    "Aiuto",
+    "मदद",
+    "ヘルプ",
+    "帮助",
+    "說明"
+  ],
+  "Acerca de WORL-D": [
+    "About WORL-D",
+    "À propos de WORL-D",
+    "Informazioni su WORL-D",
+    "WORL-D के बारे में",
+    "WORL-D について",
+    "关于 WORL-D",
+    "關於 WORL-D"
+  ],
+  "Compilación": [
+    "Build",
+    "Compilation",
+    "Build",
+    "बिल्ड",
+    "ビルド",
+    "构建",
+    "組建"
+  ],
+  "Galería": [
+    "Gallery",
+    "Galerie",
+    "Galleria",
+    "गैलरी",
+    "ギャラリー",
+    "图库",
+    "圖庫"
+  ],
+  "Lista": [
+    "List",
+    "Liste",
+    "Elenco",
+    "सूची",
+    "リスト",
+    "列表",
+    "清單"
+  ],
+  "Línea temporal": [
+    "Timeline",
+    "Frise chronologique",
+    "Linea temporale",
+    "समयरेखा",
+    "タイムライン",
+    "时间轴",
+    "時間軸"
+  ],
+  "Ir a capítulo": [
+    "Jump to chapter",
+    "Aller au chapitre",
+    "Vai al capitolo",
+    "अध्याय पर जाएँ",
+    "章へ移動",
+    "跳转到章节",
+    "跳至章節"
+  ],
+  "Mostrar herramientas": [
+    "Show tools",
+    "Afficher les outils",
+    "Mostra strumenti",
+    "उपकरण दिखाएँ",
+    "ツールを表示",
+    "显示工具",
+    "顯示工具"
+  ],
+  "Ocultar herramientas": [
+    "Hide tools",
+    "Masquer les outils",
+    "Nascondi strumenti",
+    "उपकरण छिपाएँ",
+    "ツールを隠す",
+    "隐藏工具",
+    "隱藏工具"
   ]
 }

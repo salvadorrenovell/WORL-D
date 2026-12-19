@@ -6,7 +6,15 @@ WORL-D is an offline Windows desktop editor for novelists and worldbuilders. Wri
 
 ## Download and install
 
-**[Download WORL-D 1.2.0 for Windows x64](https://github.com/salvadorrenovell/WORL-D/raw/main/downloads/WORL-D_1.2.0_Windows_x64.zip)** directly from this repository. Do not use GitHub’s automatic source archive to install the app. Extract it and run `WORL-D-Instalar.exe`. Requires Windows x64 and .NET Framework 4.8. The installer is not publicly code-signed. Version 1.2.0 is a **test release candidate**; keep a copy of existing projects before trying it.
+**[Download WORL-D 1.3.9 for Windows x64](https://github.com/salvadorrenovell/WORL-D/raw/main/downloads/WORL-D_1.3.9_Windows_x64.zip)** directly from this repository. Do not use GitHub’s automatic source archive to install the app. Extract it and run `WORL-D-Instalar.exe`. Requires Windows x64 and .NET Framework 4.8. The installer is not publicly code-signed. Back up your projects before updating. The tested executable retains its internal `1.3.9-preview.10` identifier.
+
+[ZIP SHA-256](downloads/WORL-D_1.3.9_SHA256.txt) · [Changes](NOVEDADES-CHANGES.txt)
+
+## PDF user guides
+
+[Español](manuals/WORL-D_es.pdf) · [English](manuals/WORL-D_en.pdf) · [Français](manuals/WORL-D_fr.pdf) · [Italiano](manuals/WORL-D_it.pdf) · [हिन्दी](manuals/WORL-D_hi.pdf) · [日本語](manuals/WORL-D_ja.pdf) · [简体中文](manuals/WORL-D_zh-Hans.pdf) · [繁體中文](manuals/WORL-D_zh-Hant.pdf)
+
+These eight guides are included in the ZIP under `manuals`.
 
 - [Quick start (English)](QUICKSTART-EN.md)
 - [Complete user manual (English, PDF)](WORL-D_User_Manual_EN.pdf)

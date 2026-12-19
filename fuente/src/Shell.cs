@@ -152,7 +152,7 @@ internal sealed class StudioCombo : ComboBox {
     internal static void Style(ComboBox c){
         if(SystemInformation.HighContrast)return;
         c.FlatStyle=FlatStyle.Flat;c.DrawMode=DrawMode.OwnerDrawFixed;c.BackColor=Surface.Field;c.ForeColor=Surface.Ink;
-        Action measure=()=>c.ItemHeight=Math.Max(c.Font.Height+8,22);
+        Action measure=()=>c.ItemHeight=Math.Max(c.Font.Height+10,26);
         c.FontChanged+=(s,e)=>measure();measure();
         c.DrawItem+=(s,e)=>{
             if(e.Bounds.Width==0)return;
@@ -162,7 +162,8 @@ internal sealed class StudioCombo : ComboBox {
             string value=e.Index>=0?c.GetItemText(c.Items[e.Index]):c.Text;
             var studio=c as StudioCombo;
             if(studio!=null&&studio.LocalizedItems)value=Locale.T(value);
-            var bounds=Rectangle.Inflate(e.Bounds,-5,0);
+            var bounds=Rectangle.Inflate(e.Bounds,-9,0);
+            if(selected&&!edit)using(var mark=new SolidBrush(Surface.Canary))e.Graphics.FillRectangle(mark,e.Bounds.Left+2,e.Bounds.Top+4,3,Math.Max(1,e.Bounds.Height-8));
             TextRenderer.DrawText(e.Graphics,value,c.Font,bounds,selected&&!edit?Color.White:Surface.Ink,
                 TextFormatFlags.VerticalCenter|TextFormatFlags.EndEllipsis|TextFormatFlags.SingleLine|TextFormatFlags.NoPrefix);
             if((e.State&DrawItemState.Focus)!=0&&!edit)e.DrawFocusRectangle();
@@ -232,6 +233,7 @@ internal sealed class CategoryTile:Button{
 }
 
 internal sealed class StudioButton : Button {
+    internal bool WrapCaption;
     bool over,pressed;
     protected override void OnMouseEnter(EventArgs e){over=true;base.OnMouseEnter(e);Invalidate();}
     protected override void OnMouseLeave(EventArgs e){over=pressed=false;base.OnMouseLeave(e);Invalidate();}
@@ -247,9 +249,16 @@ internal sealed class StudioButton : Button {
         }else if(Parent!=null)System.Windows.Forms.ButtonRenderer.DrawParentBackground(g,e.ClipRectangle,this);
         var color=Enabled?(pressed?(BackColor==Surface.Canary?ControlPaint.Light(Surface.Canary):Surface.Tint):
             over?FlatAppearance.MouseOverBackColor:BackColor):Surface.Mist;
-        Surface.Fill(g,bounds,color,8);
-        using(var path=Surface.Round(bounds,8))using(var border=new Pen(Focused?Surface.Navy:FlatAppearance.BorderColor,Focused?2:1))
+        Surface.Fill(g,bounds,color,11);
+        using(var path=Surface.Round(bounds,11))using(var border=new Pen(Focused?Surface.Navy:FlatAppearance.BorderColor,Focused?2:1))
             g.DrawPath(border,path);
+        if(WrapCaption){
+            int w=Math.Max(1,Width-Padding.Horizontal-4);
+            var wrap=TextFormatFlags.WordBreak|TextFormatFlags.NoPrefix|TextFormatFlags.TextBoxControl|TextFormatFlags.HorizontalCenter;
+            int h=TextRenderer.MeasureText(g,Text,Font,new Size(w,Int32.MaxValue),wrap).Height;
+            TextRenderer.DrawText(g,Text,Font,new Rectangle(Padding.Left+2,Math.Max(0,(Height-h)/2),w,h+2),Enabled?ForeColor:Surface.Muted,wrap);
+            return;
+        }
         var flags=TextFormatFlags.VerticalCenter|TextFormatFlags.SingleLine|TextFormatFlags.EndEllipsis;
         if(!ShowKeyboardCues)flags|=TextFormatFlags.HidePrefix;
         flags|=TextAlign==ContentAlignment.MiddleLeft?TextFormatFlags.Left:TextFormatFlags.HorizontalCenter;
@@ -288,7 +297,7 @@ internal static class Surface {
         g.SmoothingMode=mode;
     }
     internal static Button Button(string label,Action action,bool primary=false){
-        var b=new StudioButton{Text=Locale.T(label),AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Padding=new Padding(14,7,14,7),
+        var b=new StudioButton{Text=Locale.T(label),AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Padding=new Padding(15,8,15,8),
             FlatStyle=FlatStyle.Flat,BackColor=primary?Canary:Canvas,ForeColor=primary?AccentInk:Ink,Cursor=Cursors.Hand,
             UseVisualStyleBackColor=false,Font=new Font("Segoe UI",9,primary?FontStyle.Bold:FontStyle.Regular)};
         b.FlatAppearance.BorderColor=primary?Canary:Line;b.FlatAppearance.MouseOverBackColor=primary?ControlPaint.Light(Canary):Tint;
@@ -326,6 +335,9 @@ internal static class Surface {
         var bitmap=new Bitmap(24,24);using(var g=Graphics.FromImage(bitmap))using(var p=new Pen(color,1.65f)){
             g.SmoothingMode=SmoothingMode.AntiAlias;p.StartCap=p.EndCap=LineCap.Round;p.LineJoin=LineJoin.Round;
             if(kind=="Persona"){g.DrawEllipse(p,8,3,8,8);g.DrawArc(p,4,13,16,13,180,180);}
+            else if(kind=="Taller"){g.DrawLine(p,4,20,20,20);g.DrawPolygon(p,new[]{new Point(5,16),new Point(6,11),new Point(16,2),new Point(20,6),new Point(10,15)});g.DrawLine(p,14,4,18,8);}
+            else if(kind=="Cortar"){g.DrawEllipse(p,3,15,6,6);g.DrawEllipse(p,15,15,6,6);g.DrawLine(p,8,16,19,3);g.DrawLine(p,16,16,5,3);}
+            else if(kind=="Copiar"){g.DrawRectangle(p,8,8,12,13);g.DrawLines(p,new[]{new Point(5,16),new Point(3,16),new Point(3,3),new Point(15,3),new Point(15,5)});}
             else if(kind=="Lugar"){g.DrawArc(p,5,3,14,14,145,250);g.DrawLines(p,new[]{new Point(6,14),new Point(12,22),new Point(18,14)});g.DrawEllipse(p,10,8,4,4);}
             else if(kind=="Facción"){g.DrawLine(p,6,3,6,22);g.DrawPolygon(p,new[]{new Point(6,4),new Point(20,4),new Point(16,9),new Point(20,13),new Point(6,13)});}
             else if(kind=="Manuscrito"){g.DrawRectangle(p,5,3,14,18);g.DrawLine(p,8,8,16,8);g.DrawLine(p,8,12,16,12);g.DrawLine(p,8,16,13,16);}
@@ -352,7 +364,8 @@ internal sealed class RibbonTab : RadioButton {
         var r=Rectangle.Inflate(ClientRectangle,-1,-1);
         if(r.Width<4||r.Height<4)return;
         e.Graphics.Clear(Surface.Mist);
-        if(Checked||hovering)Surface.Fill(e.Graphics,r,Checked?Surface.Active:Surface.Tint,7);
+        if(Checked||hovering)Surface.Fill(e.Graphics,r,Checked?Surface.Active:Surface.Tint,10);
+        if(Checked)using(var pen=new Pen(Surface.Canary,3))e.Graphics.DrawLine(pen,12,r.Bottom-3,r.Right-12,r.Bottom-3);
         TextRenderer.DrawText(e.Graphics,Text,Font,r,Checked?Color.White:Surface.Ink,
             TextFormatFlags.VerticalCenter|TextFormatFlags.HorizontalCenter|TextFormatFlags.SingleLine|TextFormatFlags.NoPrefix);
         if(Focused&&ShowFocusCues)ControlPaint.DrawFocusRectangle(e.Graphics,Rectangle.Inflate(r,-4,-4));
@@ -367,7 +380,7 @@ internal sealed class CommandBand : Panel {
             Key=name;
             BackColor=Surface.Canvas;
             Caption=new Label{Text=Locale.T(name),AutoSize=true,ForeColor=Surface.Navy,UseMnemonic=false};
-            Strip=new ToolStrip{AutoSize=false,CanOverflow=false,GripStyle=ToolStripGripStyle.Hidden,
+            Strip=new ToolStrip{ImageScalingSize=new Size(21,21),AutoSize=false,CanOverflow=false,GripStyle=ToolStripGripStyle.Hidden,
                 LayoutStyle=ToolStripLayoutStyle.Flow,Renderer=new StudioRenderer(false),BackColor=Surface.Canvas,
                 Padding=Padding.Empty,TabStop=true,AccessibleName=name};
             Controls.Add(Caption);Controls.Add(Strip);
@@ -380,7 +393,17 @@ internal sealed class CommandBand : Panel {
         }
         internal int Arrange(int width){
             int available=Math.Max(1,width-14),line=0,rowHeight=0,total=0;
+            if(Key=="Edición"){
+                var commands=Strip.Items.OfType<ToolStripButton>().Where(b=>b.Image!=null).ToArray();
+                for(int i=0;i<commands.Length;i++){
+                    var style=available<750||i==0&&available<1170?ToolStripItemDisplayStyle.Image:ToolStripItemDisplayStyle.ImageAndText;
+                    if(commands[i].DisplayStyle!=style)commands[i].DisplayStyle=style;
+                }
+            }
+            int uniform=Strip.Items.Count==0?0:Math.Min(18,Math.Max(0,available-Strip.Items.Cast<ToolStripItem>().Sum(it=>ItemWidth(it)-it.Margin.Horizontal+6)-8)/Strip.Items.Count);
             foreach(ToolStripItem item in Strip.Items){
+                var gap=new Padding(3+uniform/2,3,3+uniform/2,3);
+                if(item.Margin!=gap)item.Margin=gap;
                 int w=ItemWidth(item),h=Math.Max(item.Height,item.GetPreferredSize(Size.Empty).Height)+item.Margin.Vertical;
                 if(line>0 && line+w>available){total+=rowHeight;line=0;rowHeight=0;}
                 line+=w;rowHeight=Math.Max(rowHeight,h);
@@ -390,7 +413,7 @@ internal sealed class CommandBand : Panel {
             return Caption.Bottom+4;
         }
     }
-    FlowLayoutPanel selector;string activeSection="Edición";
+    internal SectionStrip selector;string activeSection="Edición";
     Group current;
     bool arranging;
     internal CommandBand(){Dock=DockStyle.Top;BackColor=Surface.Line;Padding=new Padding(3);}
@@ -400,24 +423,15 @@ internal sealed class CommandBand : Panel {
     internal void FinishGroups(){
         foreach(Group group in Controls){
             foreach(ToolStripItem item in group.Strip.Items){
-                item.Margin=new Padding(2,2,2,2);
+                item.Margin=new Padding(3,3,3,3);
                 if(!(item is ToolStripControlHost))item.Padding=new Padding(9,7,9,7);
             }
         }
         var groups=Controls.OfType<Group>().ToArray();
         if(groups.Length==6 && groups[0].Key=="Edición"){
-            selector=new FlowLayoutPanel{AutoSize=false,WrapContents=true,BackColor=Surface.Mist,AccessibleName=Locale.T("Secciones de herramientas")};
-            foreach(var group in groups){
-                var tab=new RibbonTab{Text=group.Caption.Text,Appearance=Appearance.Button,AutoSize=false,FlatStyle=FlatStyle.Flat,
-                    AccessibleName=group.Caption.Text,Padding=new Padding(10,6,10,6),MinimumSize=new Size(0,Math.Max(38,Font.Height+18)),Margin=new Padding(2),TextAlign=ContentAlignment.MiddleCenter};
-                tab.FlatAppearance.BorderSize=0;tab.FlatAppearance.CheckedBackColor=Surface.Active;
-                tab.FlatAppearance.MouseOverBackColor=Surface.Tint;
-                tab.CheckedChanged+=(sender,args)=>tab.FlatAppearance.MouseOverBackColor=tab.Checked?Surface.Active:Surface.Tint;
-                tab.CheckedChanged+=(sender,args)=>{tab.ForeColor=tab.Checked?Color.White:Surface.Ink;if(tab.Checked){activeSection=group.Key;PerformLayout();}};
-                tab.Size=new Size(TextRenderer.MeasureText(tab.Text,Font).Width+22,Math.Max(38,Font.Height+18));
-                selector.Controls.Add(tab);tab.Checked=group.Key==activeSection;
-                group.Caption.Visible=false;
-            }
+            selector=new SectionStrip(groups.Select(g=>g.Caption.Text).ToArray(),true,Array.FindIndex(groups,g=>g.Key==activeSection));
+            foreach(var group in groups)group.Caption.Visible=false;
+            selector.SelectedIndexChanged+=(sender,args)=>{activeSection=groups[selector.SelectedIndex].Key;PerformLayout();};
             Controls.Add(selector);selector.BringToFront();
         }
         ResumeLayout(true);PerformLayout();
@@ -429,7 +443,7 @@ internal sealed class CommandBand : Panel {
             int available=Math.Max(1,ClientSize.Width-Padding.Horizontal),y=Padding.Top;
             var groups=Controls.OfType<Group>().ToArray();
             if(selector!=null){
-                int tabHeight=selector.GetPreferredSize(new Size(available,0)).Height;
+                int tabHeight=selector.RequiredHeight(available);
                 selector.SetBounds(Padding.Left,y,available,tabHeight);y+=tabHeight+3;
                 foreach(var group in groups){
                     bool show=group.Key==activeSection;group.Visible=show;
@@ -477,8 +491,8 @@ internal sealed class StudioRenderer:ToolStripProfessionalRenderer{
             if(!Top(e.ToolStrip)&&!(e.ToolStrip is ToolStripDropDown)){
                 var outline=new Rectangle(1,1,e.Item.Width-3,e.Item.Height-3);
                 if(outline.Width>3&&outline.Height>3){
-                    Surface.Fill(e.Graphics,outline,Surface.Canvas,5);
-                    using(var path=Surface.Round(outline,5))using(var pen=new Pen(Surface.Line))e.Graphics.DrawPath(pen,path);
+                    Surface.Fill(e.Graphics,outline,Surface.Mist,8);
+                    using(var path=Surface.Round(outline,8))using(var pen=new Pen(Surface.Line))e.Graphics.DrawPath(pen,path);
                 }
             }
             return;
@@ -500,10 +514,15 @@ internal sealed class StudioRenderer:ToolStripProfessionalRenderer{
     protected override void OnRenderArrow(ToolStripArrowRenderEventArgs e){e.ArrowColor=Top(e.Item.Owner)?Surface.ChromeInk:Surface.Muted;base.OnRenderArrow(e);}
 }
 internal partial class Studio{
-    Button focusButton;
+    Button focusButton,jumpButton,foldButton;
+    bool ribbonHidden;
+    void FoldRibbon(){
+        if(view!="Manuscrito"||chapter==null||fullscreen)return;
+        ribbonHidden=!ribbonHidden;UpdateChrome();text.Focus();
+    }
     ToolStripButton navigatorButton;
     readonly ToolTip navigatorTips=new ToolTip();
-    int navigatorWidth=288;
+    int navigatorWidth=246;
     bool navigatorHidden,layingOutNavigator;
     void RefreshChromeMetrics(){
         if(focusButton==null)return;
@@ -525,10 +544,168 @@ internal partial class Studio{
     }
     sealed class CommandEntry{
         internal string Section,Label;internal Keys Shortcut;internal Action Execute;internal bool NeedsProject;
+        internal string KeyName,TitleKey,IndexKey,ShortcutKey;
         public override string ToString(){return Label;}
     }
     readonly List<CommandEntry> commands=new List<CommandEntry>();
+    readonly List<CommandEntry> recentCommands=new List<CommandEntry>();
+    static string CommandKey(string value){
+        // Keep Japanese voiced kana and Indic vowel marks distinct.
+        var text=value.ToLowerInvariant().Normalize(System.Text.NormalizationForm.FormD);
+        var key=new System.Text.StringBuilder(text.Length);
+        bool latin=false;
+        foreach(char ch in text){
+            if(ch>='\u0300'&&ch<='\u036f'&&latin)continue;
+            latin=ch>='a'&&ch<='z';
+            if(ch!='&'&&ch!='…')key.Append(ch);
+        }
+        return key.ToString().Normalize();
+    }
+    CommandEntry[] FilterActions(string input){
+        string query=CommandKey(input.Trim());
+        var tokens=query.Split(new[]{' ','\t'},StringSplitOptions.RemoveEmptyEntries);
+        string key=query.Replace(" ","");
+        var matches=new List<Tuple<int,CommandEntry>>();
+        foreach(var cmd in commands){
+            if(cmd.NeedsProject&&book==null)continue;
+            if(cmd.IndexKey==null){
+                cmd.KeyName=cmd.Shortcut==Keys.None?"":new KeysConverter().ConvertToString(cmd.Shortcut);
+                cmd.TitleKey=CommandKey(cmd.Label);cmd.ShortcutKey=CommandKey(cmd.KeyName).Replace(" ","");
+                cmd.IndexKey=cmd.TitleKey+" "+CommandKey(cmd.Section)+" "+cmd.ShortcutKey;
+            }
+            int score;
+            if(query.Length==0){
+                int pos=recentCommands.IndexOf(cmd);score=pos<0?10:pos;
+            }else if(key==cmd.ShortcutKey||cmd.TitleKey==query)score=0;
+            else if(cmd.TitleKey.StartsWith(query,StringComparison.Ordinal))score=1;
+            else if(cmd.TitleKey.Contains(query))score=2;
+            else if(tokens.All(t=>cmd.IndexKey.Contains(t)))score=3;
+            else continue;
+            matches.Add(Tuple.Create(score,cmd));
+        }
+        return matches.OrderBy(pair=>pair.Item1).Select(pair=>pair.Item2).ToArray();
+    }
+    void ExecuteChoice(CommandEntry choice){
+        if(choice==null||choice.NeedsProject&&book==null)return;
+        recentCommands.Remove(choice);recentCommands.Insert(0,choice);
+        if(recentCommands.Count>6)recentCommands.RemoveAt(6);
+        Safe(choice.Execute);
+    }
+    static bool WindowsVisuals{get{return Input.Native;}}
+    void CheckActionSearch(){
+        var available=FilterActions("");
+        if(available.Length==0||available.Any(c=>c.NeedsProject&&book==null))throw new InvalidDataException("Ctrl+K / scope");
+        foreach(var c in available.Where(c=>c.Shortcut!=Keys.None)){
+            var match=FilterActions(c.KeyName).FirstOrDefault();
+            if(match==null||match.Shortcut!=c.Shortcut)throw new InvalidDataException("Ctrl+K / "+c.KeyName);
+        }
+        if(CommandKey("Edición")!="edicion"||CommandKey("ガ")==CommandKey("カ")||FilterActions("9xx946a000").Length!=0)
+            throw new InvalidDataException("Ctrl+K / Unicode");
+    }
+    sealed class JumpTarget {
+        internal readonly D Volume,Node;
+        internal readonly string Label,Context,Query;
+        internal JumpTarget(D volume,D node){
+            Volume=volume;Node=node;Label=Model.Name(node);
+            Context=Model.Name(volume)+"   ·   "+Locale.T(Draft.Kind(node));
+            Query=String.Join(" ",new[]{Label,Context,S(node,"act"),S(node,"synopsis"),Locale.T(S(node,"state"))});
+        }
+        string fragment;
+        internal string Preview{get{return fragment??(fragment=Excerpt(Draft.Text(Node),3500));}}
+        internal bool Matches(string[] terms){
+            foreach(string term in terms)
+                if(Query.IndexOf(term,StringComparison.CurrentCultureIgnoreCase)<0)return false;
+            return true;
+        }
+        public override string ToString(){return Label+"  ·  "+Context;}
+    }
+    static string Excerpt(string value,int max){
+        if(value.Length<=max)return value;
+        if(Char.IsHighSurrogate(value[max-1]))max--;
+        return value.Substring(0,max).TrimEnd()+"…";
+    }
+    void JumpToChapter(){
+        if(book==null)return;
+        foreach(var editor in Editors)editor.Sync();
+        var rows=new List<JumpTarget>();
+        foreach(var volume in saga==null?new List<D>{book}:saga.Books.ToList())
+            foreach(var node in Draft.Nodes(volume))rows.Add(new JumpTarget(volume,node));
+        if(rows.Count==0){MessageBox.Show(this,Locale.T("Manuscrito vacío"));return;}
+        JumpTarget picked=null;
+        using(var dialog=new Form{Text=Locale.T("Ir a capítulo"),Font=Font,BackColor=Surface.Mist,ForeColor=Surface.Ink,
+            MinimumSize=new Size(500,360),StartPosition=FormStartPosition.CenterParent,Padding=new Padding(16),KeyPreview=true}){
+            var bounds=Screen.FromControl(this).WorkingArea;
+            dialog.Size=new Size(Math.Min(1030,bounds.Width-30),Math.Min(680,bounds.Height-40));
+            var query=AtlasUi.TextField("",false);query.AccessibleName=Locale.T("Buscar capítulos");
+            var list=new ListBox{Dock=DockStyle.Fill,BorderStyle=BorderStyle.None,DrawMode=DrawMode.OwnerDrawFixed,
+                ItemHeight=Math.Max(60,Font.Height*2+23),IntegralHeight=false,BackColor=Surface.Canvas,ForeColor=Surface.Ink,
+                AccessibleName=Locale.T("Capítulos")};
+            var count=AtlasUi.Title("",11);count.Margin=Padding.Empty;count.Dock=DockStyle.Top;
+            count.Padding=new Padding(10);count.BackColor=Surface.Dark;count.ForeColor=Surface.ChromeInk;
+            var grid=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=2,RowCount=1,Padding=Padding.Empty};
+            grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,42));grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,58));
+            var left=new PaintedPanel{Dock=DockStyle.Fill,BackColor=Surface.Canvas,Margin=new Padding(0,0,6,0)};
+            left.Controls.Add(list);left.Controls.Add(count);
+            var right=new PaintedPanel{Dock=DockStyle.Fill,BackColor=Surface.Canvas,Padding=new Padding(12),Margin=new Padding(6,0,0,0)};
+            Action<string,string,string> show;var preview=ChapterReader.Create(out show);right.Controls.Add(preview);
+            grid.Controls.Add(left,0,0);grid.Controls.Add(right,1,0);
+            var bar=new FlowLayoutPanel{AutoSize=true,Dock=DockStyle.Bottom,Padding=new Padding(0,10,0,0),FlowDirection=FlowDirection.RightToLeft};
+            Action open=()=>{picked=list.SelectedItem as JumpTarget;if(picked!=null)dialog.DialogResult=DialogResult.OK;};
+            var accept=Surface.Button("Abrir",open,true);
+            var cancel=Surface.Button("Cancelar",()=>dialog.DialogResult=DialogResult.Cancel);
+            bar.Controls.Add(accept);bar.Controls.Add(cancel);
+            dialog.AcceptButton=accept;dialog.CancelButton=cancel;
+            var title=AtlasUi.Title(Locale.T("Ir a capítulo")+"     ·     Ctrl + J",17);title.Dock=DockStyle.Top;title.Padding=new Padding(0,0,0,12);
+            dialog.Controls.Add(grid);dialog.Controls.Add(new FieldFrame(query));dialog.Controls.Add(title);dialog.Controls.Add(bar);
+            list.DrawItem+=(s,e)=>{
+                if(e.Index<0||e.Index>=list.Items.Count)return;
+                var row=(JumpTarget)list.Items[e.Index];var r=e.Bounds;
+                bool selected=(e.State&DrawItemState.Selected)!=0;
+                using(var brush=new SolidBrush(selected?Surface.Tint:Surface.Canvas))e.Graphics.FillRectangle(brush,r);
+                if(selected)using(var brush=new SolidBrush(Surface.Active))e.Graphics.FillRectangle(brush,r.Left,r.Top,4,r.Height);
+                var flags=TextFormatFlags.NoPrefix|TextFormatFlags.SingleLine|TextFormatFlags.EndEllipsis|TextFormatFlags.VerticalCenter;
+                var rect=new Rectangle(13,r.Top+6,Math.Max(1,r.Width-24),Font.Height+4);
+                using(var bold=new Font(Font,FontStyle.Bold))TextRenderer.DrawText(e.Graphics,row.Label,bold,rect,Surface.Ink,flags);
+                rect.Offset(0,Font.Height+5);TextRenderer.DrawText(e.Graphics,row.Context,Font,rect,Surface.Muted,flags);
+                if(selected&&list.Focused)e.DrawFocusRectangle();
+            };
+            Action update=()=>{
+                var row=list.SelectedItem as JumpTarget;accept.Enabled=row!=null;
+                if(row==null){show(Locale.T("Sin coincidencias"),"","");return;}
+                show(row.Label,Excerpt(S(row.Node,"synopsis"),600),row.Preview);
+            };
+            bool filtering=false;
+            var matches=new List<JumpTarget>(rows.Count);
+            Action filter=()=>{
+                var terms=query.Text.Split(new[]{' ','\t'},StringSplitOptions.RemoveEmptyEntries);
+                filtering=true;list.BeginUpdate();
+                try{
+                    matches.Clear();int selected=0;
+                    foreach(var row in rows)if(row.Matches(terms)){
+                        if(row.Node==chapter)selected=matches.Count;
+                        matches.Add(row);
+                    }
+                    list.Items.Clear();list.Items.AddRange(matches.ToArray());
+                    if(list.Items.Count>0)list.SelectedIndex=selected;
+                    count.Text=Locale.T("Capítulos")+"   ·   "+list.Items.Count+" / "+rows.Count;
+                }finally{list.EndUpdate();filtering=false;}
+                update();
+            };
+            list.SelectedIndexChanged+=(s,e)=>{if(!filtering)update();};
+            list.MouseDoubleClick+=(s,e)=>{if(list.IndexFromPoint(e.Location)>=0)open();};
+            query.TextChanged+=(s,e)=>filter();
+            query.KeyDown+=(s,e)=>{
+                if(list.Items.Count==0||e.KeyCode!=Keys.Down&&e.KeyCode!=Keys.Up)return;
+                e.SuppressKeyPress=true;list.SelectedIndex=Math.Max(0,Math.Min(list.Items.Count-1,list.SelectedIndex+(e.KeyCode==Keys.Down?1:-1)));
+            };
+            dialog.Shown+=(s,e)=>query.Focus();filter();
+            if(dialog.ShowDialog(this)!=DialogResult.OK||picked==null)return;
+        }
+        var target=picked.Volume==book?this:GoVolume(picked.Volume,false);
+        target.SetChapter(picked.Node);target.Switch("Manuscrito");target.text.Focus();
+    }
     void CommandPalette(){
+        if(WindowsVisuals){ExecuteChoice(WindowsPalette());return;}
         using(var dialog=new Form{Text=Locale.T("Buscar una acción"),StartPosition=FormStartPosition.CenterParent,
             Font=Font,Size=new Size(650,480),MinimumSize=new Size(430,300),Padding=new Padding(16),BackColor=Surface.Canvas,ShowInTaskbar=false}){
             var field=AtlasUi.TextField("",false);field.AccessibleName=Locale.T("Nombre de la acción");
@@ -538,7 +715,7 @@ internal partial class Studio{
             results.DrawItem+=(s,e)=>{if(e.Index<0)return;var entry=(CommandEntry)results.Items[e.Index];
                 bool selected=(e.State&DrawItemState.Selected)!=0;using(var b=new SolidBrush(selected?Surface.Tint:Surface.Canvas))e.Graphics.FillRectangle(b,e.Bounds);
                 var rect=Rectangle.Inflate(e.Bounds,-1,-2);if(selected)Surface.Fill(e.Graphics,rect,Surface.Tint,6);
-                string shortcut=entry.Shortcut==Keys.None?"":new KeysConverter().ConvertToString(entry.Shortcut);
+                string shortcut=entry.KeyName;
                 int tag=TextRenderer.MeasureText(shortcut,Font).Width+12;
                 var flags=TextFormatFlags.EndEllipsis|TextFormatFlags.SingleLine|TextFormatFlags.NoPrefix;
                 TextRenderer.DrawText(e.Graphics,entry.Label,Font,new Rectangle(12,e.Bounds.Y+3,Math.Max(1,e.Bounds.Width-tag-18),Font.Height+3),Surface.Ink,flags);
@@ -546,8 +723,7 @@ internal partial class Studio{
                 TextRenderer.DrawText(e.Graphics,shortcut,Font,new Rectangle(e.Bounds.Right-tag,e.Bounds.Y,tag-4,e.Bounds.Height),Surface.Navy,TextFormatFlags.Right|TextFormatFlags.VerticalCenter);};
             var count=new Label{AutoSize=true,Dock=DockStyle.Bottom,ForeColor=Surface.Muted,Padding=new Padding(3,8,0,0)};
             Action filter=()=>{results.BeginUpdate();try{results.Items.Clear();
-                var words=field.Text.Split(new[]{' '},StringSplitOptions.RemoveEmptyEntries);
-                foreach(var entry in commands.Where(c=>(!c.NeedsProject||book!=null)&&words.All(w=>ContainsText(c.Section+" "+c.Label,w))))results.Items.Add(entry);
+                results.Items.AddRange(FilterActions(field.Text));
                 if(results.Items.Count>0)results.SelectedIndex=0;
                 count.Text=results.Items.Count==0?Locale.T("Sin coincidencias"):Locale.F("{0} acciones", results.Items.Count);
             }finally{results.EndUpdate();}};
@@ -561,14 +737,14 @@ internal partial class Studio{
             var title=AtlasUi.Title(Locale.T("Buscar una acción"),17);title.Dock=DockStyle.Top;title.Padding=new Padding(0,0,0,8);
             dialog.Controls.Add(results);dialog.Controls.Add(count);dialog.Controls.Add(frame);dialog.Controls.Add(title);
             filter();dialog.Shown+=(s,e)=>field.Focus();
-            if(dialog.ShowDialog(this)==DialogResult.OK){var choice=results.SelectedItem as CommandEntry;if(choice!=null)Safe(choice.Execute);}
+            if(dialog.ShowDialog(this)==DialogResult.OK){var choice=results.SelectedItem as CommandEntry;ExecuteChoice(choice);}
         }
     }
     readonly ToolStrip rail=new ToolStrip{Dock=DockStyle.Left,AutoSize=false,CanOverflow=false,
         GripStyle=ToolStripGripStyle.Hidden,LayoutStyle=ToolStripLayoutStyle.VerticalStackWithOverflow,
         Padding=new Padding(3,14,3,6),AccessibleName=Locale.T("Espacios de trabajo")};
     void BuildHeader(){
-        var sections=menu.Items.Cast<ToolStripItem>().ToArray();var brand=new ToolStripMenuItem("WORL-D",logo.ToBitmap()){
+        var sections=menu.Items.Cast<ToolStripItem>().ToArray();var brand=new ToolStripMenuItem("WORL-D   "+Program.Revision,logo.ToBitmap()){
             Font=new Font("Segoe UI",12,FontStyle.Bold),ToolTipText=Locale.T("Menú del programa"),Margin=new Padding(4,6,12,6),Padding=new Padding(7,2,9,2)};
         menu.Items.Clear();brand.DropDownItems.AddRange(sections);
         brand.DropDown.Padding=new Padding(4);brand.DropDown.Font=Font;brand.DropDown.Renderer=new StudioRenderer(false);
@@ -581,7 +757,7 @@ internal partial class Studio{
             b.CheckedChanged+=(s,e)=>b.Image=Surface.Glyph(target,b.Checked?Color.White:Surface.ChromeInk);
             b.Click+=(s,e)=>Safe(()=>Switch(target));rail.Items.Add(b);sectionButtons.Add(area,b);workspaceActions.Add(b);
         }
-        var atelier=new ToolStripButton(Locale.T("Taller"),Surface.Glyph("Manuscrito",Surface.ChromeInk)){
+        var atelier=new ToolStripButton(Locale.T("Taller"),Surface.Glyph("Taller",Surface.ChromeInk)){
             Padding=new Padding(10,9,10,9),Margin=new Padding(2,3,2,3),ToolTipText=Locale.T("Taller narrativo")+"   Ctrl+Shift+T",
             AccessibleName=Locale.T("Taller narrativo"),TextAlign=ContentAlignment.MiddleLeft,ImageAlign=ContentAlignment.MiddleLeft};
         atelier.Click+=(s,e)=>Safe(()=>Workshop(false));rail.Items.Add(atelier);workspaceActions.Add(atelier);
@@ -590,29 +766,42 @@ internal partial class Studio{
             AccessibleName=Locale.T("Corcho visual"),TextAlign=ContentAlignment.MiddleLeft,ImageAlign=ContentAlignment.MiddleLeft};
         board.Click+=(s,e)=>Safe(OpenStoryBoard);rail.Items.Add(board);workspaceActions.Add(board);
         var palette=new ToolStripButton(Locale.T("Buscar una acción    Ctrl+K"),Surface.Glyph("Buscar",Surface.ChromeInk)){AccessibleName=Locale.T("Buscar una acción"),Margin=new Padding(8,3,8,3),Padding=new Padding(10,4,10,4)};
-        palette.Click+=(s,e)=>CommandPalette();menu.Items.Add(palette);
+        menuSearch=palette;palette.Click+=(s,e)=>CommandPalette();menu.Items.Add(palette);
         quickSave=HeaderAction("Guardar",()=>Save(false),true);
         HeaderAction("Buscar en novela",SearchProject,true);
-        HeaderAction("Biblioteca",ReturnToLibrary,true);
+        libraryCommand=HeaderAction("Biblioteca",ReturnToLibrary,true);
     }
+    ToolStripButton menuSearch,libraryCommand;
     ToolStripButton HeaderAction(string label,Action action,bool withText){
         string caption=Locale.T(label);
         var b=new ToolStripButton(caption,Surface.Glyph(label,Surface.ChromeInk)){DisplayStyle=withText?ToolStripItemDisplayStyle.ImageAndText:ToolStripItemDisplayStyle.Image,
             Alignment=ToolStripItemAlignment.Right,Margin=new Padding(2,5,2,5),Padding=new Padding(5),ToolTipText=caption,AccessibleName=caption};
         b.Click+=(s,e)=>Safe(action);menu.Items.Add(b);workspaceActions.Add(b);return b;
     }
+    Control desktopRail,desktopHeader;
+    Action<bool,bool> setDesktopSize;
+    Action refreshDesktop;
+    Action verifyDesktop;
     void BuildChrome(){
-        rail.CanOverflow=true;rail.Renderer=new StudioRenderer(true);rail.BackColor=Surface.Dark;rail.ImageScalingSize=new Size(21,21);
+        rail.CanOverflow=true;rail.Renderer=new StudioRenderer(true);rail.BackColor=Surface.Dark;rail.ImageScalingSize=new Size(26,26);
+        foreach(var entry in rail.Items.OfType<ToolStripButton>()){
+            entry.TextImageRelation=TextImageRelation.ImageAboveText;
+            entry.ImageAlign=entry.TextAlign=ContentAlignment.MiddleCenter;
+            entry.Padding=new Padding(7,8,7,8);entry.Margin=new Padding(4,3,4,3);
+        }
         rail.Width=Math.Max(88,rail.Items.OfType<ToolStripButton>().Max(b=>b.GetPreferredSize(Size.Empty).Width)+12);
         work.Controls.Add(rail);work.Padding=Padding.Empty;
         page.Padding=Padding.Empty;page.BackColor=Surface.Mist;
         tools.Padding=new Padding(4);
         tools.BackColor=Surface.Line;tools.Font=new Font("Segoe UI",9);
         split.Panel1.Padding=new Padding(12,10,10,12);split.BackColor=Surface.Line;
-        projectName=new Label{Dock=DockStyle.Top,Height=45,Font=new Font("Georgia",15),ForeColor=Color.White,AutoEllipsis=true,TextAlign=ContentAlignment.MiddleLeft};
+        projectName=new Label{Dock=DockStyle.Top,Height=45,Font=new Font("Segoe UI",13,FontStyle.Bold),ForeColor=Color.White,AutoEllipsis=true,TextAlign=ContentAlignment.MiddleLeft};
         projectName.Height=2*projectName.Font.Height+10;
         projectName.FontChanged+=(s,e)=>projectName.Height=2*projectName.Font.Height+10;
         split.Panel1.Controls.Add(projectName);
+        jumpButton=Surface.Button("Ir a capítulo",()=>Safe(JumpToChapter));
+        jumpButton.Text=Locale.T("Ir a capítulo")+"    Ctrl+J";jumpButton.AccessibleName=Locale.T("Ir a capítulo");jumpButton.Dock=DockStyle.Bottom;
+        split.Panel1.Controls.Add(jumpButton);
         newItem=Surface.Button("+ Capítulo",()=>Safe(CreateFromSection),true);newItem.Dock=DockStyle.Bottom;split.Panel1.Controls.Add(newItem);
         Surface.ListRows(nav,false,false);split.Panel1.BackColor=Surface.Canvas;projectName.ForeColor=Surface.Ink;listHeading.ForeColor=Surface.Navy;
         StyleOutline();
@@ -621,17 +810,22 @@ internal partial class Studio{
         page.Controls.Remove(head);head.Dock=DockStyle.Fill;head.Font=new Font("Segoe UI",11,FontStyle.Bold);head.ForeColor=Surface.Ink;head.AutoEllipsis=true;
         breadcrumb.Controls.Add(head);var focus=Surface.Button("Foco",()=>Safe(ToggleFocus));focus.AccessibleDescription=Locale.T("Modo de escritura sin distracciones, F11");
         focusButton=focus;focus.Dock=DockStyle.Right;breadcrumb.Controls.Add(focus);page.Controls.Add(breadcrumb);
+        foldButton=Surface.Button("⌃",FoldRibbon);foldButton.Dock=DockStyle.Right;
+        foldButton.Font=new Font("Segoe UI",11,FontStyle.Bold);breadcrumb.Controls.Add(foldButton);
         Action fitCrumb=()=>breadcrumb.Height=Math.Max(head.Font.Height+8,focus.PreferredSize.Height+4);
         focus.HandleCreated+=(s,e)=>fitCrumb();focus.FontChanged+=(s,e)=>fitCrumb();fitCrumb();
         details.HeaderStyle=ColumnHeaderStyle.Nonclickable;details.BorderStyle=BorderStyle.None;details.BackColor=Surface.Canvas;
         details.Font=new Font("Segoe UI",10);details.ForeColor=Surface.Ink;
         status.Padding=new Padding(12,3,12,3);status.BackColor=Surface.Dark;status.ForeColor=Surface.ChromeInk;status.Font=new Font("Segoe UI",9); Surface.FitCaption(status);status.AutoEllipsis=true;status.UseMnemonic=false;head.UseMnemonic=false;projectName.UseMnemonic=false;
+        if(WindowsVisuals)InstallDesktop();
         Action resizeRail=()=>{
-            bool compact=ClientSize.Width<NavigatorPixels(1000);
+            bool compact=ClientSize.Width<NavigatorPixels(1000)||ClientSize.Height<NavigatorPixels(630);
             foreach(var command in menu.Items.OfType<ToolStripButton>())
                 command.DisplayStyle=compact?ToolStripItemDisplayStyle.Image:ToolStripItemDisplayStyle.ImageAndText;
-            foreach(var pair in rail.Items.OfType<ToolStripButton>())pair.DisplayStyle=compact?ToolStripItemDisplayStyle.Image:ToolStripItemDisplayStyle.ImageAndText;
-            rail.Width=compact?52:Math.Max(88,rail.Items.OfType<ToolStripButton>().Max(b=>b.GetPreferredSize(Size.Empty).Width)+12);
+            bool icons=compact||ClientSize.Width<NavigatorPixels(1450);
+            foreach(var pair in rail.Items.OfType<ToolStripButton>())pair.DisplayStyle=icons?ToolStripItemDisplayStyle.Image:ToolStripItemDisplayStyle.ImageAndText;
+            rail.Width=icons?68:Math.Max(88,rail.Items.OfType<ToolStripButton>().Max(b=>b.GetPreferredSize(Size.Empty).Width)+12);
+            if(setDesktopSize!=null)setDesktopSize(compact,icons);
             RefreshChromeMetrics();
         };SizeChanged+=(s,e)=>resizeRail();resizeRail();
     }
@@ -686,6 +880,7 @@ internal partial class Studio{
             navigatorButton.Checked=!collapsed;
             navigatorButton.ToolTipText=collapsed?Locale.T("Mostrar panel de proyecto (Ctrl+Mayús+L)"):Locale.T("Ocultar panel de proyecto (Ctrl+Mayús+L)");
             navigatorButton.AccessibleName=collapsed?Locale.T("Mostrar panel de proyecto"):Locale.T("Ocultar panel de proyecto");
+            if(refreshDesktop!=null)refreshDesktop();
             if(collapsed)return;
             int grip=NavigatorPixels(10),minimum=NavigatorPixels(216),reserved=NavigatorPixels(430);
             split.MaximumDistance=NavigatorPixels(560);
@@ -771,6 +966,7 @@ internal partial class Studio{
     }
     void UpdateChrome(){
         foreach(var it in workspaceActions)it.Visible=book!=null;
+        if(desktopRail!=null){desktopRail.Visible=!fullscreen&&book!=null;refreshDesktop();}
         if(book==null||projectName==null)return;
         volumeBar.Visible=saga!=null&&!fullscreen;rail.Visible=!fullscreen;finder.Visible=typeFilter.Visible=archiveFilter.Visible=view=="Universo";
         projectName.Text=S(book,"name");navigatorTips.SetToolTip(projectName,projectName.Text);
@@ -779,7 +975,12 @@ internal partial class Studio{
         breadcrumb.Visible=true;
         focusButton.Visible=view=="Manuscrito"&&chapter!=null;
         focusButton.Text=fullscreen?Locale.T("Salir del modo foco"):Locale.T("Modo foco");
-        if(view=="Manuscrito"&&chapter!=null)tools.Visible=!fullscreen;
+        jumpButton.Visible=view=="Manuscrito"&&!fullscreen&&book!=null;
+        foldButton.Visible=view=="Manuscrito"&&chapter!=null&&!fullscreen;
+        foldButton.Text=ribbonHidden?"▾":"▴";
+        foldButton.AccessibleName=ribbonHidden?Locale.T("Mostrar herramientas"):Locale.T("Ocultar herramientas");
+        navigatorTips.SetToolTip(foldButton,foldButton.AccessibleName+"   Ctrl+F1");
+        if(view=="Manuscrito"&&chapter!=null)tools.Visible=!fullscreen&&!ribbonHidden;
         if(view!="Manuscrito"){
             string area=Locale.T(view);
             if(head.Text==view)head.Text=area;

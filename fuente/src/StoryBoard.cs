@@ -764,7 +764,7 @@ internal sealed class StoryBoardSurface : ScrollSurface {
         try{
             var offset=AutoScrollPosition;graphics.TranslateTransform(offset.X,offset.Y);graphics.SmoothingMode=SmoothingMode.AntiAlias;
             var visible=new Rectangle(-offset.X,-offset.Y,ClientSize.Width,ClientSize.Height);
-            int dot=Px(22);
+            int dot=Math.Max(12,Px(26));
             using(var dots=new SolidBrush(Surface.Line)){
                 for(int x=visible.Left/dot*dot;x<visible.Right;x+=dot)
                     for(int y=visible.Top/dot*dot;y<visible.Bottom;y+=dot)
@@ -805,7 +805,11 @@ internal sealed class StoryBoardSurface : ScrollSurface {
                 int pad=Px(14),left=r.X+pad,w=r.Width-2*pad;
                 var shadow=r;shadow.Offset(0,Px(active?5:3));
                 Surface.Fill(graphics,shadow,Color.FromArgb(active?35:18,Color.Black),Px(14));
-                Surface.Fill(graphics,r,Surface.Canvas,Px(14));
+                Surface.Fill(graphics,r,active?Surface.Tint:Surface.Canvas,Px(14));
+                using(var stripe=new Pen(accent,Math.Max(2,Px(4)))){
+                    stripe.StartCap=stripe.EndCap=LineCap.Round;
+                    graphics.DrawLine(stripe,r.X+Px(17),r.Top+Px(3),r.Right-Px(17),r.Top+Px(3));
+                }
                 using(var border=new Pen(active?Surface.Navy:card.Id==hover?accent:Surface.Line,active?Px(2):1))
                 using(var shape=Surface.Round(r,Px(14)))graphics.DrawPath(border,shape);
                 int tagY=r.Top+Px(12),badge=Math.Max(Px(21),caption.Height+3);

@@ -1,4 +1,4 @@
-#requires -Version 5.1
+﻿#requires -Version 5.1
 param(
     [Parameter(Mandatory = $true)][string]$Entrada,
     [Parameter(Mandatory = $true)][string]$Salida,
@@ -33,6 +33,14 @@ try {
     if ($LASTEXITCODE -ne 0) { throw "La firma no terminó correctamente ($LASTEXITCODE)." }
     & $tool verify /pa /all /tw /v $temporal
     if ($LASTEXITCODE -ne 0) { throw "La firma o el sello no pasaron la verificación ($LASTEXITCODE)." }
+    $firma = Get-AuthenticodeSignature -LiteralPath $temporal
+    if ($firma.Status -ne 'Valid' -or $null -eq $firma.SignerCertificate -or
+        $firma.SignerCertificate.Thumbprint -ne $HuellaCertificado) {
+        throw 'El firmante o la validez de la firma no coincide con lo solicitado.'
+    }
+    if ($null -eq $firma.TimeStamperCertificate) {
+        throw 'No se pudo validar el sello de tiempo.'
+    }
     [IO.File]::Move($temporal, $destino)
     Get-FileHash -LiteralPath $destino -Algorithm SHA256
 }

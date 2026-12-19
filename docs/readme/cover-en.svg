@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="266" viewBox="0 0 1200 266">
+<defs>
+<linearGradient id="sky"><stop stop-color="#30353f"/><stop offset="1" stop-color="#192a4b"/></linearGradient>
+<linearGradient id="ray"><stop stop-color="#ffec89" stop-opacity="0"/><stop offset="1" stop-color="#ffec89" stop-opacity=".57"/></linearGradient>
+</defs>
+<rect width="1200" height="266" fill="url(#sky)"/>
+<g fill="none" stroke="#90aff1" opacity=".23">
+<circle cx="950" cy="93" r="73"/><circle cx="950" cy="93" r="120"/><circle cx="950" cy="93" r="168"/><circle cx="950" cy="93" r="218"/><circle cx="950" cy="93" r="269"/>
+<path d="M651 93H1200M950 0V266M740 235L1136 0M790 0L1190 235" stroke-dasharray="3 7"/>
+</g>
+<path d="M950 94L603 17V143Z" fill="url(#ray)"/>
+<path d="M625 222Q727 181 836 190T1024 186T1200 166V266H625" fill="#35518b"/>
+<path d="M560 266Q670 209 811 216L893 183L967 173L1041 207L1200 182V266" fill="#243858"/>
+<path d="M930 183L941 107H959L971 183Z" fill="#f3f0db"/>
+<path d="M950 107H959L971 183H950" fill="#92a9d2"/>
+<path d="M938 128H962L965 144H935Z" fill="#385a9e"/>
+<path d="M932 104H968V109H932ZM935 83L950 70L965 83ZM948 155H953V163H948Z" fill="#101e36"/>
+<path d="M939 85H961V102H939Z" fill="#fae686"/>
+<path d="M732 266L842 219L901 206L920 178L987 175L1024 212L1088 222L1200 252V266" fill="#142339"/>
+<g fill="#f7e88b"><circle cx="828" cy="41" r="3"/><circle cx="1032" cy="56" r="2"/><circle cx="1132" cy="108" r="3"/><path d="M1092 31L1094 42L1105 44L1094 46L1092 57L1090 46L1079 44L1090 42Z"/></g>
+<g transform="translate(40 43) scale(1.12)"><defs><clipPath id="e"><circle cx="64" cy="61" r="44"/></clipPath></defs><circle cx="64" cy="61" r="45" fill="none" stroke="#e9dd83" stroke-width="4"/><g fill="#e9dd83" clip-path="url(#e)"><path d="m18 31 16-14 20-1 5 5-9 5-1 8-8 3-3 10 5 5-2 7-11-6-4-10-10-5zM53 16l13-3-3 10-10 7-4-6zM37 59l14 3 10 11-2 10-9 12-5-7 1-13-8-7zM77 23l14 5 15 3 6 20-12-2-9 5-5-12-12-2-8 3-5-6 7-7 6-1zM70 46l15 1 9 8-4 14-9 15-6-4-2-14-7-8z"/></g><path d="m11 48 16 0 13 36 16-33h14l16 33 14-36h17l-23 54H79L63 70l-15 32H34z" fill="#e9dd83" stroke="#31363c" stroke-width="3"/></g>
+<text x="202" y="146" font-family="DejaVu Sans, sans-serif" font-weight="700" font-size="94" letter-spacing="2" fill="#fff">WORL-D</text>
+<text x="61" y="215" font-family="DejaVu Sans, sans-serif" font-size="31" fill="#f7e88b">One manuscript. An entire world.</text>
+</svg>

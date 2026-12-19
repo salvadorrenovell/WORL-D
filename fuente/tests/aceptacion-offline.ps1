@@ -71,6 +71,14 @@ try {
     if (-not $open.WaitForExit(60000)) { throw 'La apertura del proyecto no terminó en un minuto.' }
     if ($open.ExitCode -ne 0 -or -not (Test-Path -LiteralPath $openingLog)) { throw 'Falló la apertura del proyecto existente.' }
 
+    foreach ($area in @('series','workshop')) {
+        $log = Join-Path $out ($area + '.txt')
+        $test = Start-Process -FilePath $installed -ArgumentList ('--verify-{0} "{1}"' -f $area,$log) -PassThru
+        if (-not $test.WaitForExit(180000) -or $test.ExitCode -ne 0 -or -not (Test-Path -LiteralPath $log)) {
+            throw "Falló la prueba de $area."
+        }
+    }
+
     $selfTestLog = Join-Path $out 'regresiones.txt'
     $tests = Start-Process -FilePath $installed -ArgumentList ('--verify "{0}"' -f $selfTestLog) -PassThru
     if (-not $tests.WaitForExit(300000)) { throw 'El ejecutable instalado no terminó las regresiones.' }

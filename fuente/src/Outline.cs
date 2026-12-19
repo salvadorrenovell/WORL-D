@@ -88,6 +88,7 @@ internal sealed class ChapterOutline {
             saved["afterOrder"]=order.Select(row=>(object)row.Id).ToList();
         }
         var projection=new D(book);projection["chapters"]=projectedRows;projection[Journal]=saved;
+        Draft.Depths(projectedRows.Cast<D>());
         ValidateStored(projection);ProjectStorage.CheckSize(projection);
         var records=current.ToDictionary(Id,StringComparer.Ordinal);
         foreach(D patch in patches)
@@ -112,6 +113,7 @@ internal sealed class ChapterOutline {
             if(!records.TryGetValue(Id(patch),out record)||((D)patch["after"]).Keys.Any(key=>!Same((D)patch["after"],record,key)))
                 throw new InvalidDataException(Locale.T("Un dato afectado cambió después de la escaleta."));
         }
+        if(saved.ContainsKey("beforeOrder"))Draft.Depths(Model.A(saved,"beforeOrder").Cast<string>().Select(id=>records[id]));
         foreach(var patch in Model.Rows(saved,"patches")){
             var record=records[Id(patch)];var before=(D)patch["before"];
             foreach(string key in ((D)patch["after"]).Keys){

@@ -1,0 +1,28 @@
+WORL-D   /   Entorno de compilación de la candidata
+
+Se utilizó GNU/Linux x86-64, Python 3.12, GCC, GNU binutils, .NET SDK 8.0.408
+y Microsoft.NETFramework.ReferenceAssemblies.net48 1.0.3. La aplicación se
+destina a Windows x64 con .NET Framework 4.8. Las rutas de ejemplo se
+sustituyen por las del entorno local.
+
+Desde la carpeta del paquete extraído
+
+export SDK=/ruta/dotnet
+export CSC="$SDK/sdk/8.0.408/Roslyn/bincore/csc.dll"
+export REF=/ruta/referencias/build/.NETFramework/v4.8
+python fuente/tools/compilar-net48.py --dotnet "$SDK/dotnet" --compiler "$CSC" --references "$REF"
+python fuente/tools/build.py --managed-exe fuente/dist/WORL-D.exe
+python fuente/tools/paquete.py copia.zip --evidence Validacion
+
+Para repetir las comprobaciones portátiles en GNU/Linux
+
+python fuente/tests/run-portable.py informes
+python fuente/tests/saga-portable.py --dotnet "$SDK/dotnet" --compiler "$CSC"
+python fuente/tests/library-portable.py --dotnet "$SDK/dotnet" --compiler "$CSC"
+python fuente/tests/publication-portable.py --dotnet "$SDK/dotnet" --compiler "$CSC"
+python fuente/tests/v1-portable.py --dotnet "$SDK/dotnet" --compiler "$CSC" --out motor
+
+Las pruebas usan SQLite, lxml, fontTools, pypdf y Liberation Serif.
+El archivo fuente/tools/compilar-windows.cmd permite generar el ejecutable
+localmente con el compilador de .NET Framework en Windows. Esa vía usa un
+compilador distinto y no se espera identidad binaria con la distribución.

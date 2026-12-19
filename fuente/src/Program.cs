@@ -13,8 +13,9 @@ using L = System.Collections.Generic.List<object>;
 
 [assembly: AssemblyTitle("WORL-D")]
 [assembly: AssemblyProduct("WORL-D")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyFileVersion("1.2.0.0")]
+[assembly: AssemblyInformationalVersion("1.2.0-dev")]
 
 namespace WorldDesktop {
 internal static class Program {
@@ -225,7 +226,7 @@ internal static class Program {
     book=Model.Load(world);chapter=Model.Rows(book,"chapters").Single();
     string docx=Path.Combine(folder,"tablas.docx");Model.Docx(book,docx);
     System.Xml.Linq.XNamespace w="http://schemas.openxmlformats.org/wordprocessingml/2006/main";
-    using(var package=ZipFile.OpenRead(docx))
+    using(var package=new ZipArchive(File.OpenRead(docx),ZipArchiveMode.Read,false))
     using(var stream=package.GetEntry("word/document.xml").Open()){
         var body=System.Xml.Linq.XDocument.Load(stream).Root.Element(w+"body");
         var table=body.Elements(w+"tbl").Single();
@@ -282,7 +283,7 @@ internal static class Program {
     var proposal=Model.Obj("before","sol","left","el ","right"," sale");
     Assert(Studio.LocateProposal("el sol sale",proposal)==3,"localizar propuesta");
     Assert(Studio.LocateProposal("el sol sale y el sol sale",proposal)==-1,"evitar pasajes ambiguos");
-    using(var zip=ZipFile.OpenRead(file))
+    using(var zip=new ZipArchive(File.OpenRead(file),ZipArchiveMode.Read,false))
     using(var input=zip.GetEntry("word/document.xml").Open()){
         var document=System.Xml.Linq.XDocument.Load(input);
         System.Xml.Linq.XNamespace w="http://schemas.openxmlformats.org/wordprocessingml/2006/main";
@@ -308,7 +309,7 @@ internal static class Program {
         reopened.Select(11,0);NativeType.SetPageBreak(reopened,false);
         Assert(NativeType.PageBreakStarts(reopened).Count==0,"quitar salto de página");
         string file=Path.Combine(folder,"saltos.docx");Model.Docx(book,file);
-        using(var archive=ZipFile.OpenRead(file))
+        using(var archive=new ZipArchive(File.OpenRead(file),ZipArchiveMode.Read,false))
         using(var stream=archive.GetEntry("word/document.xml").Open()){
             System.Xml.Linq.XNamespace w="http://schemas.openxmlformats.org/wordprocessingml/2006/main";
             var doc=System.Xml.Linq.XDocument.Load(stream);
@@ -337,7 +338,7 @@ internal static class Program {
     var closed=Model.Load(project);
     Assert(Model.S(Footnotes.Read(Model.Rows(closed,"chapters").First()).Single(),"id")==Model.S(note,"id"),"identidad de nota al reabrir");
     string docx=Path.Combine(folder,"notas.docx");Model.Docx(closed,docx);
-    using(var archive=ZipFile.OpenRead(docx)){
+    using(var archive=new ZipArchive(File.OpenRead(docx),ZipArchiveMode.Read,false)){
         System.Xml.Linq.XNamespace w="http://schemas.openxmlformats.org/wordprocessingml/2006/main";
         using(var reference=archive.GetEntry("word/document.xml").Open()){
             var doc=System.Xml.Linq.XDocument.Load(reference);
@@ -405,7 +406,7 @@ internal static class Program {
         Assert(rendered,"la impresión dibuja los píxeles de la ilustración");
     }
     string docx=Path.Combine(folder,"imagen.docx");Model.Docx(reopened,docx);
-    using(var zip=ZipFile.OpenRead(docx)){
+    using(var zip=new ZipArchive(File.OpenRead(docx),ZipArchiveMode.Read,false)){
         Assert(zip.Entries.Count(entry=>entry.FullName.StartsWith("word/media/",StringComparison.Ordinal))==1,
             "el DOCX lleva la imagen incrustada");
         using(var document=zip.GetEntry("word/document.xml").Open()){
@@ -542,7 +543,7 @@ internal static class Program {
     Assert(BookPage.HeaderText(book)=="Nombre original"&&BookPage.ShowPageNumbers(book),"valores de folio predeterminados");
     book["pageHeader"]="Cabecera Ω";book["pageFooter"]="Borrador";book["pageNumbers"]=false;
     string export=Path.Combine(folder,"folios.docx");Model.Docx(book,export);
-    using(var zip=ZipFile.OpenRead(export)){
+    using(var zip=new ZipArchive(File.OpenRead(export),ZipArchiveMode.Read,false)){
         using(var reader=new StreamReader(zip.GetEntry("word/header1.xml").Open()))
             Assert(reader.ReadToEnd().Contains("Cabecera Ω"),"encabezado personalizado en DOCX");
         using(var reader=new StreamReader(zip.GetEntry("word/footer1.xml").Open())){
@@ -1102,7 +1103,7 @@ internal static class Program {
         Assert(reader.ReadUInt16()==8&&reader.ReadUInt16()==0&&Encoding.ASCII.GetString(reader.ReadBytes(8))=="mimetype"&&
             Encoding.ASCII.GetString(reader.ReadBytes(20))=="application/epub+zip","mimetype EPUB como primer archivo y sin extras");
     }
-    using(var zip=ZipFile.OpenRead(path)){
+    using(var zip=new ZipArchive(File.OpenRead(path),ZipArchiveMode.Read,false)){
         Func<string,System.Xml.Linq.XDocument> load=part=>{
             using(var file=zip.GetEntry(part).Open())return System.Xml.Linq.XDocument.Load(file,
                 System.Xml.Linq.LoadOptions.PreserveWhitespace);
@@ -1151,7 +1152,7 @@ internal static class Program {
     var layout=new BookPage(book);
     Assert(layout.ContentWidth==110.5&&layout.ContentHeight==190&&BookPage.FooterText(book,2)=="Pie   ·   viii","márgenes independientes y folios romanos");
     string docx=Path.Combine(folder,"compilacion.docx");Model.Docx(book,docx);
-    using(var zip=ZipFile.OpenRead(docx)){
+    using(var zip=new ZipArchive(File.OpenRead(docx),ZipArchiveMode.Read,false)){
         Func<string,System.Xml.Linq.XElement> read=part=>{
             using(var file=zip.GetEntry("word/"+part+".xml").Open())return System.Xml.Linq.XElement.Load(file);
         };
@@ -1168,7 +1169,7 @@ internal static class Program {
     }
     string kindle=Path.Combine(folder,"compilacion-kindle.epub");
     EpubBook.Export(book,new[]{second,first},kindle,"Libro & guion","Autora","es",null,true);
-    using(var zip=ZipFile.OpenRead(kindle)){
+    using(var zip=new ZipArchive(File.OpenRead(kindle),ZipArchiveMode.Read,false)){
         using(var file=zip.GetEntry("EPUB/toc.ncx").Open()){
             var document=System.Xml.Linq.XElement.Load(file);var ns=document.Name.Namespace;
             Assert(document.Descendants(ns+"content").Select(row=>(string)row.Attribute("src")).SequenceEqual(
@@ -1216,7 +1217,7 @@ internal static class Program {
         Continuity.OrderedEvents(book,false).SequenceEqual(new[]{early,late}),"ordenar el relato conserva las fechas diegéticas");
     string docx=Path.Combine(folder,"escaleta.docx");
     Model.Docx(book,docx);
-    using(var zip=ZipFile.OpenRead(docx))
+    using(var zip=new ZipArchive(File.OpenRead(docx),ZipArchiveMode.Read,false))
     using(var stream=zip.GetEntry("word/document.xml").Open()){
         var doc=System.Xml.Linq.XDocument.Load(stream);
         System.Xml.Linq.XNamespace w="http://schemas.openxmlformats.org/wordprocessingml/2006/main";
@@ -1556,8 +1557,21 @@ internal static class Program {
         }
     }
  }
- static void SelfTest(){var dir=Path.Combine(Path.GetTempPath(),"wd-test-"+Model.Id());Directory.CreateDirectory(dir);try{Locale.Verify();Locale.VerifySetupLayout();LibraryChecks.Run(Path.Combine(dir,"biblioteca"));CheckStorage(dir);CheckIncrementalProject(dir);CheckInstallationRollback(dir);CheckRichExport(dir);CheckExplicitPageBreaks(dir);CheckFootnotes(dir);CheckManuscriptImages(dir);CheckManuscriptReview(dir);CheckWordReview(dir);CheckNarrativeModel(dir);CheckFieldBatch(dir);CheckFieldRulesAndEntryMerge(dir);CheckInteractorTypes(dir);CheckDeletedInteractorType(dir);CheckEntityTableViews(dir);Studio.CheckTableViewLayout();CheckFieldMigration(dir);CheckFieldMerge(dir);CheckFieldDeletion(dir);CheckEntryDeletion(dir);CheckNarrativeGraph();CheckRelationConstraints();CheckChapterOutline(dir);CheckEpub(dir);CheckCompilation(dir);CheckPdfOutput(dir);Studio.CheckStoryBoard();CheckManuscriptTables(dir);CheckContinuity();var p=Model.New("Verificación");Assert(Model.A(p,"chapters").Count+Model.A(p,"entries").Count+Model.A(p,"events").Count==0,"novela vacía");Assert(Catalog.Schema("Personajes").Count==26,"campos de personaje");var c=Model.Chapter("Capítulo de prueba","Parte I");c["html"]="<p>Árbol &amp; río</p>";Model.A(p,"chapters").Add(c);var a=Model.Entry("A","Personajes");var b=Model.Entry("B","Lugares");Model.A(p,"entries").Add(a);Model.A(p,"entries").Add(b);Model.Fields(a)["Lugar de origen"]=Model.S(b,"id");Model.A(a,"chapters").Add(Model.S(c,"id"));p["datoDesconocido"]="Conservar";string path=Path.Combine(dir,"prueba.world");Model.Save(p,path,false);var second=Model.Load(path);Assert(Model.Encode(second)==Model.Encode(p),"ida y vuelta de JSON");Assert(Model.Related(p,a,b)&&Model.Related(p,c,a),"relaciones");Assert(Model.Plain(Model.S(c,"html"))=="Árbol & río","Unicode y entidades");p["name"]="Versión posterior";Model.Save(p,path,true);Assert(Model.S(Model.Load(path+".bak"),"name")=="Verificación","respaldo anterior");Model.Docx(p,path+".docx");using(var z=ZipFile.OpenRead(path+".docx"))Assert(z.GetEntry("word/document.xml")!=null,"exportación DOCX");using(var edit=new RichTextBox()){edit.Text="Texto del motor nativo";string rtf=edit.Rtf;edit.Clear();edit.Rtf=rtf;Assert(edit.Text=="Texto del motor nativo","RichEdit RTF");}using(var studio=new Studio(null)){Assert(studio.Text=="WORL-D","arranque sin novela");studio.CheckProjectSearch(p,a,b);studio.CheckNavigation();studio.CheckNavigator();studio.CheckLivePage();studio.CheckNativePdf(dir);}}finally{Directory.Delete(dir,true);}}
- [STAThread] static int Main(string[] args){AppContext.SetSwitch("Switch.System.Windows.Forms.DoNotLoadLatestRichEditControl",false);VerificationMode=args.Any(value=>value.StartsWith("--verify",StringComparison.Ordinal)||value=="--self-test");Locale.Initialize(VerificationMode);StudioPalette.Initialize(VerificationMode);Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);try{if(args.Length==3&&args[0]=="--verify-performance"){
+ static void SelfTest(){var dir=Path.Combine(Path.GetTempPath(),"wd-test-"+Model.Id());Directory.CreateDirectory(dir);try{Locale.Verify();Locale.VerifySetupLayout();LibraryChecks.Run(Path.Combine(dir,"biblioteca"));CheckStorage(dir);CheckIncrementalProject(dir);CheckInstallationRollback(dir);CheckRichExport(dir);CheckExplicitPageBreaks(dir);CheckFootnotes(dir);CheckManuscriptImages(dir);CheckManuscriptReview(dir);CheckWordReview(dir);CheckNarrativeModel(dir);CheckFieldBatch(dir);CheckFieldRulesAndEntryMerge(dir);CheckInteractorTypes(dir);CheckDeletedInteractorType(dir);CheckEntityTableViews(dir);Studio.CheckTableViewLayout();CheckFieldMigration(dir);CheckFieldMerge(dir);CheckFieldDeletion(dir);CheckEntryDeletion(dir);CheckNarrativeGraph();CheckRelationConstraints();CheckChapterOutline(dir);CheckEpub(dir);CheckCompilation(dir);CheckPdfOutput(dir);Studio.CheckStoryBoard();CheckManuscriptTables(dir);CheckContinuity();var p=Model.New("Verificación");Assert(Model.A(p,"chapters").Count+Model.A(p,"entries").Count+Model.A(p,"events").Count==0,"novela vacía");Assert(Catalog.Schema("Personajes").Count==26,"campos de personaje");var c=Model.Chapter("Capítulo de prueba","Parte I");c["html"]="<p>Árbol &amp; río</p>";Model.A(p,"chapters").Add(c);var a=Model.Entry("A","Personajes");var b=Model.Entry("B","Lugares");Model.A(p,"entries").Add(a);Model.A(p,"entries").Add(b);Model.Fields(a)["Lugar de origen"]=Model.S(b,"id");Model.A(a,"chapters").Add(Model.S(c,"id"));p["datoDesconocido"]="Conservar";string path=Path.Combine(dir,"prueba.world");Model.Save(p,path,false);var second=Model.Load(path);Assert(Model.Encode(second)==Model.Encode(p),"ida y vuelta de JSON");Assert(Model.Related(p,a,b)&&Model.Related(p,c,a),"relaciones");Assert(Model.Plain(Model.S(c,"html"))=="Árbol & río","Unicode y entidades");p["name"]="Versión posterior";Model.Save(p,path,true);Assert(Model.S(Model.Load(path+".bak"),"name")=="Verificación","respaldo anterior");Model.Docx(p,path+".docx");using(var z=new ZipArchive(File.OpenRead(path+".docx"),ZipArchiveMode.Read,false))Assert(z.GetEntry("word/document.xml")!=null,"exportación DOCX");using(var edit=new RichTextBox()){edit.Text="Texto del motor nativo";string rtf=edit.Rtf;edit.Clear();edit.Rtf=rtf;Assert(edit.Text=="Texto del motor nativo","RichEdit RTF");}using(var studio=new Studio(null)){Assert(studio.Text=="WORL-D","arranque sin novela");studio.CheckProjectSearch(p,a,b);studio.CheckNavigation();studio.CheckNavigator();studio.CheckLivePage();studio.CheckNativePdf(dir);}}finally{Directory.Delete(dir,true);}}
+ [STAThread] static int Main(string[] args){AppContext.SetSwitch("Switch.System.Windows.Forms.DoNotLoadLatestRichEditControl",false);VerificationMode=args.Any(value=>value.StartsWith("--verify",StringComparison.Ordinal)||value=="--self-test");Locale.Initialize(VerificationMode);StudioPalette.Initialize(VerificationMode);Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);try{
+ if(args.Length==2&&args[0]=="--verify-research"){
+    try{File.WriteAllText(args[1],"",Encoding.UTF8);Studio.VerifyResearch(args[1]);return 0;}
+    catch(Exception error){File.AppendAllText(args[1],error.ToString(),Encoding.UTF8);return 1;}
+ }
+ if(args.Length==2&&args[0]=="--verify-workshop"){
+    try{Studio.VerifyWorkshop();File.WriteAllText(args[1],"OK · Taller, escenas, versiones, publicación e importación.",Encoding.UTF8);return 0;}
+    catch(Exception error){File.WriteAllText(args[1],error.ToString(),Encoding.UTF8);return 1;}
+ }
+ if(args.Length==2&&args[0]=="--verify-series"){
+    try{Studio.VerifySeries();File.WriteAllText(args[1],"OK · Saga, dos editores, relaciones, búsqueda, guardado, reapertura, respaldo y corcho.",Encoding.UTF8);return 0;}
+    catch(Exception error){File.WriteAllText(args[1],error.ToString(),Encoding.UTF8);return 1;}
+ }
+ if(args.Length==3&&args[0]=="--verify-performance"){
     string folder=Path.Combine(Path.GetTempPath(),"wd-rendimiento-"+Model.Id());
     try{
         Directory.CreateDirectory(folder);

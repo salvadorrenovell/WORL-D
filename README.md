@@ -1,24 +1,25 @@
 # WORL-D
 
-Editor de manuscritos y organizador de novelas y sagas para Windows. WORL-D guarda los proyectos en el equipo y funciona sin conexión.
+[English](README.md) · [Español](README.es.md)
 
-## Descargar e instalar
+WORL-D is an offline Windows desktop editor for novelists and worldbuilders. Write a manuscript and manage the world around it in the same project, from a standalone novel to a multi-book series.
 
-Abre la sección **Releases** y descarga el ZIP para Windows x64. Extrae su contenido y ejecuta `WORL-D-Instalar.exe`. Se requiere .NET Framework 4.8. El manual en castellano está disponible junto a la descarga. El instalador carece de firma pública.
+## Download and install
 
-## Escritura y publicación
+**[Download WORL-D 1.2.0 for Windows x64](https://github.com/salvadorrenovell/WORL-D/raw/main/downloads/WORL-D_1.2.0_Windows_x64.zip)** directly from this repository. Do not use GitHub’s automatic source archive to install the app. Extract it and run `WORL-D-Instalar.exe`. Requires Windows x64 and .NET Framework 4.8. The installer is not publicly code-signed. Version 1.2.0 is a **test release candidate**; keep a copy of existing projects before trying it.
 
-- Biblioteca local de novelas y sagas con búsqueda, favoritos y orden de volúmenes.
-- Manuscrito paginado con estilos, tablas, revisión y un editor de márgenes, encabezados, pies y numeración.
-- Universo con fichas personalizables, cronología, mapas de relaciones y corcho visual.
-- Compilación a DOCX, PDF vectorial, EPUB, EPUB para Kindle y FDX para Final Draft.
+- [Quick start (English)](QUICKSTART-EN.md)
+- [Complete user manual (Spanish, PDF)](WORL-D_Manual_de_uso.pdf)
+- [Build instructions (English)](BUILD-EN.md) · [Compilación (Español)](COMPILAR.txt)
 
-## Código y compilación
+## What it does
 
-El código está en `fuente/src`. Las pruebas están en `fuente/tests`.
+- Write and revise paginated manuscripts with styles, tables, images, footnotes, margins, headers, footers, and page numbers.
+- Organize standalone novels and series in a local library. A series can hold several volumes with shared world data and separate manuscript windows.
+- Build a universe with custom records, relationships, timelines, and a visual corkboard.
+- Open the Narrative Workshop to work with scenes and consult references without merging them into the manuscript.
+- Compile to DOCX, vector PDF, EPUB, Kindle-ready EPUB, or Final Draft FDX.
 
-Para generar el editor x64, ejecuta `fuente/tools/compilar-net48.py --help` y proporciona el host .NET, el compilador Roslyn y las referencias de .NET Framework 4.8. En GNU/Linux, `fuente/tools/build.py --managed-exe RUTA_DEL_EDITOR` empaqueta el binario en `fuente/dist/WORL-D-Instalar-Precompilado.exe`.
+## Source and license
 
-## Licencia
-
-WORL-D se distribuye bajo la [licencia MIT](LICENSE).
+Application source is in [`fuente/src`](fuente/src), with [tests](fuente/tests) and [build tools](fuente/tools). From version 1.2.0 this distribution is licensed under the [GNU General Public License, version 3 only](LICENSE) (GPL-3.0-only). Older releases already distributed under MIT retain their original terms. [Original MIT notice](NOTICE-MIT.txt).

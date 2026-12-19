@@ -32,17 +32,18 @@ internal sealed class LibraryWorkspace : UserControl {
     bool busy,refreshing;
     string loadWarning="";
 
-    internal LibraryWorkspace(NovelLibraryStorage store,Action<string> create,Action<string> open){
+    internal LibraryWorkspace(NovelLibraryStorage store,Action<string> create,Action<string> open,Action createSeries=null){
         this.store=store;this.open=open;
         Dock=DockStyle.Fill;Padding=new Padding(18);BackColor=Surface.Mist;ForeColor=Surface.Ink;
         Disposed+=(s,e)=>hints.Dispose();
         var banner=new LibraryBanner{Dock=DockStyle.Top,Height=96};
-        var heading=AtlasUi.Title(Locale.T("Biblioteca de novelas"),22);
+        var heading=AtlasUi.Title(Locale.T("Biblioteca"),21);
         heading.Dock=DockStyle.Top;heading.BackColor=Color.Transparent;heading.ForeColor=Surface.ChromeInk;
         heading.Padding=new Padding(16,9,10,2);
         var headerActions=Flow(DockStyle.Bottom,Surface.Dark,new Padding(12,1,7,5));
         headerActions.BackColor=Color.Transparent;
         headerActions.Controls.Add(Surface.Button("Nueva novela",()=>Run(()=>create(SelectedShelf.Saga)),true));
+        if(createSeries!=null)headerActions.Controls.Add(Surface.Button("Nueva saga…",()=>Run(createSeries)));
         headerActions.Controls.Add(Surface.Button("Abrir proyecto…",()=>Run(()=>open(null))));
         add=Surface.Button("Añadir proyectos…",()=>AddFiles(false));headerActions.Controls.Add(add);
         addFolder=Surface.Button("Añadir carpeta…",()=>AddFiles(true));headerActions.Controls.Add(addFolder);
@@ -55,19 +56,20 @@ internal sealed class LibraryWorkspace : UserControl {
         var panel=new PaintedPanel{Dock=DockStyle.Fill,BackColor=Surface.Canvas,Padding=new Padding(10,9,10,10)};
         var caption=AtlasUi.Title(Locale.T("Estanterías"),13);caption.Dock=DockStyle.Top;
         var manage=Flow(DockStyle.Bottom,Surface.Canvas,new Padding(0,5,0,0));
-        newSaga=Surface.Button("Nueva saga…",()=>Run(()=>EditSaga("")));manage.Controls.Add(newSaga);
-        sagaEdit=Surface.Button("Gestionar saga…",()=>Run(()=>EditSaga(SelectedShelf.Saga)));
+        newSaga=Surface.Button("Nueva colección…",()=>Run(()=>EditSaga("")));manage.Controls.Add(newSaga);
+        sagaEdit=Surface.Button("Editar colección…",()=>Run(()=>EditSaga(SelectedShelf.Saga)));
         manage.Controls.Add(sagaEdit);
         Surface.ListRows(shelves,false,false);
         panel.Controls.Add(shelves);panel.Controls.Add(manage);panel.Controls.Add(caption);split.Panel1.Controls.Add(panel);
 
         var top=Flow(DockStyle.Top,Surface.Canvas,new Padding(8,6,8,7));
-        query=AtlasUi.TextField("",false);query.Dock=DockStyle.None;query.Width=205;query.MaxLength=250;
-        query.AccessibleName=Locale.T("Buscar novelas");query.Margin=new Padding(3,5,10,2);
-        var search=new Label{AutoSize=true,Text=Locale.T("Buscar novelas"),Margin=new Padding(4,9,5,0)};
+        query=AtlasUi.TextField("",false);query.MaxLength=250;
+        query.AccessibleName=Locale.T("Buscar proyectos");query.Margin=new Padding(3,5,10,2);
+        var search=new Label{AutoSize=true,Text=Locale.T("Buscar proyectos"),Margin=new Padding(4,9,5,0)};
         state=Choice(new[]{"Todos los estados"}.Concat(NovelLibrary.States),"Estado editorial",145);
         sort=Choice(new[]{"Orden de biblioteca","Última apertura","Título"},"Orden de la lista",151);
-        top.Controls.AddRange(new Control[]{search,query,state,sort});
+        var searchFrame=new FieldFrame(query){Dock=DockStyle.None,Width=195,Margin=new Padding(3,3,7,3)};
+        top.Controls.AddRange(new Control[]{search,searchFrame,state,sort});
 
         grid=new PaintedGrid{Dock=DockStyle.Fill,VirtualMode=true,ReadOnly=true,AllowUserToAddRows=false,AllowUserToDeleteRows=false,
             AllowUserToResizeRows=false,RowHeadersVisible=false,MultiSelect=false,SelectionMode=DataGridViewSelectionMode.FullRowSelect,
@@ -75,18 +77,18 @@ internal sealed class LibraryWorkspace : UserControl {
             EnableHeadersVisualStyles=false,ColumnHeadersHeightSizeMode=DataGridViewColumnHeadersHeightSizeMode.AutoSize,
             AccessibleName=Locale.T("Novelas de la biblioteca")};
         grid.RowTemplate.Height=Math.Max(34,Font.Height+15);
-        grid.DefaultCellStyle=new DataGridViewCellStyle{BackColor=Surface.Canvas,ForeColor=Surface.Ink,SelectionBackColor=Surface.Tint,
+        grid.DefaultCellStyle=new DataGridViewCellStyle{Font=Font,BackColor=Surface.Canvas,ForeColor=Surface.Ink,SelectionBackColor=Surface.Tint,
             SelectionForeColor=Surface.Ink,Padding=new Padding(8,4,8,4)};
-        grid.AlternatingRowsDefaultCellStyle=new DataGridViewCellStyle{BackColor=Surface.Mist};
-        grid.ColumnHeadersDefaultCellStyle=new DataGridViewCellStyle{BackColor=Surface.Dark,ForeColor=Surface.ChromeInk,Padding=new Padding(8,5,8,5)};
-        AddColumn("Novela",190,120);AddColumn("Saga / volumen",110,90);AddColumn("Estado editorial",80,80);AddColumn("Última apertura",90,85);
+        grid.AlternatingRowsDefaultCellStyle=new DataGridViewCellStyle{Font=Font,BackColor=Surface.Mist};
+        grid.ColumnHeadersDefaultCellStyle=new DataGridViewCellStyle{Font=Font,BackColor=Surface.Dark,ForeColor=Surface.ChromeInk,Padding=new Padding(8,5,8,5)};
+        AddColumn("Proyecto",190,120);AddColumn("Colección",110,90);AddColumn("Estado editorial",80,80);AddColumn("Última apertura",90,85);
         grid.CellValueNeeded+=(s,e)=>ReadCell(e);
         grid.CellDoubleClick+=(s,e)=>{if(e.RowIndex>=0)OpenSelection();};
         grid.SelectionChanged+=(s,e)=>{if(!refreshing)ShowSelection();};
         grid.KeyDown+=(s,e)=>{if(e.KeyCode==Keys.Enter){e.SuppressKeyPress=true;OpenSelection();}};
 
         var footer=Flow(DockStyle.Bottom,Surface.Mist,new Padding(1,5,0,0));
-        openSelected=Surface.Button("Abrir novela",OpenSelection,true);
+        openSelected=Surface.Button("Abrir proyecto",OpenSelection,true);
         edit=Surface.Button("Ficha de biblioteca…",()=>Run(EditNovel));
         move=Surface.Button("Mover volumen…",()=>Run(MoveVolume));
         favorite=Surface.Button("Marcar como favorita",()=>Toggle("favorite"));
@@ -102,6 +104,17 @@ internal sealed class LibraryWorkspace : UserControl {
         AtlasUi.Add(details,count);AtlasUi.Add(details,pathHint);AtlasUi.Add(details,note);
         var listing=new PaintedPanel{Dock=DockStyle.Fill,BackColor=Surface.Canvas,Padding=new Padding(9,8,9,0)};
         listing.Controls.Add(grid);listing.Controls.Add(details);listing.Controls.Add(top);
+        var introduction=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=1,BackColor=Surface.Canvas,AutoScroll=true};
+        var prompts=new FlowLayoutPanel{AutoSize=true,Anchor=AnchorStyles.None,WrapContents=false,FlowDirection=FlowDirection.TopDown,Padding=new Padding(15)};
+        var introTitle=AtlasUi.Title(Locale.T("Nueva saga"),18);
+        var introBody=new Label{AutoSize=true,ForeColor=Surface.Muted,UseMnemonic=false,
+            Text=Locale.T("Varios manuscritos, un universo compartido."),Margin=new Padding(1,1,1,14)};
+        prompts.Controls.Add(introTitle);prompts.Controls.Add(introBody);
+        if(createSeries!=null)prompts.Controls.Add(Surface.Button("Crear saga",()=>Run(createSeries),true));
+        introduction.Controls.Add(prompts,0,0);
+        listing.Controls.Add(introduction);introduction.BringToFront();
+        introduction.SizeChanged+=(s,e)=>introBody.MaximumSize=introTitle.MaximumSize=new Size(Math.Max(180,introduction.ClientSize.Width-84),0);
+        emptyCatalog=introduction;searchTools=top;aboutSelection=details;
         split.Panel2.Controls.Add(listing);
         Controls.Add(split);Controls.Add(footer);Controls.Add(banner);
 
@@ -153,7 +166,7 @@ internal sealed class LibraryWorkspace : UserControl {
     }
     static string V(D row,string key){return NovelLibrary.Value(row,key);}
     void Run(Action action){
-        try{action();}catch(Exception error){MessageBox.Show(this,error.Message,Locale.T("Biblioteca de novelas"),MessageBoxButtons.OK,MessageBoxIcon.Warning);}
+        try{action();}catch(Exception error){MessageBox.Show(this,error.Message,Locale.T("Biblioteca"),MessageBoxButtons.OK,MessageBoxIcon.Warning);}
     }
 
     internal void Reload(){
@@ -176,9 +189,10 @@ internal sealed class LibraryWorkspace : UserControl {
                 foreach(var group in catalog.Novels.Where(row=>V(row,"saga")!="").GroupBy(row=>V(row,"saga")))
                     foreach(var volume in group.Select((row,position)=>Tuple.Create(V(row,"id"),position+1)))volumeNumbers.Add(volume.Item1,volume.Item2);
             var options=new List<Shelf>{
-                new Shelf("all","",Locale.T("Todas las novelas")),
+                new Shelf("all","",Locale.T("Todos los proyectos")),
                 new Shelf("recent","",Locale.T("Proyectos recientes")),
                 new Shelf("favorite","",Locale.T("Favoritas")),
+                new Shelf("series","",Locale.T("Sagas")),
                 new Shelf("standalone","",Locale.T("Novelas independientes")),
                 new Shelf("archived","",Locale.T("Archivadas"))
             };
@@ -221,7 +235,10 @@ internal sealed class LibraryWorkspace : UserControl {
     void ReadCell(DataGridViewCellValueEventArgs e){
         if(e.RowIndex<0||e.RowIndex>=rows.Count)return;
         var row=rows[e.RowIndex];
-        if(e.ColumnIndex==0)e.Value=(NovelLibrary.Flag(row,"favorite")?"★  ":"")+NovelLibrary.Label(row);
+        if(e.ColumnIndex==0){
+            int n=NovelLibrary.Titles(row).Length;
+            e.Value=(NovelLibrary.Flag(row,"favorite")?"★  ":"")+NovelLibrary.Label(row)+(n==0?"":"    ·    "+Locale.T("Saga")+"  × "+n);
+        }
         else if(e.ColumnIndex==1){
             string saga;int volume;
             e.Value=sagaNames.TryGetValue(V(row,"saga"),out saga)&&volumeNumbers.TryGetValue(V(row,"id"),out volume)?
@@ -233,23 +250,34 @@ internal sealed class LibraryWorkspace : UserControl {
                 stamp.ToLocalTime().ToString("g",CultureInfo.CurrentCulture):"";
         }
     }
+    readonly Control emptyCatalog,searchTools,aboutSelection;
+    void ShowFooterActions(bool showActions){
+        foreach(var item in new[]{openSelected,edit,move,favorite,archive,link,show,remove})item.Visible=showActions;
+    }
     void ShowSelection(){
         var row=Selected;
         bool canEdit=catalog!=null&&!busy,has=row!=null;
         newSaga.Enabled=canEdit;sagaEdit.Enabled=canEdit&&SelectedShelf.Saga!="";
+        ShowFooterActions(has);
+        bool first=catalog!=null&&!catalog.Novels.Any()&&!busy;
+        if(emptyCatalog!=null){
+            emptyCatalog.Visible=first;grid.Visible=aboutSelection.Visible=searchTools.Visible=!first;
+        }
         openSelected.Enabled=edit.Enabled=favorite.Enabled=archive.Enabled=link.Enabled=remove.Enabled=show.Enabled=canEdit&&has;
         move.Enabled=canEdit&&has&&V(row,"saga")!="";
         add.Enabled=addFolder.Enabled=canEdit;
         archive.Text=Locale.T(NovelLibrary.Flag(row,"archived")?"Restaurar novela":"Archivar novela");
         favorite.Text=Locale.T(NovelLibrary.Flag(row,"favorite")?"Quitar de favoritas":"Marcar como favorita");
         string group=SelectedShelf.Saga;var saga=catalog==null||group==""?null:catalog.Saga(group);
-        count.Text=(saga==null?"":V(saga,"name")+" · ")+Locale.F("{0} novelas en esta vista",rows.Count);
+        count.Text=(saga==null?"":V(saga,"name")+" · ")+Locale.F("{0} proyectos en esta vista",rows.Count);
         if(busy){note.Text=Locale.T("Comprobando los archivos seleccionados…");return;}
         string file=V(row,"path");
         pathHint.Text=file;
         hints.SetToolTip(pathHint,file);
         note.Text=loadWarning!=""?loadWarning:!has?(catalog!=null&&catalog.Novels.Any()?Locale.T("Sin coincidencias"):Locale.T("Abre o añade una novela para empezar tu biblioteca.")):
             String.Join(" · ",new[]{V(row,"author"),V(row,"tags"),V(row,"notes")}.Where(value=>value!=""));
+        var volumes=NovelLibrary.Titles(row);
+        if(loadWarning==""&&volumes.Length>0)note.Text=String.Join("   /   ",volumes)+(note.Text==""?"":"   ·   "+note.Text);
         if(note.Text==""&&saga!=null)note.Text=V(saga,"description");
         hints.SetToolTip(note,note.Text);
     }
@@ -276,11 +304,11 @@ internal sealed class LibraryWorkspace : UserControl {
     void MoveVolume(){
         var row=Selected;if(row==null||V(row,"saga")=="")return;
         int previous=volumeNumbers[V(row,"id")],maximum=catalog.Volumes(V(row,"saga")).Count;
-        var answer=Input.Ask(this,Locale.T("Mover volumen"),Locale.F("Posición en la saga (1–{0})",maximum),previous.ToString(CultureInfo.CurrentCulture));
+        var answer=Input.Ask(this,Locale.T("Mover volumen"),Locale.F("Posición en la colección (1–{0})",maximum),previous.ToString(CultureInfo.CurrentCulture));
         if(answer==null)return;
         int position;
         if(!Int32.TryParse(answer,out position)||position<1||position>maximum)
-            throw new InvalidDataException(Locale.T("La posición queda fuera del orden de la saga."));
+            throw new InvalidDataException(Locale.T("Posición no válida."));
         if(position!=previous)Update(value=>value.MoveVolume(V(row,"id"),position));
     }
     void EditNovel(){
@@ -294,9 +322,9 @@ internal sealed class LibraryWorkspace : UserControl {
             var notes=AtlasUi.TextField(V(row,"notes"),true);notes.MaxLength=10000;notes.Height=105;AtlasUi.Field(page,"Notas de biblioteca",notes);
             var stage=AtlasUi.Choice(NovelLibrary.States,NovelLibrary.States[(int)row["state"]]);AtlasUi.Field(page,"Estado editorial",stage);
             var sagas=sagaNames.OrderBy(pair=>pair.Value,StringComparer.CurrentCultureIgnoreCase).ToList();
-            var series=AtlasUi.Choice(new[]{Locale.T("Sin saga")}.Concat(sagas.Select(pair=>pair.Value)),"",false);
+            var series=AtlasUi.Choice(new[]{Locale.T("Sin colección")}.Concat(sagas.Select(pair=>pair.Value)),"",false);
             series.SelectedIndex=sagas.FindIndex(pair=>pair.Key==V(row,"saga"))+1;
-            AtlasUi.Field(page,"Saga",series);
+            AtlasUi.Field(page,"Colección",series);
             form.Commit=()=>true;form.SelectPage(0);
             if(form.ShowDialog(this)!=DialogResult.OK)return;
             string target=series.SelectedIndex==0?"":sagas[series.SelectedIndex-1].Key;
@@ -308,19 +336,19 @@ internal sealed class LibraryWorkspace : UserControl {
         if(catalog==null)return;
         var saga=catalog.Saga(id);
         bool remove=false;
-        using(var form=new AtlasWindow(Locale.T(saga==null?"Nueva saga":"Gestionar saga"),Locale.T("Guardar saga"))){
-            var page=form.Section("Saga");
-            var name=AtlasUi.TextField(V(saga,"name"),false);name.MaxLength=120;AtlasUi.Field(page,"Nombre de la saga",name);
+        using(var form=new AtlasWindow(Locale.T(saga==null?"Nueva colección…":"Editar colección…"),Locale.T("Guardar"))){
+            var page=form.Section("Colección");
+            var name=AtlasUi.TextField(V(saga,"name"),false);name.MaxLength=120;AtlasUi.Field(page,"Nombre",name);
             var description=AtlasUi.TextField(V(saga,"description"),true);description.MaxLength=5000;
-            AtlasUi.Field(page,"Descripción de la saga",description);
-            if(saga!=null)AtlasUi.Add(page,Surface.Button("Disolver saga…",()=>{
-                if(MessageBox.Show(form,Locale.T("Los volúmenes pasarán a Novelas independientes. ¿Disolver esta saga?"),
-                    Locale.T("Disolver saga"),MessageBoxButtons.OKCancel,MessageBoxIcon.Question)==DialogResult.OK){
+            AtlasUi.Field(page,"Descripción",description);
+            if(saga!=null)AtlasUi.Add(page,Surface.Button("Disolver colección…",()=>{
+                if(MessageBox.Show(form,Locale.T("¿Disolver la colección y conservar los proyectos?"),
+                    Locale.T("Disolver colección…"),MessageBoxButtons.OKCancel,MessageBoxIcon.Question)==DialogResult.OK){
                     remove=true;form.DialogResult=DialogResult.OK;
                 }
             }));
             form.Commit=()=>{
-                if(String.IsNullOrWhiteSpace(name.Text)){form.Feedback.Text=Locale.T("Escribe el nombre de la saga.");return false;}
+                if(String.IsNullOrWhiteSpace(name.Text)){form.Feedback.Text=Locale.T("Escribe un nombre.");return false;}
                 return true;
             };
             form.SelectPage(0);
@@ -355,7 +383,7 @@ internal sealed class LibraryWorkspace : UserControl {
         file=NovelLibrary.ProjectPath(file);
         D project;string digest,reason;
         if(!ProjectStorage.TryLoad(file,out project,out digest,out reason,true))throw new InvalidDataException(reason);
-        return new LibraryProject(file,Model.Name(project),Model.S(project,"id"));
+        return new LibraryProject(file,Model.Name(project),Model.S(project,"id"),Model.S(project,"version")=="2"?Model.Rows(project,"volumes").Select(Model.Name):null);
     }
     async void AddFiles(bool folder){
         if(catalog==null||busy)return;
@@ -417,7 +445,7 @@ internal partial class Studio {
     string newNovelSaga="";
     void BuildHome(){
         novelLibrary=NovelLibraryStorage.ForUser(ReadRecent);
-        libraryWorkspace=new LibraryWorkspace(novelLibrary,NewLibraryNovel,Open);
+        libraryWorkspace=new LibraryWorkspace(novelLibrary,NewLibraryNovel,Open,NewSeries);
         welcome.Controls.Add(libraryWorkspace);
     }
     void VerifyLibraryWorkspace(string folder){
@@ -431,7 +459,7 @@ internal partial class Studio {
                 if(i<=3)catalog.Assign(S(entry,"id"),saga);
             }
         });
-        using(var view=new LibraryWorkspace(store,saga=>{},file=>{})){
+        using(var view=new LibraryWorkspace(store,saga=>{},file=>{},()=>{})){
             welcome.Controls.Add(view);view.BringToFront();
             try{
                 PerformLayout();Application.DoEvents();view.VerifyLayout();
@@ -447,7 +475,7 @@ internal partial class Studio {
         if(novelLibrary==null||book==null||String.IsNullOrEmpty(file))return;
         if(Program.VerificationMode)return;
         try{
-            var project=new LibraryProject(file,Model.Name(book),S(book,"id"));
+            var project=new LibraryProject(file,saga==null?Model.Name(book):saga.Title,saga==null?S(book,"id"):saga.Id,saga==null?null:saga.Books.Select(Model.Name));
             novelLibrary.Update(value=>{
                 bool added=value.FindPath(project.Path)==null;
                 var entry=value.Observe(project,true);
@@ -460,9 +488,10 @@ internal partial class Studio {
         }
     }
     void ReturnToLibrary(){
+        if(parentStudio!=null){RootStudio.ReturnToLibrary();return;}
         if(book!=null){
             if(!LeaveBook())return;
-            DrainBeforeTransition();
+            DrainBeforeTransition();EndSeries();
             if(dirty)ProjectStorage.ClearRecovery(path);
             if(lease!=null){lease.Dispose();lease=null;}
             recovery.Stop();book=chapter=entity=node=null;path=hash=null;dirty=bodyDirty=fullscreen=false;

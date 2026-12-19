@@ -245,7 +245,8 @@ internal sealed class StudioButton : Button {
         if(Parent!=null&&Parent.BackColor.A==255){
             using(var background=new SolidBrush(Parent.BackColor))g.FillRectangle(background,e.ClipRectangle);
         }else if(Parent!=null)System.Windows.Forms.ButtonRenderer.DrawParentBackground(g,e.ClipRectangle,this);
-        var color=Enabled?(pressed?Surface.Tint:over?FlatAppearance.MouseOverBackColor:BackColor):Surface.Mist;
+        var color=Enabled?(pressed?(BackColor==Surface.Canary?ControlPaint.Light(Surface.Canary):Surface.Tint):
+            over?FlatAppearance.MouseOverBackColor:BackColor):Surface.Mist;
         Surface.Fill(g,bounds,color,8);
         using(var path=Surface.Round(bounds,8))using(var border=new Pen(Focused?Surface.Navy:FlatAppearance.BorderColor,Focused?2:1))
             g.DrawPath(border,path);
@@ -330,6 +331,7 @@ internal static class Surface {
             else if(kind=="Manuscrito"){g.DrawRectangle(p,5,3,14,18);g.DrawLine(p,8,8,16,8);g.DrawLine(p,8,12,16,12);g.DrawLine(p,8,16,13,16);}
             else if(kind=="Panel"){g.DrawRectangle(p,3,5,18,14);g.DrawLine(p,10,5,10,19);}
             else if(kind=="Universo"){g.DrawRectangle(p,4,7,13,13);g.DrawLines(p,new[]{new Point(8,4),new Point(20,4),new Point(20,17)});g.DrawEllipse(p,8,10,5,5);}
+            else if(kind=="Corcho"){g.DrawRectangle(p,3,4,8,7);g.DrawRectangle(p,14,4,7,11);g.DrawRectangle(p,3,14,8,6);g.DrawLine(p,14,19,21,19);}
             else if(kind=="Mapa"){g.DrawLine(p,7,7,16,11);g.DrawLine(p,8,17,16,12);g.DrawEllipse(p,3,4,5,5);g.DrawEllipse(p,3,15,5,5);g.DrawEllipse(p,16,9,5,5);}
             else if(kind=="Cronología"){g.DrawRectangle(p,3,6,18,14);g.DrawLine(p,3,10,21,10);g.DrawLine(p,7,3,7,8);g.DrawLine(p,17,3,17,8);}
             else if(kind=="Tipos"){g.DrawRectangle(p,3,4,7,7);g.DrawRectangle(p,14,4,7,7);g.DrawRectangle(p,3,15,7,6);g.DrawRectangle(p,14,15,7,6);}
@@ -338,6 +340,22 @@ internal static class Surface {
             else if(kind=="Guardar"){g.DrawRectangle(p,4,3,16,18);g.DrawRectangle(p,8,3,8,6);g.DrawRectangle(p,8,14,8,7);}
             else if(kind=="Deshacer"||kind=="Rehacer"){if(kind=="Rehacer"){g.TranslateTransform(24,0);g.ScaleTransform(-1,1);}g.DrawLines(p,new[]{new Point(9,4),new Point(4,9),new Point(9,14)});g.DrawBezier(p,4,9,16,8,21,10,19,19);}
         }glyphs.Add(key,bitmap);return bitmap;
+    }
+}
+internal sealed class RibbonTab : RadioButton {
+    bool hovering;
+    internal RibbonTab(){DoubleBuffered=true;Cursor=Cursors.Hand;}
+    protected override void OnMouseEnter(EventArgs e){hovering=true;base.OnMouseEnter(e);Invalidate();}
+    protected override void OnMouseLeave(EventArgs e){hovering=false;base.OnMouseLeave(e);Invalidate();}
+    protected override void OnPaint(PaintEventArgs e){
+        if(SystemInformation.HighContrast){base.OnPaint(e);return;}
+        var r=Rectangle.Inflate(ClientRectangle,-1,-1);
+        if(r.Width<4||r.Height<4)return;
+        e.Graphics.Clear(Surface.Mist);
+        if(Checked||hovering)Surface.Fill(e.Graphics,r,Checked?Surface.Active:Surface.Tint,7);
+        TextRenderer.DrawText(e.Graphics,Text,Font,r,Checked?Color.White:Surface.Ink,
+            TextFormatFlags.VerticalCenter|TextFormatFlags.HorizontalCenter|TextFormatFlags.SingleLine|TextFormatFlags.NoPrefix);
+        if(Focused&&ShowFocusCues)ControlPaint.DrawFocusRectangle(e.Graphics,Rectangle.Inflate(r,-4,-4));
     }
 }
 internal sealed class CommandBand : Panel {
@@ -390,10 +408,13 @@ internal sealed class CommandBand : Panel {
         if(groups.Length==6 && groups[0].Key=="Edición"){
             selector=new FlowLayoutPanel{AutoSize=false,WrapContents=true,BackColor=Surface.Mist,AccessibleName=Locale.T("Secciones de herramientas")};
             foreach(var group in groups){
-                var tab=new RadioButton{Text=group.Caption.Text,Appearance=Appearance.Button,AutoSize=true,FlatStyle=FlatStyle.Flat,
-                    AccessibleName=group.Caption.Text,Padding=new Padding(8,5,8,5),MinimumSize=new Size(0,Math.Max(36,Font.Height+16)),Margin=new Padding(2),TextAlign=ContentAlignment.MiddleCenter};
+                var tab=new RibbonTab{Text=group.Caption.Text,Appearance=Appearance.Button,AutoSize=false,FlatStyle=FlatStyle.Flat,
+                    AccessibleName=group.Caption.Text,Padding=new Padding(10,6,10,6),MinimumSize=new Size(0,Math.Max(38,Font.Height+18)),Margin=new Padding(2),TextAlign=ContentAlignment.MiddleCenter};
                 tab.FlatAppearance.BorderSize=0;tab.FlatAppearance.CheckedBackColor=Surface.Active;
+                tab.FlatAppearance.MouseOverBackColor=Surface.Tint;
+                tab.CheckedChanged+=(sender,args)=>tab.FlatAppearance.MouseOverBackColor=tab.Checked?Surface.Active:Surface.Tint;
                 tab.CheckedChanged+=(sender,args)=>{tab.ForeColor=tab.Checked?Color.White:Surface.Ink;if(tab.Checked){activeSection=group.Key;PerformLayout();}};
+                tab.Size=new Size(TextRenderer.MeasureText(tab.Text,Font).Width+22,Math.Max(38,Font.Height+18));
                 selector.Controls.Add(tab);tab.Checked=group.Key==activeSection;
                 group.Caption.Visible=false;
             }
@@ -463,7 +484,7 @@ internal sealed class StudioRenderer:ToolStripProfessionalRenderer{
             return;
         }
         bool top=Top(e.ToolStrip);Color c=top?(active?Surface.Active:Surface.ChromeHover):(active?Surface.Active:Surface.Tint);
-        Surface.Fill(e.Graphics,new Rectangle(1,2,e.Item.Width-2,e.Item.Height-4),c);
+        if(e.Item.Width<5||e.Item.Height<6)return;Surface.Fill(e.Graphics,new Rectangle(1,1,e.Item.Width-2,e.Item.Height-2),c);
         if(top&&active)using(var pen=new Pen(Surface.Canary,3))e.Graphics.DrawLine(pen,4,8,4,e.Item.Height-8);
     }
     protected override void OnRenderMenuItemBackground(ToolStripItemRenderEventArgs e){Back(e);}
@@ -553,12 +574,21 @@ internal partial class Studio{
         brand.DropDown.Padding=new Padding(4);brand.DropDown.Font=Font;brand.DropDown.Renderer=new StudioRenderer(false);
         foreach(var item in sections.OfType<ToolStripMenuItem>()){item.Font=Font;item.Padding=new Padding(8,5,8,5);foreach(ToolStripItem cmd in item.DropDownItems)cmd.Padding=new Padding(8,6,8,6);item.DropDown.Padding=new Padding(5);item.DropDown.Renderer=new StudioRenderer(false);}
         menu.Items.Add(brand);menu.AutoSize=true;menu.CanOverflow=true;menu.ImageScalingSize=new Size(20,20);
-        menu.Padding=new Padding(7,3,7,3);menu.ShowItemToolTips=true;menu.Renderer=new StudioRenderer(true);menu.BackColor=Surface.Dark;
+        menu.Padding=new Padding(7,4,7,4);menu.MinimumSize=new Size(0,Font.Height+25);menu.ShowItemToolTips=true;menu.Renderer=new StudioRenderer(true);menu.BackColor=Surface.Dark;
         foreach(var area in new[]{"Manuscrito","Universo","Mapa","Cronología","Tipos"}){
             string target=area;
             var b=new ToolStripButton(Locale.T(area),Surface.Glyph(area,Surface.ChromeInk)){Margin=new Padding(2,3,2,3),Padding=new Padding(10,9,10,9),TextImageRelation=TextImageRelation.ImageBeforeText,TextAlign=ContentAlignment.MiddleLeft,ImageAlign=ContentAlignment.MiddleLeft,ToolTipText=Locale.T(area),AccessibleName=Locale.T(area)};
+            b.CheckedChanged+=(s,e)=>b.Image=Surface.Glyph(target,b.Checked?Color.White:Surface.ChromeInk);
             b.Click+=(s,e)=>Safe(()=>Switch(target));rail.Items.Add(b);sectionButtons.Add(area,b);workspaceActions.Add(b);
         }
+        var atelier=new ToolStripButton(Locale.T("Taller"),Surface.Glyph("Manuscrito",Surface.ChromeInk)){
+            Padding=new Padding(10,9,10,9),Margin=new Padding(2,3,2,3),ToolTipText=Locale.T("Taller narrativo")+"   Ctrl+Shift+T",
+            AccessibleName=Locale.T("Taller narrativo"),TextAlign=ContentAlignment.MiddleLeft,ImageAlign=ContentAlignment.MiddleLeft};
+        atelier.Click+=(s,e)=>Safe(()=>Workshop(false));rail.Items.Add(atelier);workspaceActions.Add(atelier);
+        var board=new ToolStripButton(Locale.T("Corcho visual"),Surface.Glyph("Corcho",Surface.ChromeInk)){
+            Padding=new Padding(10,9,10,9),Margin=new Padding(2,3,2,3),ToolTipText=Locale.T("Corcho visual")+"   Ctrl+Shift+B",
+            AccessibleName=Locale.T("Corcho visual"),TextAlign=ContentAlignment.MiddleLeft,ImageAlign=ContentAlignment.MiddleLeft};
+        board.Click+=(s,e)=>Safe(OpenStoryBoard);rail.Items.Add(board);workspaceActions.Add(board);
         var palette=new ToolStripButton(Locale.T("Buscar una acción    Ctrl+K"),Surface.Glyph("Buscar",Surface.ChromeInk)){AccessibleName=Locale.T("Buscar una acción"),Margin=new Padding(8,3,8,3),Padding=new Padding(10,4,10,4)};
         palette.Click+=(s,e)=>CommandPalette();menu.Items.Add(palette);
         quickSave=HeaderAction("Guardar",()=>Save(false),true);
@@ -572,8 +602,8 @@ internal partial class Studio{
         b.Click+=(s,e)=>Safe(action);menu.Items.Add(b);workspaceActions.Add(b);return b;
     }
     void BuildChrome(){
-        rail.Renderer=new StudioRenderer(true);rail.BackColor=Surface.Dark;rail.ImageScalingSize=new Size(21,21);
-        rail.Width=Math.Max(88,sectionButtons.Values.Max(b=>b.GetPreferredSize(Size.Empty).Width)+12);
+        rail.CanOverflow=true;rail.Renderer=new StudioRenderer(true);rail.BackColor=Surface.Dark;rail.ImageScalingSize=new Size(21,21);
+        rail.Width=Math.Max(88,rail.Items.OfType<ToolStripButton>().Max(b=>b.GetPreferredSize(Size.Empty).Width)+12);
         work.Controls.Add(rail);work.Padding=Padding.Empty;
         page.Padding=Padding.Empty;page.BackColor=Surface.Mist;
         tools.Padding=new Padding(4);
@@ -595,11 +625,13 @@ internal partial class Studio{
         focus.HandleCreated+=(s,e)=>fitCrumb();focus.FontChanged+=(s,e)=>fitCrumb();fitCrumb();
         details.HeaderStyle=ColumnHeaderStyle.Nonclickable;details.BorderStyle=BorderStyle.None;details.BackColor=Surface.Canvas;
         details.Font=new Font("Segoe UI",10);details.ForeColor=Surface.Ink;
-        status.Padding=new Padding(12,3,12,3);status.BackColor=Surface.Dark;status.ForeColor=Surface.ChromeInk;status.Font=new Font("Segoe UI",9); Surface.FitCaption(status);
+        status.Padding=new Padding(12,3,12,3);status.BackColor=Surface.Dark;status.ForeColor=Surface.ChromeInk;status.Font=new Font("Segoe UI",9); Surface.FitCaption(status);status.AutoEllipsis=true;status.UseMnemonic=false;head.UseMnemonic=false;projectName.UseMnemonic=false;
         Action resizeRail=()=>{
-            bool compact=ClientSize.Width<1000;
-            foreach(var pair in sectionButtons)pair.Value.DisplayStyle=compact?ToolStripItemDisplayStyle.Image:ToolStripItemDisplayStyle.ImageAndText;
-            rail.Width=compact?52:Math.Max(88,sectionButtons.Values.Max(b=>b.GetPreferredSize(Size.Empty).Width)+12);
+            bool compact=ClientSize.Width<NavigatorPixels(1000);
+            foreach(var command in menu.Items.OfType<ToolStripButton>())
+                command.DisplayStyle=compact?ToolStripItemDisplayStyle.Image:ToolStripItemDisplayStyle.ImageAndText;
+            foreach(var pair in rail.Items.OfType<ToolStripButton>())pair.DisplayStyle=compact?ToolStripItemDisplayStyle.Image:ToolStripItemDisplayStyle.ImageAndText;
+            rail.Width=compact?52:Math.Max(88,rail.Items.OfType<ToolStripButton>().Max(b=>b.GetPreferredSize(Size.Empty).Width)+12);
             RefreshChromeMetrics();
         };SizeChanged+=(s,e)=>resizeRail();resizeRail();
     }
@@ -647,7 +679,9 @@ internal partial class Studio{
         if(navigatorButton==null||book==null||!work.Visible||layingOutNavigator)return;
         layingOutNavigator=true;
         try{
-            bool collapsed=navigatorHidden||fullscreen;
+            bool compact=view=="Manuscrito"&&chapter!=null&&split.ClientSize.Width<NavigatorPixels(920)&&
+                (split.ClientSize.Height<NavigatorPixels(650)||split.ClientSize.Width<NavigatorPixels(760));
+            bool collapsed=navigatorHidden||fullscreen||(compact&&!forceNavigator);
             split.Panel1Collapsed=collapsed;
             navigatorButton.Checked=!collapsed;
             navigatorButton.ToolTipText=collapsed?Locale.T("Mostrar panel de proyecto (Ctrl+Mayús+L)"):Locale.T("Ocultar panel de proyecto (Ctrl+Mayús+L)");
@@ -668,9 +702,10 @@ internal partial class Studio{
         navigatorWidth=Math.Max(216,Math.Min(560,navigatorWidth+delta));
         LayoutNavigator();SaveNavigatorPreferences();
     }
+    bool forceNavigator;
     void ToggleNavigator(){
         if(book==null)return;
-        bool reveal=fullscreen||navigatorHidden;
+        bool reveal=fullscreen||split.Panel1Collapsed;forceNavigator=reveal;
         fullscreen=false;navigatorHidden=!reveal;
         if(!navigatorHidden&&!fullscreen){UpdateChrome();if(view=="Manuscrito")chapterTree.Focus();else nav.Focus();}
         else{UpdateChrome();if(view=="Manuscrito"&&chapter!=null)text.Focus();}
@@ -713,8 +748,9 @@ internal partial class Studio{
         chapterTree.DrawNode+=(sender,e)=>{
             var tree=chapterTree;int y=e.Bounds.Y,h=tree.ItemHeight;var row=new Rectangle(0,y,tree.ClientSize.Width,h);
             using(var bg=new SolidBrush(Surface.Canvas))e.Graphics.FillRectangle(bg,row);
-            bool active=e.Node.IsSelected;bool folder=e.Node.Tag==null;int x=folder?10:21;
-            if(active)Surface.Fill(e.Graphics,Rectangle.Inflate(row,-2,-2),Surface.Navy);
+            bool active=e.Node.IsSelected;bool folder=e.Node.Tag==null||e.Node.Nodes.Count>0;
+            int x=Math.Max(8,Math.Min(row.Width/2,10+e.Node.Level*tree.Indent));
+            if(active)Surface.Fill(e.Graphics,Rectangle.Inflate(row,-2,-2),Surface.Active);
             if(active)using(var mark=new Pen(Surface.Canary,2))e.Graphics.DrawLine(mark,4,y+8,4,y+h-8);
             if(folder){
                 using(var pen=new Pen(active?Surface.Canary:Surface.Navy,1.5f)){int mid=y+h/2;
@@ -736,7 +772,7 @@ internal partial class Studio{
     void UpdateChrome(){
         foreach(var it in workspaceActions)it.Visible=book!=null;
         if(book==null||projectName==null)return;
-        rail.Visible=!fullscreen;finder.Visible=typeFilter.Visible=archiveFilter.Visible=view=="Universo";
+        volumeBar.Visible=saga!=null&&!fullscreen;rail.Visible=!fullscreen;finder.Visible=typeFilter.Visible=archiveFilter.Visible=view=="Universo";
         projectName.Text=S(book,"name");navigatorTips.SetToolTip(projectName,projectName.Text);
         newItem.Text=view=="Manuscrito"?Locale.T("+ Capítulo"):view=="Tipos"?Locale.T("+ Tipo"):view=="Cronología"?Locale.T("+ Acontecimiento"):Locale.T("+ Ficha");
         if(view=="Manuscrito"&&chapter!=null)head.Text=(S(chapter,"act")==""?Locale.T("Manuscrito"):S(chapter,"act"))+"   /   "+S(chapter,"title");

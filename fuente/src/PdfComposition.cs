@@ -368,7 +368,7 @@ internal sealed class VectorBookComposer {
         RichDocument.Append(body,chapter,W,book,notes,assets);
         images=assets.Media().ToDictionary(asset=>asset.Id,asset=>Bitmap(asset.Content));
         var doc=Document();
-        doc.Blocks.Add(Header(Model.Name(chapter),(style==null?18:style.Heading)*4.0/3,style!=null&&style.Centered));
+        doc.Blocks.Add(Header(Model.Name(chapter),BookPage.HeadingSize(book,style==null?18:style.Heading)*4.0/3,book.ContainsKey("headingCentered")?Model.S(book,"headingCentered")=="1":style!=null&&style.Centered));
         foreach(var child in body.Elements()){
             if(child.Name==W+"p")doc.Blocks.Add(ParagraphFrom(child));
             else if(child.Name==W+"tbl")doc.Blocks.Add(TableFrom(child));

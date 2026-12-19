@@ -1,21 +1,46 @@
-"""Empaqueta el instalador construido y sus fuentes con marcas temporales fijas."""
+"""Empaquetar solo el editor precompilado, con fuentes, guía y evidencias opcionales."""
+import argparse
 from pathlib import Path
 from hashlib import sha256
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
-import sys
+
 root=Path(__file__).resolve().parents[1]
-output=Path(sys.argv[1]) if len(sys.argv)>1 else root/'dist'/'WORL-D_Escritorio_0.8.0_Windows_x64.zip'
-docs=root if (root/'RUTA.md').is_file() else root.parent
-items={name:(docs/name).read_bytes() for name in ['LEEME.txt','ESTUDIO_Y_ACEPTACION.md','RUTA.md']}
-items['WORL-D-Instalar.exe']=(root/'dist'/'WORL-D-Instalar.exe').read_bytes()
-for folder in ['src','tools','tests','art']:
+cli=argparse.ArgumentParser(description=__doc__)
+cli.add_argument('out',nargs='?',type=Path,default=root/'dist/WORL-D_1.2.0_H10_Windows_x64.zip')
+cli.add_argument('--evidence',type=Path)
+args=cli.parse_args()
+installer=(root/'dist/WORL-D-Instalar-Precompilado.exe').read_bytes()
+app=(root/'dist/WORL-D.exe').read_bytes()
+if not app.startswith(b'MZ') or not installer.startswith(b'MZ') or installer.count(app)!=1:
+    raise SystemExit('El instalador debe contener exactamente una copia del editor compilado.')
+items={'LICENSE':(root.parent/'LICENSE').read_bytes(),'WORL-D-Instalar.exe':installer}
+for name in ('NOTICE-MIT.txt','QUICKSTART-EN.md','BUILD-EN.md'):
+    path=root.parent/name
+    if path.is_file():items[name]=path.read_bytes()
+for folder in ["src","tools","tests","art","release"]:
+    if folder=="release" and not (root/folder).exists():
+        for name in ["LEEME.txt","COMPILAR.txt","Comprobar_saga.cmd","Comprobar_WORL-D.cmd","Comprobar_interfaz.cmd","Comprobar_taller.cmd","WORL-D_Manual_de_uso.pdf"]:
+            items[name]=(root.parent/name).read_bytes()
+        continue
     for path in sorted((root/folder).iterdir()):
-        if path.is_file():items['fuente/'+path.relative_to(root).as_posix()]=path.read_bytes()
+        if folder=="release" and path.name=="WORL-D_Sagas_y_corcho.pdf":continue
+        if not path.is_file() or path.suffix=='.pyc':continue
+        data=path.read_bytes()
+        if folder=='release':
+            if path.suffix in ('.txt','.cmd'):data=data.replace(b'\r\n',b'\n').replace(b'\n',b'\r\n')
+            items[path.name]=data
+        else:items['fuente/'+path.relative_to(root).as_posix()]=data
+if args.evidence:
+    for path in sorted(args.evidence.rglob('*')):
+        if path.is_file() and path.suffix in ('.json','.txt','.log'):
+            items['Validacion/'+path.relative_to(args.evidence).as_posix()]=path.read_bytes()
 items['SHA256SUMS.txt']=''.join(sha256(v).hexdigest()+'  '+k+'\n' for k,v in sorted(items.items())).encode()
-output.parent.mkdir(parents=True,exist_ok=True)
-with ZipFile(output,'w') as archive:
-    for name,value in sorted(items.items()):archive.writestr(ZipInfo(name),value,compress_type=ZIP_DEFLATED)
-with ZipFile(output) as archive:
+args.out.parent.mkdir(parents=True,exist_ok=True)
+with ZipFile(args.out,'w') as archive:
+    for name,value in sorted(items.items()):
+        z=ZipInfo(name,(2026,12,19,0,0,0));z.external_attr=0o100644<<16
+        archive.writestr(z,value,compress_type=ZIP_DEFLATED,compresslevel=9)
+with ZipFile(args.out) as archive:
     assert archive.testzip() is None
     for name,data in items.items():assert archive.read(name)==data
-print(sha256(output.read_bytes()).hexdigest(),output.name)
+print(sha256(args.out.read_bytes()).hexdigest(),args.out.name)

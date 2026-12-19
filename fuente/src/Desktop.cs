@@ -38,6 +38,42 @@ internal class Input:Form {
  rows.ClientSizeChanged+=(s,e)=>fitLabel();fitLabel();rows.Controls.Add(label);
  var frame=new FieldFrame(c);frame.Dock=DockStyle.None;Action fitWidth=()=>frame.Width=Math.Max(1,rows.ClientSize.Width-rows.Padding.Horizontal-c.Margin.Horizontal-SystemInformation.VerticalScrollBarWidth);
  rows.ClientSizeChanged+=(sender,args)=>fitWidth();fitWidth();c.AccessibleName=Locale.T(name);rows.Controls.Add(frame);fields.Add(name,c);}
+ internal Func<int> WritingDays(int mask){
+    var culture=CultureInfo.GetCultureInfo(Locale.Code);
+    var panel=new FlowLayoutPanel{AutoSize=true,WrapContents=true,Margin=new Padding(3,5,3,10)};
+    var checks=new List<CheckBox>();
+    rows.Controls.Add(new Label{Text=Locale.T("Días de escritura"),AutoSize=true,Margin=new Padding(3,8,3,3)});
+    for(int i=0;i<7;i++){
+        var day=(DayOfWeek)((i+1)%7);
+        var box=new CheckBox{AutoSize=true,Checked=(mask&(1<<i))!=0,Text=culture.DateTimeFormat.GetAbbreviatedDayName(day),
+            AccessibleName=culture.DateTimeFormat.GetDayName(day)};
+        checks.Add(box);panel.Controls.Add(box);
+    }
+    Action fit=()=>panel.MaximumSize=new Size(Math.Max(1,rows.ClientSize.Width-rows.Padding.Horizontal-32),0);
+    rows.ClientSizeChanged+=(s,e)=>fit();fit();rows.Controls.Add(panel);
+    return ()=>checks.Select((b,i)=>b.Checked?1<<i:0).Sum();
+ }
+ internal Func<D> Reference(string title,List<Item> items,string initial){
+    var current=items.FirstOrDefault(x=>Draft.Id(x.Data)==initial);
+    Button field=null;
+    field=Surface.Button("Seleccionar ficha",()=>{
+        var choice=Pick(this,Locale.T(title),items);
+        if(choice==null)return;
+        current=choice;field.Text=current.Text;
+    });
+    field.AutoSize=false;field.UseMnemonic=false;field.AutoEllipsis=true;
+    if(current!=null)field.Text=current.Text;
+    field.TextAlign=ContentAlignment.MiddleLeft;
+    field.AccessibleName=Locale.T(title);
+    var label=new Label{AutoSize=true,Text=Locale.T(title),Margin=new Padding(3,9,3,2)};
+    Action fit=()=>{
+        int width=Math.Max(1,rows.ClientSize.Width-rows.Padding.Horizontal-6-SystemInformation.VerticalScrollBarWidth);
+        label.MaximumSize=new Size(width,0);field.Width=width;field.Height=field.Font.Height+20;
+    };
+    rows.ClientSizeChanged+=(s,e)=>fit();field.FontChanged+=(s,e)=>fit();
+    rows.Controls.Add(label);rows.Controls.Add(field);fit();
+    return ()=>current==null?null:current.Data;
+ }
  public void Options(string key,IEnumerable<string> options,string val){
     var c=new StudioCombo{DropDownStyle=ComboBoxStyle.DropDownList,FlatStyle=FlatStyle.Flat};
     foreach(var value in options){
@@ -106,8 +142,8 @@ internal partial class Studio:Form {
  Controls.Add(work);Controls.Add(welcome);Controls.Add(status);Controls.Add(menu);MainMenuStrip=menu;
  SetMenus();BuildHeader();BuildHome();
  work.Controls.Add(split);split.Panel1.BackColor=Coal;split.Panel1.Padding=new Padding(9);nav.BackColor=Coal;nav.ForeColor=Surface.ChromeInk;nav.Font=new Font("Segoe UI",11);nav.ItemHeight=25;split.Panel1.Controls.Add(nav);split.Panel2.Controls.Add(page);page.BackColor=Surface.Mist;page.Controls.Add(text);page.Controls.Add(details);page.Controls.Add(graph);page.Controls.Add(tools);page.Controls.Add(head);details.Columns.Add("Campo",220);details.Columns.Add("Valor",460);
- BuildStudioNavigation();BuildDesk();SetupDossier();BuildChrome();
- nav.SelectedIndexChanged+=(s,e)=>Safe(()=>{if(!mute)SelectNav();});details.DoubleClick+=(s,e)=>Safe(EditDetail);graph.NodeClick+=d=>Safe(()=>{node=d;globalGraph=false;RefreshView();});text.TextChanged+=(s,e)=>{if(!mute&&chapter!=null){FollowRoles();bodyDirty=true;Changed();}};recovery.Tick+=(s,e)=>{WriteRecovery();};FormClosing+=(s,e)=>{try{if(!LeaveBook()){e.Cancel=true;return;}DrainBeforeTransition();if(dirty)ProjectStorage.ClearRecovery(path);if(lease!=null)lease.Dispose();}catch(Exception ex){e.Cancel=true;Error(ex);}};
+ BuildStudioNavigation();BuildDesk();SetupDossier();BuildChrome();InitSeries();
+ nav.SelectedIndexChanged+=(s,e)=>Safe(()=>{if(!mute)SelectNav();});details.DoubleClick+=(s,e)=>Safe(EditDetail);graph.NodeClick+=d=>Safe(()=>{node=d;globalGraph=false;RefreshView();});text.TextChanged+=(s,e)=>{if(!mute&&chapter!=null){FollowRoles();bodyDirty=true;Changed();}};recovery.Tick+=(s,e)=>{WriteRecovery();};FormClosing+=(s,e)=>{try{if(parentStudio!=null){if(!parentStudio.closingSession)Sync();return;}if(!LeaveBook()){e.Cancel=true;return;}DrainBeforeTransition();EndSeries();if(dirty)ProjectStorage.ClearRecovery(path);if(lease!=null)lease.Dispose();}catch(Exception ex){e.Cancel=true;Error(ex);}};
  Shown+=(s,e)=>{LayoutNavigator();if(initial!=null)Safe(()=>Open(initial));};RefreshView();}
  Button Btn(string name,Action a){var b=new Button{Text=name,Width=225,Height=37,BackColor=Blue,ForeColor=Color.White,FlatStyle=FlatStyle.Flat};b.Click+=(s,e)=>Safe(a);return b;}
  void Safe(Action a){try{a();}catch(Exception e){Error(e);}}
@@ -115,9 +151,12 @@ internal partial class Studio:Form {
  void Tool(string s,Action a){var b=tools.Items.Add(s);b.Click+=(o,e)=>Safe(a);}
  ToolStripMenuItem M(string n){var m=new ToolStripMenuItem(n);menu.Items.Add(m);return m;}
  void Cmd(ToolStripMenuItem m,string name,Action a,Keys key=Keys.None,bool needs=true){commands.Add(new CommandEntry{Section=m.Text,Label=name,Shortcut=key,NeedsProject=needs,Execute=a});var i=new ToolStripMenuItem(name);i.ShortcutKeys=key;i.Click+=(s,e)=>Safe(()=>{if(!needs||book!=null)a();});m.DropDownItems.Add(i);m.DropDownOpening+=(s,e)=>i.Enabled=!needs||book!=null;}
- void SetMenus(){var a=M(Locale.T("Archivo"));Cmd(a,Locale.T("Nueva novela…"),NewBook,Keys.Control|Keys.N,false);Cmd(a,Locale.T("Abrir proyecto…"),()=>Open(null),Keys.Control|Keys.O,false);Cmd(a,Locale.T("Volver a la biblioteca"),ReturnToLibrary,Keys.Control|Keys.Shift|Keys.E);Cmd(a,Locale.T("Guardar"),()=>Save(false),Keys.Control|Keys.S);Cmd(a,Locale.T("Guardar como…"),()=>Save(true),Keys.Control|Keys.Shift|Keys.S);Cmd(a,Locale.T("Guardar copia incremental…"),()=>Save(true,true));Cmd(a,Locale.T("Compilar libro…"),CompileBook);Cmd(a,Locale.T("Exportar manuscrito DOCX…"),()=>Export("docx"));Cmd(a,Locale.T("Exportar libro EPUB…"),ExportEpub);Cmd(a,Locale.T("Exportar manuscrito PDF…"),ExportPdf);Cmd(a,Locale.T("Exportar capítulos seleccionados…"),ExportSelectedChapters);Cmd(a,Locale.T("Exportar capítulo RTF…"),()=>Export("rtf"));Cmd(a,Locale.T("Exportar manuscrito TXT…"),()=>Export("txt"));Cmd(a,Locale.T("Importar manuscrito DOCX…"),ImportWord);Cmd(a,Locale.T("Importar capítulo RTF…"),ImportRtf);Cmd(a,Locale.T("Importar Markdown…"),ImportMarkdown);Cmd(a,Locale.T("Configurar página del libro…"),PageSetup);Cmd(a,Locale.T("Plantillas de interior…"),ChooseBookInterior);Cmd(a,Locale.T("Vista previa del libro…"),()=>PrintWork(true,true));Cmd(a,Locale.T("Imprimir libro…"),()=>PrintWork(false,true));Cmd(a,Locale.T("Vista previa del capítulo…"),()=>PrintWork(true,false));Cmd(a,Locale.T("Imprimir capítulo…"),()=>PrintWork(false,false),Keys.Control|Keys.P);Cmd(a,Locale.T("Salir"),Close,Keys.None,false);
+ void SetMenus(){var a=M(Locale.T("Archivo"));Cmd(a,Locale.T("Nueva novela…"),NewBook,Keys.Control|Keys.N,false);Cmd(a,Locale.T("Abrir proyecto…"),()=>Open(null),Keys.Control|Keys.O,false);Cmd(a,Locale.T("Volver a la biblioteca"),ReturnToLibrary,Keys.Control|Keys.Shift|Keys.E);Cmd(a,Locale.T("Guardar"),()=>Save(false),Keys.Control|Keys.S);Cmd(a,Locale.T("Guardar como…"),()=>Save(true),Keys.Control|Keys.Shift|Keys.S);Cmd(a,Locale.T("Guardar versión del proyecto…"),SaveProjectVersion);Cmd(a,Locale.T("Recuperar versión del proyecto…"),RecoverProjectVersion,Keys.None,false);Cmd(a,Locale.T("Guardar copia incremental…"),()=>Save(true,true));Cmd(a,Locale.T("Compilar libro…"),CompileBook);Cmd(a,Locale.T("Diseñador editorial…"),()=>DesignEdition(this));Cmd(a,Locale.T("Glosario…"),()=>EditGlossary(this));Cmd(a,Locale.T("Exportar manuscrito DOCX…"),()=>Export("docx"));Cmd(a,Locale.T("Exportar libro EPUB…"),ExportEpub);Cmd(a,Locale.T("Exportar manuscrito PDF…"),ExportPdf);Cmd(a,Locale.T("Exportar capítulos seleccionados…"),ExportSelectedChapters);Cmd(a,Locale.T("Exportar capítulo RTF…"),()=>Export("rtf"));Cmd(a,Locale.T("Exportar manuscrito TXT…"),()=>Export("txt"));Cmd(a,Locale.T("Importar manuscrito DOCX…"),ImportWord);Cmd(a,Locale.T("Importar capítulo RTF…"),ImportRtf);Cmd(a,Locale.T("Importar Markdown…"),ImportMarkdown);Cmd(a,Locale.T("Configurar página del libro…"),PageSetup);Cmd(a,Locale.T("Plantillas de interior…"),ChooseBookInterior);Cmd(a,Locale.T("Vista previa del libro…"),()=>PrintWork(true,true));Cmd(a,Locale.T("Imprimir libro…"),()=>PrintWork(false,true));Cmd(a,Locale.T("Vista previa del capítulo…"),()=>PrintWork(true,false));Cmd(a,Locale.T("Imprimir capítulo…"),()=>PrintWork(false,false),Keys.Control|Keys.P);Cmd(a,Locale.T("Salir"),Close,Keys.None,false);
+ a=M(Locale.T("Saga"));Cmd(a,Locale.T("Nueva saga…"),NewSeries,Keys.None,false);
+ Cmd(a,Locale.T("Crear saga"),MakeSeries);Cmd(a,Locale.T("Nuevo volumen"),AddVolume);
+ Cmd(a,Locale.T("Buscar en la saga"),SearchSaga,Keys.Control|Keys.Alt|Keys.F);Cmd(a,Locale.T("Gestionar saga…"),EditVolume);Cmd(a,Locale.T("Organizar ventanas"),TileWindows);
  a=M(Locale.T("Opciones"));Cmd(a,Locale.T("Idioma de la aplicación…"),ChangeLanguage,Keys.None,false);Cmd(a,Locale.T("Tema de la interfaz…"),AppearanceOptions,Keys.None,false);Cmd(a,Locale.T("Mostrar u ocultar panel de proyecto"),ToggleNavigator);
- a=M(Locale.T("Manuscrito"));Cmd(a,Locale.T("Ver capítulos"),()=>Switch("Manuscrito"));Cmd(a,Locale.T("Escaleta…"),OpenOutline,Keys.Control|Keys.Shift|Keys.O);Cmd(a,Locale.T("Corcho visual…"),OpenStoryBoard,Keys.Control|Keys.Shift|Keys.B);Cmd(a,Locale.T("Plantillas de estructura…"),ApplyStoryStructure);Cmd(a,Locale.T("Deshacer cambio de escaleta…"),UndoOutline);Cmd(a,Locale.T("Crear capítulo…"),()=>EditChapter(true));Cmd(a,Locale.T("Editar capítulo…"),()=>EditChapter(false));Cmd(a,Locale.T("Mover capítulo antes"),()=>MoveChapter(-1));Cmd(a,Locale.T("Mover capítulo después"),()=>MoveChapter(1));Cmd(a,Locale.T("Nota del capítulo…"),Note);Cmd(a,Locale.T("Comentarios de revisión…"),Comments);Cmd(a,Locale.T("Notas al pie…"),EditFootnotes);Cmd(a,Locale.T("Insertar imagen…"),InsertImage);Cmd(a,Locale.T("Ajustar imagen…"),ResizeImage);Cmd(a,Locale.T("Posición de imagen en DOCX…"),SetImageFloating);Cmd(a,Locale.T("Definir estilos de la novela…"),EditBookStyle);Cmd(a,Locale.T("Ortografía y revisión…"),SpellReview,Keys.F7);Cmd(a,Locale.T("Proponer corrección a la selección…"),SuggestEdit);Cmd(a,Locale.T("Aceptar o descartar propuestas…"),ReviewEdits);Cmd(a,Locale.T("Vincular ficha a este capítulo…"),LinkCurrentChapter);Cmd(a,Locale.T("Guardar copia del capítulo…"),Checkpoint);Cmd(a,Locale.T("Historial del capítulo…"),History);Cmd(a,Locale.T("Mostrar u ocultar inspector"),()=>OpenDrawer(!inspector.Visible),Keys.Control|Keys.Shift|Keys.I);Cmd(a,Locale.T("Modo foco"),ToggleFocus,Keys.F11);
+ a=M(Locale.T("Manuscrito"));Cmd(a,Locale.T("Taller narrativo"),()=>Workshop(false),Keys.Control|Keys.Shift|Keys.T);Cmd(a,Locale.T("Corcho de secuencias"),()=>Workshop(true));Cmd(a,Locale.T("Importar desde Scrivener…"),ImportScriv);Cmd(a,Locale.T("Ver capítulos"),()=>Switch("Manuscrito"));Cmd(a,Locale.T("Escaleta…"),OpenOutline,Keys.Control|Keys.Shift|Keys.O);Cmd(a,Locale.T("Corcho visual…"),OpenStoryBoard,Keys.Control|Keys.Shift|Keys.B);Cmd(a,Locale.T("Plantillas de estructura…"),ApplyStoryStructure);Cmd(a,Locale.T("Deshacer cambio de escaleta…"),UndoOutline);Cmd(a,Locale.T("Crear capítulo…"),()=>EditChapter(true));Cmd(a,Locale.T("Editar capítulo…"),()=>EditChapter(false));Cmd(a,Locale.T("Mover capítulo antes"),()=>MoveChapter(-1));Cmd(a,Locale.T("Mover capítulo después"),()=>MoveChapter(1));Cmd(a,Locale.T("Nota del capítulo…"),Note);Cmd(a,Locale.T("Comentarios de revisión…"),Comments);Cmd(a,Locale.T("Notas al pie…"),EditFootnotes);Cmd(a,Locale.T("Insertar imagen…"),InsertImage);Cmd(a,Locale.T("Ajustar imagen…"),ResizeImage);Cmd(a,Locale.T("Posición de imagen en DOCX…"),SetImageFloating);Cmd(a,Locale.T("Definir estilos de la novela…"),EditBookStyle);Cmd(a,Locale.T("Ortografía y revisión…"),SpellReview,Keys.F7);Cmd(a,Locale.T("Proponer corrección a la selección…"),SuggestEdit);Cmd(a,Locale.T("Aceptar o descartar propuestas…"),ReviewEdits);Cmd(a,Locale.T("Vincular ficha a este capítulo…"),LinkCurrentChapter);Cmd(a,Locale.T("Guardar copia del capítulo…"),Checkpoint);Cmd(a,Locale.T("Historial del capítulo…"),History);Cmd(a,Locale.T("Mostrar u ocultar inspector"),()=>OpenDrawer(!inspector.Visible),Keys.Control|Keys.Shift|Keys.I);Cmd(a,Locale.T("Modo foco"),ToggleFocus,Keys.F11);
  a=M(Locale.T("Edición"));Cmd(a,Locale.T("Pegar solo texto"),PastePlain,Keys.Control|Keys.Shift|Keys.V);Cmd(a,Locale.T("Buscar en toda la novela…"),SearchProject,Keys.Control|Keys.Shift|Keys.F);Cmd(a,Locale.T("Buscar…"),Find,Keys.Control|Keys.F);Cmd(a,Locale.T("Reemplazar…"),ReplaceMany,Keys.Control|Keys.H);Cmd(a,Locale.T("Reemplazar en toda la novela…"),()=>ReviewManuscriptReplacement(true,text.SelectedText));Cmd(a,Locale.T("Deshacer último cambio del manuscrito…"),UndoManuscriptReplacement);Cmd(a,Locale.T("Negrita"),()=>Style(FontStyle.Bold),Keys.Control|Keys.B);Cmd(a,Locale.T("Cursiva"),()=>Style(FontStyle.Italic),Keys.Control|Keys.I);Cmd(a,Locale.T("Subrayado"),()=>Style(FontStyle.Underline),Keys.Control|Keys.U);Cmd(a,Locale.T("Fuente…"),FontDialog);Cmd(a,Locale.T("Color…"),TextColor);Cmd(a,Locale.T("Deshacer"),()=>UndoEdit(false),Keys.Control|Keys.Z);Cmd(a,Locale.T("Rehacer"),()=>UndoEdit(true),Keys.Control|Keys.Y);
  a=M(Locale.T("Universo"));Cmd(a,Locale.T("Tabla de interactores…"),EntityTable);Cmd(a,Locale.T("Ver fichas"),()=>Switch("Universo"));Cmd(a,Locale.T("Crear ficha…"),()=>EditEntity(true));Cmd(a,Locale.T("Editar ficha…"),()=>EditEntity(false));Cmd(a,Locale.T("Eliminar ficha…"),DeleteEntry);Cmd(a,Locale.T("Recuperar última ficha eliminada…"),RestoreDeletedEntry);Cmd(a,Locale.T("Relacionar fichas…"),()=>Links(false));Cmd(a,Locale.T("Vincular capítulos…"),()=>Links(true));Cmd(a,Locale.T("Diseñar interactores"),()=>Switch("Tipos"));Cmd(a,Locale.T("Nuevo tipo…"),NewType);Cmd(a,Locale.T("Añadir campo…"),NewField);Cmd(a,Locale.T("Fusionar campos…"),MergeFields);Cmd(a,Locale.T("Deshacer último cambio de campos…"),UndoFieldMigration);Cmd(a,Locale.T("Mapa de vínculos"),()=>Switch("Mapa"));
  a=M(Locale.T("Cronología"));Cmd(a,Locale.T("Ver acontecimientos"),()=>Switch("Cronología"));Cmd(a,Locale.T("Añadir acontecimiento…"),()=>EditEvent(true));Cmd(a,Locale.T("Editar acontecimiento…"),()=>EditEvent(false));Cmd(a,Locale.T("Declarar regla de continuidad…"),EditContinuityRule);Cmd(a,Locale.T("Revisar continuidad…"),()=>ReviewContinuity(false));}
@@ -128,14 +167,16 @@ internal partial class Studio:Form {
     Locale.Save(language);
     MessageBox.Show(this,Locale.T("El idioma se aplicará cuando vuelvas a abrir WORL-D."),"WORL-D");
  }
- void Sync(){if(!bodyDirty||chapter==null)return;chapter["nativeRtf"]=text.Rtf;chapter["html"]=Model.Html(text.Text);bodyDirty=false;}
+ void Sync(){if(!bodyDirty||chapter==null)return;var now=text.Text;var before=Draft.Text(chapter);
+    Draft.Track(book,Draft.Count(now)-Draft.Count(before),DateTime.Now);
+    chapter["nativeRtf"]=text.Rtf;chapter["html"]=Model.Html(now);bodyDirty=false;}
  void LoadText(){mute=true;try{text.Clear();if(chapter!=null){var r=S(chapter,"nativeRtf");if(r.StartsWith(@"{\rtf",StringComparison.Ordinal)){try{text.Rtf=r;}catch(ArgumentException){text.Text=Model.Plain(S(chapter,"html"));}}else text.Text=Model.Plain(S(chapter,"html"));}text.ClearUndo();roleText=text.Text;bodyDirty=false;}finally{mute=false;}}
  System.Threading.Tasks.Task recoveryWrite;
  long editRevision,recoveryRevision;
  void Changed(){
-    dirty=true;editRevision++;
+    dirty=true;editRevision++;ShareChanges();
     if(drawerMode!=null&&inspector.Visible&&(drawerMode.SelectedIndex==3||drawerMode.SelectedIndex==0)){inspectorIdle.Stop();inspectorIdle.Start();}
-    if(path!=null&&!recovery.Enabled)recovery.Start();
+    if(parentStudio==null&&path!=null&&!recovery.Enabled)recovery.Start();
     UpdateStatus();
  }
  void WriteRecovery(){
@@ -145,7 +186,7 @@ internal partial class Studio:Form {
     try{
         DrainRecovery();
         if(recoveryRevision==editRevision)return;
-        Sync();recoveryWrite=ProjectStorage.CaptureRecovery(book,path,hash);recoveryRevision=editRevision;
+        recoveryWrite=ProjectStorage.CaptureRecovery(Snapshot(),path,hash);recoveryRevision=editRevision;
         recovery.Start();
     }catch(Exception ex){
         status.Text=Locale.F("Copia de recuperación pendiente · {0}", ex.Message);
@@ -163,7 +204,7 @@ internal partial class Studio:Form {
     try{DrainRecovery();}
     catch(Exception ex){status.Text=Locale.F("Copia de recuperación pendiente · {0}", ex.Message);}
  }
- void UpdateStatus(){if(quickSave!=null)quickSave.Enabled=book!=null&&dirty;Text=book==null?"WORL-D":(dirty?"* ":"")+S(book,"name")+" — WORL-D";status.Text=book==null?Locale.T("WORL-D Escritorio"):Locale.T(view)+"    ·    "+Locale.T(dirty?"Cambios pendientes":"Guardado")+"    ·    "+Locale.F("{0} capítulos",A(book,"chapters").Count)+"    ·    "+Locale.F("{0} fichas",A(book,"entries").Count);}
+ void UpdateStatus(){if(quickSave!=null)quickSave.Enabled=book!=null&&dirty;Text=book==null?"WORL-D":(dirty?"* ":"")+S(book,"name")+(saga==null?"":"   /   "+saga.Title)+" — WORL-D";status.Text=book==null?Locale.T("WORL-D Escritorio"):Locale.T(view)+"    ·    "+Locale.T(dirty?"Cambios pendientes":"Guardado")+"    ·    "+Locale.F("{0} capítulos",A(book,"chapters").Count)+"    ·    "+Locale.F("{0} fichas",A(book,"entries").Count);}
  string ChoosePath(bool save,string filter,string def){using(FileDialog f=save?(FileDialog)new SaveFileDialog{OverwritePrompt=true}:new OpenFileDialog{CheckFileExists=true}){f.Filter=filter;f.DefaultExt=def;f.AddExtension=true;return f.ShowDialog(this)==DialogResult.OK?Path.GetFullPath(f.FileName):null;}}
  const string World="Proyecto WORL-D (*.world)|*.world|Todos los archivos (*.*)|*.*";
  bool Same(string p){return String.Equals(path,p,StringComparison.OrdinalIgnoreCase);}
@@ -178,18 +219,23 @@ internal partial class Studio:Form {
     string previous=path;
     bool discarded=dirty&&!Same(file);
     var oldLease=lease;
-    incoming.Remove(ProjectStorage.RecoveryBaseKey);chapterSelections.Clear();indexedSearchBook=null;projectSearch=null;searchPreparation=null;currentEvent=null;continuityIndex=null;continuityBook=null;undoRelation=null;lastFieldBatch=null;globalGraph=false;book=incoming;path=file;hash=digest;lease=hold;preserveBackup=protectedBackup;
+    incoming.Remove(ProjectStorage.RecoveryBaseKey);
+    var openedSeries=S(incoming,"version")=="2"?SagaDocument.Read(incoming):null;
+    EndSeries();saga=openedSeries;
+    if(saga!=null)incoming=saga.Current;
+    chapterSelections.Clear();indexedSearchBook=null;projectSearch=null;searchPreparation=null;currentEvent=null;continuityIndex=null;continuityBook=null;undoRelation=null;lastFieldBatch=null;globalGraph=false;book=incoming;path=file;hash=digest;lease=hold;preserveBackup=protectedBackup;
     chapter=Model.Rows(book,"chapters").FirstOrDefault(c=>S(c,"id")==S(book,"active"))
         ??Model.Rows(book,"chapters").FirstOrDefault();
     entity=Model.Rows(book,"entries").FirstOrDefault(r=>!Model.IsArchived(r));ResetFilter();node=null;dirty=bodyDirty=false;
     fullscreen=false;view="Manuscrito";recovery.Stop();recoveryRevision=editRevision;
     if(discarded)ProjectStorage.ClearRecovery(previous);
     if(oldLease!=null&&oldLease!=hold)oldLease.Dispose();
-    LoadText();RefreshView();
+    LoadText();BuildVolumeBar();RefreshView();
     Remember(file);if(recovered)Changed();
  }
- void NewBook(){
-    var name=Input.Ask(this,"Nueva novela",Locale.T("Título de la novela"),"");if(String.IsNullOrWhiteSpace(name))return;
+ void NewBook(){if(parentStudio!=null){RootStudio.NewBook();return;}CreateDocument(null);}
+ void CreateDocument(string seriesName){
+    var name=Input.Ask(this,seriesName==null?Locale.T("Nueva novela"):seriesName+"  /  01",Locale.T("Título de la novela"),"");if(String.IsNullOrWhiteSpace(name))return;
     string file=ChoosePath(true,World,"world");if(file==null)return;
     ProtectProjectFiles(file);if(Same(file))throw new IOException(Locale.T("Elige otro archivo para la nueva novela."));
     if(!LeaveBook())return;
@@ -197,6 +243,7 @@ internal partial class Studio:Form {
     FileStream hold=null;
     try{
         var incoming=Model.New(name);
+        if(seriesName!=null)incoming=SagaDocument.Start(seriesName,incoming).Pack();
         byte[] snapshot=ProjectStorage.PrepareCommit(incoming);
         string digest=SavingOnWorker(()=>{
             hold=ProjectStorage.AcquireLease(file);
@@ -214,6 +261,7 @@ internal partial class Studio:Form {
     return ProjectStorage.TryLoad(file,out ignored,out digest,out reason,true);
  }
  void Open(string given){
+    if(parentStudio!=null){RootStudio.Open(given);return;}
     string file=given==null?ChoosePath(false,World,"world"):Path.GetFullPath(given);if(file==null)return;
     if(!LeaveBook())return;
     DrainBeforeTransition();
@@ -252,14 +300,16 @@ internal partial class Studio:Form {
     }finally{if(hold!=lease)hold.Dispose();}
  }
  bool Save(bool asNew,bool incremental=false){
+    if(parentStudio!=null)return RootStudio.Save(asNew,incremental);
     Sync();string file=asNew?ChoosePath(true,World,"world"):path;if(file==null)return false;
     ProtectProjectFiles(file);bool same=Same(file);
     if(incremental&&same)throw new IOException(Locale.T("Elige otro nombre para crear la copia incremental."));
+    var mediaKeys=same?new string[0]:ProjectMedia.Keys(AllChapters());
     var pending=recoveryWrite;
     recovery.Stop();
     FileStream hold=same?lease:null;
     try{
-        byte[] snapshot=ProjectStorage.PrepareCommit(book);
+        byte[] snapshot=ProjectStorage.PrepareCommit(Snapshot());
         string previous=path,capturedHash=hash;
         bool protect=preserveBackup;
         bool backupPending=false;
@@ -267,7 +317,7 @@ internal partial class Studio:Form {
             if(pending!=null){
                 try{pending.GetAwaiter().GetResult();}catch(Exception){/* The explicit save writes a fresh snapshot. */}
             }
-            if(!same)hold=ProjectStorage.AcquireLease(file);
+            if(!same){hold=ProjectStorage.AcquireLease(file);ProjectMedia.Transfer(mediaKeys,previous,file);}
             string expected=same?capturedHash:ProjectStorage.HashIfPresent(file);
             bool rotate=same?!protect:IsReadableProject(file);
             bool useIncremental=incremental||(same&&!protect&&RecoveryJournal.IsJournal(file));
@@ -283,7 +333,8 @@ internal partial class Studio:Form {
         var previousLease=lease;
         path=file;hash=digest;lease=hold;dirty=false;preserveBackup=false;recovery.Stop();
         if(previousLease!=null&&previousLease!=hold)previousLease.Dispose();
-        if(!same)Remember(file);UpdateStatus();
+        foreach(var other in companions){other.path=path;other.dirty=false;other.UpdateStatus();}
+        if(!same)Remember(file);else if(saga!=null)RecordLibraryProject(file);UpdateStatus();
         if(backupPending)status.Text+=Locale.T(" · Respaldo anterior conservado en un archivo de rescate junto al proyecto.");
         return true;
     }catch(ProjectConflictException conflict){
@@ -315,7 +366,7 @@ internal partial class Studio:Form {
  void Export(string kind){Sync();if(kind=="rtf"&&chapter==null)return;
  if(kind!="docx"&&(kind=="rtf"?Footnotes.Read(chapter).Count>0:Model.Rows(book,"chapters").Any(c=>Footnotes.Read(c).Count>0))&&
     MessageBox.Show(this,Locale.T("Este formato omite las notas al pie. ¿Continuar con la exportación?"),Locale.T("Exportar manuscrito"),MessageBoxButtons.OKCancel)!=DialogResult.OK)return;
- string p=ChoosePath(true,kind.ToUpperInvariant()+" (*."+kind+")|*."+kind,kind);if(p==null)return;ProtectProjectFiles(p);if(Same(p))throw new IOException(Locale.T("Selecciona un archivo de exportación distinto del proyecto."));if(kind=="docx")Model.Docx(book,p);else if(kind=="rtf")Model.Atomic(p,t=>text.SaveFile(t,RichTextBoxStreamType.RichText),false);else Model.Atomic(p,t=>File.WriteAllText(t,String.Join("\r\n\r\n",Model.Rows(book,"chapters").Select(c=>S(c,"title")+"\r\n\r\n"+ManuscriptTables.Plain(Model.Plain(S(c,"html"))).Replace(ManuscriptImage.Marker.ToString(),"[Imagen]"))),Encoding.UTF8),false);}
+ string p=ChoosePath(true,kind.ToUpperInvariant()+" (*."+kind+")|*."+kind,kind);if(p==null)return;ProtectProjectFiles(p);if(Same(p))throw new IOException(Locale.T("Selecciona un archivo de exportación distinto del proyecto."));if(kind=="docx"){var copy=new D(book);copy["chapters"]=PublicationNodes(book).Cast<object>().ToList();Model.Docx(copy,p);}else if(kind=="rtf")Model.Atomic(p,t=>text.SaveFile(t,RichTextBoxStreamType.RichText),false);else Model.Atomic(p,t=>File.WriteAllText(t,String.Join("\r\n\r\n",PublicationNodes(book).Select(c=>S(c,"title")+"\r\n\r\n"+ManuscriptTables.Plain(Model.Plain(S(c,"html"))).Replace(ManuscriptImage.Marker.ToString(),"[Imagen]"))),Encoding.UTF8),false);}
  readonly Dictionary<string,Tuple<int,int>> chapterSelections=new Dictionary<string,Tuple<int,int>>(StringComparer.Ordinal);
  void ExportSelectedChapters(){
     Sync();var chapters=Model.Rows(book,"chapters").ToList();if(chapters.Count==0)return;
@@ -332,7 +383,8 @@ internal partial class Studio:Form {
         ExportWordSelection(selected);
     }
  }
- void ExportWordSelection(IEnumerable<D> selected){
+ void ExportWordSelection(IEnumerable<D> selected){ExportWordSelection(selected,book);}
+ void ExportWordSelection(IEnumerable<D> selected,D book){
     string destination=ChoosePath(true,"Documento Word (*.docx)|*.docx","docx");
     if(destination==null)return;ProtectProjectFiles(destination);
     if(Same(destination))throw new IOException(Locale.T("Selecciona un archivo de exportación distinto del proyecto."));
@@ -399,9 +451,9 @@ internal partial class Studio:Form {
         Choice("Tiempo diegético",()=>ChangeChronologyOrder(false)));
     tools.GroupNamed("Continuidad");Tool(Locale.T("Declarar regla…"),EditContinuityRule);Tool(Locale.T("Revisar continuidad…"),()=>ReviewContinuity(false));
     if(sel!=null){
-        head.Text=Model.Name(sel.Data);var c=Model.Rows(book,"chapters").FirstOrDefault(x=>S(x,"id")==S(sel.Data,"chapter"));
+        head.Text=Model.Name(sel.Data);var c=AllChapters().FirstOrDefault(x=>S(x,"id")==S(sel.Data,"chapter"));
         var facts=new List<KeyValuePair<string,string>>{new KeyValuePair<string,string>("Tiempo diegético",Continuity.DescribeTime(sel.Data))};
-        if(c!=null)facts.Add(new KeyValuePair<string,string>("Capítulo del relato",Model.Name(c)));
+        if(c!=null)facts.Add(new KeyValuePair<string,string>("Capítulo del relato",ChapterLabel(c)));
         foreach(string key in new[]{"declaredState","stateValue","perspective","factSource"}){
             string value=S(sel.Data,key);if(value!="")facts.Add(new KeyValuePair<string,string>(
                 key=="declaredState"?"Estado declarado":key=="stateValue"?"Valor":key=="perspective"?"Perspectiva":"Fuente",value));
@@ -423,6 +475,7 @@ internal partial class Studio:Form {
  void EditChapter(bool fresh){if(!fresh&&chapter==null)return;using(var f=new Input(fresh?Locale.T("Crear capítulo"):Locale.T("Editar capítulo"))){f.Add("Título",fresh?"":S(chapter,"title"));f.Add("Acto o parte",fresh?"":S(chapter,"act"));f.Add("Estado",fresh?"Borrador":S(chapter,"state"));if(f.ShowDialog(this)!=DialogResult.OK||f.Get("Título")=="")return;var c=fresh?Model.Chapter(f.Get("Título"),f.Get("Acto o parte")):chapter;c["title"]=f.Get("Título");c["act"]=f.Get("Acto o parte");c["state"]=f.Get("Estado");if(fresh)A(book,"chapters").Add(c);SetChapter(c);Switch("Manuscrito");Changed();text.Focus();}}
  void MoveChapter(int delta){
     if(book==null||chapter==null)return;
+    if(Model.Rows(book,"chapters").Any(n=>Draft.Parent(n)!="")){Sync();Draft.Step(book,chapter,delta);Changed();RefreshView();return;}
     var outline=new ChapterOutline(book);
     var current=outline.Rows.FirstOrDefault(row=>row.Record==chapter);
     if(current==null)return;
@@ -558,7 +611,7 @@ internal partial class Studio:Form {
  }
  void LinkCurrentChapter(){ManageChapterLinks();}
  void Take(string name){Sync();var l=A(chapter,"revisions");l.Add(Model.Obj("id",Model.Id(),"time",(long)(DateTime.UtcNow-new DateTime(1970,1,1)).TotalMilliseconds,"label",name,"date",DateTime.Now.ToString("yyyy-MM-dd HH:mm"),"title",S(chapter,"title"),"html",S(chapter,"html"),"nativeRtf",text.Rtf,"roles",chapter.ContainsKey("roles")?new L(A(chapter,"roles")):new L(),
-        Footnotes.Key,Footnotes.Read(chapter).Select(note=>(object)new D(note)).ToList()));while(l.Count>40)l.RemoveAt(0);Changed();}
+        Footnotes.Key,Footnotes.Read(chapter).Select(note=>(object)new D(note)).ToList()));while(l.Count>40){int drop=l.FindIndex(v=>S(v as D,"frame")=="");if(drop<0||drop==l.Count-1)break;l.RemoveAt(drop);}Changed();}
  void Checkpoint(){if(chapter==null)return;var name=Input.Ask(this,"Guardar copia del capítulo",Locale.T("Nombre de la copia"),"Revisión");if(!String.IsNullOrEmpty(name))Take(name);}
  void History(){if(chapter==null)return;var i=Input.Pick(this,"Historial del capítulo",Model.Rows(chapter,"revisions").Reverse().Select(r=>new Item(r,S(r,"label")+"   "+S(r,"date"))));if(i==null)return;if(!ReviewRevision(i.Data))return;Take("Antes de restaurar");foreach(var k in new[]{"title","html","nativeRtf"})chapter[k]=S(i.Data,k);chapter["roles"]=i.Data.ContainsKey("roles")?new L(A(i.Data,"roles")):new L();
         if(i.Data.ContainsKey(Footnotes.Key))chapter[Footnotes.Key]=Footnotes.Read(i.Data).Select(note=>(object)new D(note)).ToList();
@@ -581,15 +634,15 @@ internal partial class Studio:Form {
         if(record==null)return;
         currentEvent=record;Switch("Cronología");
     }
-    void EditEvent(bool fresh){
-        var record=fresh?Model.Obj("id",Model.Id()):currentEvent;
+    void EditEvent(bool fresh,IWin32Window owner=null,D targetRecord=null){
+        var record=fresh?Model.Obj("id",Model.Id()):targetRecord??currentEvent;
         if(record==null)return;
         using(var form=new AtlasWindow(fresh?Locale.T("Crear acontecimiento"):Locale.T("Editar acontecimiento"),fresh?Locale.T("Crear acontecimiento"):Locale.T("Aplicar cambios"))){
             var panel=form.Section("Acontecimiento");var title=AtlasUi.TextField(S(record,"title"),false);
             var moment=AtlasUi.TextField(S(record,"when"),false);var description=AtlasUi.TextField(S(record,"desc"),true);
             AtlasUi.Field(panel,"Título",title);AtlasUi.Field(panel,"Momento narrativo",moment);AtlasUi.Field(panel,"Qué sucede",description);
-            var chapters=Model.Rows(book,"chapters").ToList();var chapterBox=new StudioCombo{Dock=DockStyle.Top,DropDownStyle=ComboBoxStyle.DropDownList};
-            chapterBox.Items.Add("Sin capítulo");foreach(var c in chapters)chapterBox.Items.Add(Model.Name(c)+" · "+ActName(c));
+            var chapters=AllChapters().ToList();var chapterBox=new StudioCombo{Dock=DockStyle.Top,DropDownStyle=ComboBoxStyle.DropDownList};
+            chapterBox.Items.Add("Sin capítulo");foreach(var c in chapters)chapterBox.Items.Add(ChapterLabel(c)+" · "+ActName(c));
             string previous=S(record,"chapter");int index=chapters.FindIndex(c=>S(c,"id")==previous)+1;
             if(previous!=""&&index==0)index=chapterBox.Items.Add("Referencia conservada · "+previous);
             chapterBox.SelectedIndex=index;AtlasUi.Field(panel,"Capítulo vinculado",chapterBox);
@@ -678,10 +731,10 @@ internal partial class Studio:Form {
                 if(facts.Count==0)record.Remove(Continuity.StatesKey);
                 else record[Continuity.StatesKey]=facts;
                 return true;};
-            if(form.ShowDialog(this)!=DialogResult.OK)return;
+            if(form.ShowDialog(owner??this)!=DialogResult.OK)return;
             if(fresh)A(book,"events").Add(record);
             if(continuityBook==book&&continuityIndex!=null)continuityIndex.UpdateEvent(record);
-            Changed();ShowEvent(record);
+            Changed();if(owner==null)ShowEvent(record);
         }
     }
 
@@ -1430,9 +1483,9 @@ internal partial class Studio {
     long searchRevision;
     System.Threading.Tasks.Task<ProjectSearchIndex> searchPreparation;
 
-    IEnumerable<SearchSource> SearchSources(){
+    IEnumerable<SearchSource> SearchSources(bool entireSeries=false){
         var names=EntityNames();
-        foreach(var c in Model.Rows(book,"chapters")){
+        foreach(var c in entireSeries?AllChapters():Model.Rows(book,"chapters")){
             foreach(var field in new[]{Tuple.Create("title","Título"),Tuple.Create("act","Acto"),Tuple.Create("state","Estado"),
                 Tuple.Create("note","Nota"),Tuple.Create("synopsis","Sinopsis")})
                 yield return new SearchSource(c,field.Item1,"Manuscrito",field.Item2,S(c,field.Item1));
@@ -1511,16 +1564,28 @@ internal partial class Studio {
         }
     }
 
-    void SearchProject(){
-        Sync();
-        var prepared=PrepareProjectSearch();
+    void SearchProject(){FindInBooks(false);}
+    void SearchSaga(){FindInBooks(saga!=null);}
+    void FindInBooks(bool all){
+        foreach(var editor in Editors)editor.Sync();
+        var volumeNames=new Dictionary<D,string>();
+        System.Threading.Tasks.Task<ProjectSearchIndex> prepared;
+        if(all){
+            foreach(var volume in saga.Books)
+                foreach(var c in Model.Rows(volume,"chapters"))volumeNames[c]=Model.Name(volume);
+            var sources=SearchSources(true).ToArray();
+            long revision=editRevision;
+            prepared=System.Threading.Tasks.Task.Run(()=>{
+                var index=new ProjectSearchIndex();index.Synchronize(revision,sources);return index;
+            });
+        }else prepared=PrepareProjectSearch();
         const int pageSize=200;
-        using(var form=WorkspaceDialog(Locale.T("Buscar en toda la novela")))
+        using(var form=WorkspaceDialog(all?Locale.T("Buscar en la saga"):Locale.T("Buscar en toda la novela")))
         using(var grid=ResultGrid())
         using(var debounce=new Timer{Interval=170}){
-            var input=new TextBox{Width=280,AccessibleName=Locale.T("Texto que buscar")};
+            var input=new TextBox{Width=280,BackColor=Surface.Field,ForeColor=Surface.Ink,AccessibleName=Locale.T("Texto que buscar")};
             var scope=new StudioCombo{DropDownStyle=ComboBoxStyle.DropDownList,Width=145,AccessibleName=Locale.T("Sección de la búsqueda")};
-            scope.Items.AddRange(new[]{"Toda la novela","Manuscrito","Universo","Cronología"});scope.SelectedIndex=0;
+            scope.LocalizedItems=true;scope.Items.AddRange(new[]{all?"Saga":"Toda la novela","Manuscrito","Universo","Cronología"});scope.SelectedIndex=0;
             var archived=new CheckBox{Text=Locale.T("Incluir archivadas"),Checked=true,AutoSize=true,Margin=new Padding(8,7,5,4)};
             var count=new Label{AutoSize=true,Margin=new Padding(8,7,5,4),AccessibleName=Locale.T("Estado de la búsqueda")};
             var panel=new FlowLayoutPanel{Dock=DockStyle.Top,AutoSize=true,Padding=new Padding(8,4,8,7)};
@@ -1541,9 +1606,9 @@ internal partial class Studio {
                 if(e.RowIndex<0||e.RowIndex>=results.Hits.Count)return;
                 var hit=results.Hits[e.RowIndex];
                 switch(e.ColumnIndex){
-                    case 0:e.Value=hit.Source.Section;break;
-                    case 1:e.Value=hit.Source.Heading;break;
-                    case 2:e.Value=hit.Source.Label;break;
+                    case 0:e.Value=Locale.T(hit.Source.Section);break;
+                    case 1:e.Value=(volumeNames.ContainsKey(hit.Source.Record)?volumeNames[hit.Source.Record]+"  /  ":"")+hit.Source.Heading;break;
+                    case 2:e.Value=Locale.T(hit.Source.Label);break;
                     case 3:e.Value=hit.Snippet();break;
                 }
             };
@@ -1567,7 +1632,7 @@ internal partial class Studio {
             };
             run=async ()=>{
                 debounce.Stop();invalidate();int ticket=generation;
-                string term=input.Text.Trim(),section=scope.SelectedIndex>0?scope.Text:"";
+                string term=input.Text.Trim(),section=scope.SelectedIndex>0?Convert.ToString(scope.SelectedItem):"";
                 bool includeArchived=archived.Checked;
                 if(term==""){loading=false;count.Text=Locale.T("Escribe para buscar.");actions();return;}
                 long skip=page*pageSize;
@@ -1594,7 +1659,7 @@ internal partial class Studio {
             debounce.Tick+=(s,e)=>run();
             var replaceButton=ActionButton("Reemplazar en manuscrito…",()=>{replace=true;form.Close();});
             var close=ActionButton("Cerrar",()=>form.Close());
-            footer.Controls.Add(openButton);footer.Controls.Add(previous);footer.Controls.Add(next);footer.Controls.Add(replaceButton);
+            footer.Controls.Add(openButton);footer.Controls.Add(previous);footer.Controls.Add(next);if(!all)footer.Controls.Add(replaceButton);
             footer.Controls.Add(close);footer.Controls.Add(count);
             grid.SelectionChanged+=(s,e)=>actions();
             grid.CellDoubleClick+=(s,e)=>{if(e.RowIndex>=0)open();};
@@ -1606,16 +1671,22 @@ internal partial class Studio {
             form.FormClosed+=(s,e)=>{closing=true;debounce.Stop();if(active!=null)active.Cancel();};
             form.Controls.Add(grid);form.Controls.Add(footer);form.Controls.Add(panel);form.CancelButton=close;
             count.Text=Locale.T("Escribe para buscar.");actions();form.ActiveControl=input;form.ShowDialog(this);
-            if(chosen!=null)OpenSearchHit(chosen);
+            if(chosen!=null){
+                var volume=all&&chosen.Source.Section=="Manuscrito"?saga.Owner(chosen.Source.Record):book;
+                var target=volume==book?this:GoVolume(volume,false);
+                target.OpenSearchHit(chosen);
+            }
             else if(replace)ReviewManuscriptReplacement(true,input.Text);
         }
     }
     static RichTextBox RevisionPane(Panel panel,string title,string content,string rtf) {
-        var box=new RichTextBox{ReadOnly=true,Dock=DockStyle.Fill,BackColor=Surface.Canvas,DetectUrls=false,HideSelection=false,
+        var paper=new Panel{Dock=DockStyle.Fill,Padding=new Padding(20,18,20,18),BackColor=SystemColors.Window};
+        var box=new RichTextBox{ReadOnly=true,Dock=DockStyle.Fill,BackColor=SystemColors.Window,ForeColor=SystemColors.WindowText,
+            MaxLength=Int32.MaxValue,BorderStyle=BorderStyle.None,DetectUrls=false,HideSelection=false,
             AccessibleName=title,Font=new Font("Georgia",12),Text=content};
         if(rtf.StartsWith(@"{\rtf",StringComparison.Ordinal)){try{box.Rtf=rtf;}catch(ArgumentException){box.Text=content;}}
-        panel.Controls.Add(box);
-        var label=new Label{Dock=DockStyle.Top,Text=title,TextAlign=ContentAlignment.MiddleLeft,Padding=new Padding(8,5,8,5),AutoEllipsis=true};
+        paper.Controls.Add(box);panel.Controls.Add(paper);
+        var label=new Label{Dock=DockStyle.Top,Text=title,UseMnemonic=false,TextAlign=ContentAlignment.MiddleLeft,Padding=new Padding(8,5,8,5),AutoEllipsis=true};
         Surface.FitCaption(label);panel.Controls.Add(label);
         return box;
     }
@@ -1624,29 +1695,14 @@ internal partial class Studio {
             var panes=new StudioSplit{Dock=DockStyle.Fill,Width=960,SplitterDistance=480};
             var oldView=RevisionPane(panes.Panel1,S(previous,"label")+" · "+S(previous,"date"),Model.Plain(S(previous,"html")),S(previous,"nativeRtf"));
             var newView=RevisionPane(panes.Panel2,"Capítulo actual",text.Text,text.Rtf);
-            var comparison=new ChapterComparison(oldView.Text,newView.Text);
-            var differences=comparison.Differences.ToArray();
-            var navigation=new FlowLayoutPanel{Dock=DockStyle.Top,AutoSize=true,Padding=new Padding(6,5,6,6)};
-            var list=new StudioCombo{DropDownStyle=ComboBoxStyle.DropDownList,Width=340,AccessibleName=Locale.T("Bloques de texto modificados")};
-            list.Items.AddRange(differences.Select(difference=>(object)difference.Caption()).ToArray());
-            var back=ActionButton("Cambio anterior",()=>{if(list.SelectedIndex>0)list.SelectedIndex--;});
-            var next=ActionButton("Cambio siguiente",()=>{if(list.SelectedIndex+1<differences.Length)list.SelectedIndex++;});
-            Action select=()=>{
-                int index=list.SelectedIndex;
-                back.Enabled=index>0;next.Enabled=index>=0&&index+1<differences.Length;
-                if(index>=0)comparison.Select(oldView,newView,differences[index]);
-            };
-            list.SelectedIndexChanged+=(s,e)=>select();
-            navigation.Controls.Add(new Label{Text=differences.Length>0?Locale.F("{0} bloques de texto modificados", differences.Length):
-                Locale.T("El texto de las dos copias coincide."),AutoSize=true,Margin=new Padding(6,8,6,6)});
-            if(differences.Length>0){navigation.Controls.Add(list);navigation.Controls.Add(back);navigation.Controls.Add(next);}
+            var navigation=new ReviewStrip(oldView,newView,null);
             var actions=new FlowLayoutPanel{Dock=DockStyle.Bottom,AutoSize=true,FlowDirection=FlowDirection.RightToLeft};
             var close=ActionButton("Cerrar",()=>f.Close());f.CancelButton=close;
             actions.Controls.Add(close);actions.Controls.Add(ActionButton("Restaurar copia seleccionada",()=>{
                 if(MessageBox.Show(f,Locale.T("El texto actual se guardará en el historial antes de restaurar."),Locale.T("Restaurar capítulo"),MessageBoxButtons.OKCancel)==DialogResult.OK)f.DialogResult=DialogResult.OK;
             }));
             f.Controls.Add(panes);f.Controls.Add(actions);f.Controls.Add(navigation);
-            f.Shown+=(s,e)=>{if(differences.Length>0)list.SelectedIndex=0;};
+
             return f.ShowDialog(this)==DialogResult.OK;
         }
     }
@@ -1658,7 +1714,7 @@ internal partial class Studio {
     readonly Dictionary<string,ToolStripButton> sectionButtons=new Dictionary<string,ToolStripButton>();
     readonly Label listHeading=new Label{Dock=DockStyle.Top,Height=35,TextAlign=ContentAlignment.MiddleLeft,ForeColor=Yellow};
     readonly TableLayoutPanel empty=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=1,BackColor=Surface.Canvas};
-    readonly Label emptyTitle=new Label{AutoSize=true,ForeColor=Coal,Font=new Font("Segoe UI",18)};
+    readonly Label emptyTitle=new Label{AutoSize=true,ForeColor=Surface.Ink,Font=new Font("Segoe UI",18)};
     readonly Label emptyHint=new Label{AutoSize=true,MaximumSize=new Size(370,0),Margin=new Padding(3,4,3,14)};
     Button firstAction;
     ToolStripButton quickSave;
@@ -1756,7 +1812,7 @@ internal partial class Studio {
     void VerifyWritingRibbon(){
         var tabs=Descendants(tools).OfType<RadioButton>().ToList();
         string[] names={"Edición","Estilo","Fuente","Composición","Vista","Revisión"};
-        if(!tabs.Select(tab=>tab.Text).SequenceEqual(names))throw new InvalidDataException(Locale.T("Secciones de la cinta incompletas."));
+        if(!tabs.Select(tab=>tab.Text).SequenceEqual(names.Select(Locale.T)))throw new InvalidDataException(Locale.T("Secciones de la cinta incompletas."));
         foreach(var tab in tabs){
             tab.Checked=true;tools.PerformLayout();
             var shown=Descendants(tools).OfType<ToolStrip>().Where(strip=>strip.Visible).ToArray();
@@ -2058,6 +2114,7 @@ internal partial class Studio {
     }
     void WritingTools(){
         tools.GroupNamed("Edición");
+        RibbonAction(Locale.T("Taller narrativo"),()=>Workshop(false));
         ribbonUndo=RibbonAction(Locale.T("Deshacer"),()=>{UndoEdit(false);UpdateEditingCommands();},"Deshacer");
         ribbonRedo=RibbonAction(Locale.T("Rehacer"),()=>{UndoEdit(true);UpdateEditingCommands();},"Rehacer");
         ribbonCut=RibbonAction(Locale.T("Cortar"),()=>{text.Cut();text.Focus();});
@@ -2097,6 +2154,7 @@ internal partial class Studio {
         RibbonAction(Locale.T("Ortografía"),SpellReview);RibbonAction(Locale.T("Comentarios…"),Comments);
         RibbonAction(Locale.T("Proponer corrección…"),SuggestEdit);RibbonAction(Locale.T("Revisar propuestas…"),ReviewEdits);
         Drop("Historial",Choice("Guardar copia del capítulo…",Checkpoint),Choice("Comparar y restaurar…",History));
+        RibbonAction(Locale.T("Lectura en voz alta"),()=>Listen(this,ManuscriptTables.Plain(text.SelectionLength>0?text.SelectedText:text.Text)));
         RibbonAction(Locale.T("Recuento y objetivo…"),ChapterCount);
         UpdateEditingCommands();
     }
@@ -2307,6 +2365,8 @@ internal sealed class AtlasWindow : Form {
         Text=title;Font=new Font("Segoe UI",10);Size=new Size(880,660);MinimumSize=new Size(580,420);StartPosition=FormStartPosition.CenterParent;
         StudioPalette.Inherit(this);Surface.ListRows(index,false,false);
         var heading=AtlasUi.Title(title,18);heading.MaximumSize=new Size(Math.Max(1,ClientSize.Width),0);ClientSizeChanged+=(s,e)=>heading.MaximumSize=new Size(Math.Max(1,ClientSize.Width),0);heading.BackColor=Surface.Dark;heading.ForeColor=Surface.ChromeInk;heading.Padding=new Padding(16,6,16,6);heading.Dock=DockStyle.Top;
+        ClientSizeChanged+=(s,e)=>Feedback.MaximumSize=new Size(Math.Max(100,ClientSize.Width-48),0);
+        Feedback.MaximumSize=new Size(Math.Max(100,ClientSize.Width-48),0);
         var footer=new FlowLayoutPanel{AutoSize=true,Dock=DockStyle.Bottom,Padding=new Padding(8),FlowDirection=FlowDirection.RightToLeft,BackColor=Surface.Mist};
         var save=Surface.Button(apply,()=>{if(Commit!=null&&Commit()){Modified=false;DialogResult=DialogResult.OK;}},true);
         var cancel=Surface.Button("Cancelar",()=>DialogResult=DialogResult.Cancel);
@@ -2328,6 +2388,14 @@ internal sealed class AtlasWindow : Form {
         stack.ControlAdded+=(s,e)=>wrap();
         page.Controls.Add(stack);pages.Add(page);body.Controls.Add(page);index.Items.Add(Locale.T(name));return stack;
     }
+    protected override bool ProcessCmdKey(ref Message msg,Keys keyData){
+        if(pages.Count>1&&(keyData==(Keys.Control|Keys.PageDown)||keyData==(Keys.Control|Keys.PageUp))){
+            int delta=keyData==(Keys.Control|Keys.PageDown)?1:-1;
+            SelectPage((index.SelectedIndex+delta+pages.Count)%pages.Count);
+            index.Focus();return true;
+        }
+        return base.ProcessCmdKey(ref msg,keyData);
+    }
     internal void SelectPage(int n){index.Visible=pages.Count>1;index.SelectedIndex=n;}
 }
 internal sealed class LinkChoices {
@@ -2336,16 +2404,16 @@ internal sealed class LinkChoices {
     readonly CheckedListBox list=new CheckedListBox{Dock=DockStyle.Top,Height=245,BackColor=Surface.Canvas,ForeColor=Surface.Ink,CheckOnClick=true,IntegralHeight=false,BorderStyle=BorderStyle.None};
     bool rebuilding;
     readonly Action refresh,changed;
-    internal LinkChoices(TableLayoutPanel page,IEnumerable<D> records,L old,string label,Action changed){
+    internal LinkChoices(TableLayoutPanel page,IEnumerable<D> records,L old,string label,Action changed,Func<D,string> display=null){
         this.changed=changed;checkedIds=new HashSet<string>(old.Cast<string>());
-        var labels=records.Select(r=>new Item(r,Model.Name(r)+(r.ContainsKey("cat")?"  ·  "+Model.S(r,"cat"):
+        var labels=records.Select(r=>new Item(r,(display==null?Model.Name(r):display(r))+(r.ContainsKey("cat")?"  ·  "+Model.S(r,"cat"):
             Model.S(r,"act")==""?"":"  ·  "+Model.S(r,"act")))).ToList();
         var repeated=new HashSet<string>(labels.GroupBy(r=>r.Text,StringComparer.CurrentCultureIgnoreCase)
             .Where(g=>g.Count()>1).Select(g=>g.Key),StringComparer.CurrentCultureIgnoreCase);
         candidates=labels.Select(item=>repeated.Contains(item.Text)
             ?new Item(item.Data,item.Text+"  ·  "+Model.S(item.Data,"id")):item).ToList();
         var filter=AtlasUi.TextField("",false);AtlasUi.Field(page,"Buscar "+label,filter);
-        list.AccessibleName=label;AtlasUi.Add(page,list);
+        list.AccessibleName=Locale.T(label);list.HorizontalScrollbar=true;AtlasUi.Add(page,list);
         refresh=()=>{rebuilding=true;list.BeginUpdate();try{list.Items.Clear();
             foreach(var item in candidates.Where(i=>i.Text.IndexOf(filter.Text,StringComparison.CurrentCultureIgnoreCase)>=0))
                 list.Items.Add(item,checkedIds.Contains(Model.S(item.Data,"id")));
@@ -2367,7 +2435,7 @@ internal sealed class LinkChoices {
     }
 }
 internal partial class Studio {
-    string ChooseCategory(){
+    string ChooseCategory(IWin32Window owner=null){
         using(var form=new Form{Text=Locale.T("Crear ficha"),Size=new Size(730,540),MinimumSize=new Size(450,360),StartPosition=FormStartPosition.CenterParent,BackColor=Surface.Mist,Padding=new Padding(18),Font=Font}){
             string choice=null;var title=AtlasUi.Title(Locale.T("¿Qué quieres crear?"),19);title.Dock=DockStyle.Top;
             var filter=AtlasUi.TextField("",false);filter.AccessibleName=Locale.T("Buscar tipo de ficha");
@@ -2388,14 +2456,14 @@ internal partial class Studio {
                 if(A(book,"cats").Count>before){choice=(string)((L)A(book,"cats").Last())[0];form.DialogResult=DialogResult.OK;}
             });var actions=new FlowLayoutPanel{Dock=DockStyle.Bottom,AutoSize=true};actions.Controls.Add(design);
             form.Controls.Add(tiles);form.Controls.Add(actions);form.Controls.Add(filter);form.Controls.Add(hint);form.Controls.Add(title);
-            paint();form.Shown+=(s,e)=>filter.Focus();return form.ShowDialog(this)==DialogResult.OK?choice:null;
+            paint();form.Shown+=(s,e)=>filter.Focus();return form.ShowDialog(owner??this)==DialogResult.OK?choice:null;
         }
     }
     void EditRecord(bool fresh,string initial){
         string type=fresh?ChooseCategory():S(entity,"cat");if(type==null||(!fresh&&entity==null))return;
         EditEntryDraft(fresh?Model.Entry("",type):entity,fresh,initial);
     }
-    void EditEntryDraft(D record,bool fresh,string initial){
+    void EditEntryDraft(D record,bool fresh,string initial,IWin32Window owner=null){
         string type=S(record,"cat");
         if(fresh&&InteractorTypes.IsArchived(book,type))
             throw new InvalidDataException(Locale.F("Reactiva el tipo «{0}» antes de crear más fichas.", type));
@@ -2442,7 +2510,7 @@ internal partial class Studio {
                 }
             }
             var links=new LinkChoices(window.Section("Fichas vinculadas"),entries,A(record,"links"),"fichas",()=>window.Modified=true);
-            var chapters=new LinkChoices(window.Section("Capítulos"),Model.Rows(book,"chapters"),A(record,"chapters"),"capítulos",()=>window.Modified=true);
+            var chapters=new LinkChoices(window.Section("Capítulos"),AllChapters(),A(record,"chapters"),"capítulos",()=>window.Modified=true,ChapterLabel);
             window.SelectPage(initial=="links"?npage+1:initial=="chapters"?npage+2:0);
             window.Commit=()=>{
                 if(name.Text.Trim()==""){window.SelectPage(0);name.Focus();window.Feedback.Text=Locale.T("Escribe un nombre.");return false;}
@@ -2450,9 +2518,9 @@ internal partial class Studio {
                 var newLinks=links.Result(A(record,"links"));var newChapters=chapters.Result(A(record,"chapters"));
                 record["name"]=name.Text.Trim();record["desc"]=description.Text;record["fields"]=values;record["links"]=newLinks;record["chapters"]=newChapters;
                 return true;};
-            if(window.ShowDialog(this)!=DialogResult.OK)return;
+            if(window.ShowDialog(owner??this)!=DialogResult.OK)return;
             if(fresh)A(book,"entries").Add(record);
-            Changed();ShowEntry(record);
+            Changed();if(owner==null)ShowEntry(record);
         }
     }
 }
@@ -2460,7 +2528,7 @@ internal partial class Studio {
 namespace WorldDesktop {
 internal partial class Studio{
     readonly Panel dossier=new ScrollSurface{Dock=DockStyle.Fill,AutoScroll=true,BackColor=Surface.Mist,Padding=new Padding(8)};
-    readonly TextBox finder=new TextBox{Dock=DockStyle.Top,AccessibleName=Locale.T("Filtrar fichas por nombre o tipo")};
+    readonly TextBox finder=new TextBox{Dock=DockStyle.Top,BackColor=Surface.Field,ForeColor=Surface.Ink,BorderStyle=BorderStyle.FixedSingle,AccessibleName=Locale.T("Filtrar fichas por nombre o tipo")};
     readonly ComboBox typeFilter=new StudioCombo{Dock=DockStyle.Top,DropDownStyle=ComboBoxStyle.DropDownList,AccessibleName=Locale.T("Tipo de ficha")};
     readonly ComboBox archiveFilter=new StudioCombo{Dock=DockStyle.Top,DropDownStyle=ComboBoxStyle.DropDownList,AccessibleName=Locale.T("Estado de fichas")};
     bool filtering;
@@ -2512,7 +2580,7 @@ internal partial class Studio{
             EnableTableValuePreview(form,grid,0,1,2);
             EntryDeletion plan=null;
             Action<D> review=destination=>{
-                var draft=new EntryDeletion(book,record,destination);
+                var draft=new EntryDeletion(book,record,destination,allChapters:AllChapters());
                 var dependencies=draft.Dependencies.ToArray();
                 grid.SuspendLayout();
                 try{
@@ -2554,7 +2622,7 @@ internal partial class Studio{
         var record=(D)saved["entry"];
         if(MessageBox.Show(this,Locale.F("¿Recuperar «{0}» y restaurar sus vínculos originales?", Model.Name(record)),
             Locale.T("Recuperar ficha"),MessageBoxButtons.OKCancel,MessageBoxIcon.Question)!=DialogResult.OK)return;
-        var restored=EntryDeletion.Undo(book);
+        var restored=EntryDeletion.Undo(book,AllChapters());
         undoRelation=null;Changed();ShowEntry(restored);
     }
     void MergeEntries(D source){
@@ -2574,7 +2642,7 @@ internal partial class Studio{
             if(selection.ShowDialog(this)!=DialogResult.OK)return;
             preferSource=selection.Get(conflicting)=="Tomar el valor de origen";
         }
-        var plan=new EntryDeletion(book,source,target,true,preferSource);
+        var plan=new EntryDeletion(book,source,target,true,preferSource,AllChapters());
         using(var form=WorkspaceDialog(Locale.T("Revisar fusión de fichas")))
         using(var grid=ResultGrid()){
             AddColumn(grid,Locale.T("Dependencia o dato"),240);AddColumn(grid,Locale.T("Destino"),240);AddColumn(grid,Locale.T("Resultado"),330);
@@ -2662,7 +2730,7 @@ internal partial class Studio{
     Action undoRelation;
     NarrativeGraph ProjectGraph(){
         if(indexedBook!=book||indexedRevision!=editRevision){
-            indexedGraph=new NarrativeGraph(book);indexedBook=book;indexedRevision=editRevision;
+            indexedGraph=new NarrativeGraph(saga==null?book:saga.Universe(book));indexedBook=book;indexedRevision=editRevision;
         }
         return indexedGraph;
     }
@@ -2732,7 +2800,11 @@ internal partial class Studio{
         if(record==null)return;
         if(record.ContainsKey("cat")){ShowEntry(record);return;}
         if(A(book,"events").Contains(record))ShowEvent(record);
-        else{SetChapter(record);Switch("Manuscrito");}
+        else{
+            var volume=saga==null?book:saga.Owner(record);if(volume==null)return;
+            var target=volume==book?this:GoVolume(volume,false);
+            target.SetChapter(record);target.Switch("Manuscrito");
+        }
     }
     void ShowBrokenLinks(){
         var index=ProjectGraph();

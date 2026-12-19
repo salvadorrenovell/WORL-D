@@ -975,6 +975,7 @@ internal static class Model {
  }
  public static D Read(string json){var book=DecodeObject(json);Validate(book);return book;}
  internal static void Validate(D book){
+    if(S(book,"version")=="2"&&book.ContainsKey("volumes")){SagaDocument.Read(book);return;}
     int version;
     if(Int32.TryParse(S(book,"version"),out version)&&version>1)
         throw new ProjectVersionException(S(book,"version"));
@@ -993,6 +994,7 @@ internal static class Model {
     FieldMigration.ValidateStored(book);
     EntryDeletion.ValidateStored(book);
     ManuscriptReplacement.ValidateStored(book);
+    Draft.Validate(book);
     ChapterOutline.ValidateStored(book);
     StoryBoardSettings.ValidateStored(book);
     foreach(var item in Rows(book,"events")){
@@ -1127,7 +1129,11 @@ internal static class Model {
  public static bool Related(D book,D a,D b){
     return a!=b&&new NarrativeGraph(book).Incident(S(a,"id"),EdgeDirection.Both).Any(edge=>edge.Other(S(a,"id"))==S(b,"id"));
  }
- public static void Docx(D d,string path){XNamespace w="http://schemas.openxmlformats.org/wordprocessingml/2006/main";var body=new XElement(w+"body");var notes=new WordFootnotes(w);var images=new WordImages();var revisions=new WordRevisions(w);int i=0;foreach(var c in Rows(d,"chapters")){var prop=new XElement(w+"pPr");if(i++>0)prop.Add(new XElement(w+"pageBreakBefore"));prop.Add(new XElement(w+"outlineLvl",new XAttribute(w+"val",0)));body.Add(new XElement(w+"p",prop,new XElement(w+"r",new XElement(w+"rPr",new XElement(w+"b"),new XElement(w+"sz",new XAttribute(w+"val",36))),new XElement(w+"t",S(c,"title")))));RichDocument.Append(body,c,w,d,notes,images,revisions);}
+ public static void Docx(D d,string path){XNamespace w="http://schemas.openxmlformats.org/wordprocessingml/2006/main";var body=new XElement(w+"body");var notes=new WordFootnotes(w);var images=new WordImages();var revisions=new WordRevisions(w);int i=0;foreach(var c in Rows(d,"chapters")){bool scene=S(c,"kind")=="Escena";
+        if(scene&&S(d,"sceneHead")=="Separador"){if(i++>0)body.Add(new XElement(w+"p",new XElement(w+"pPr",new XElement(w+"jc",new XAttribute(w+"val","center"))),new XElement(w+"r",new XElement(w+"t",S(d,"separator")))));}
+        else if(scene&&S(d,"sceneHead")=="Sin título")i++;
+        else{var prop=new XElement(w+"pPr");if(i++>0)prop.Add(new XElement(w+"pageBreakBefore"));if(S(d,"headingCentered")=="1")prop.Add(new XElement(w+"jc",new XAttribute(w+"val","center")));prop.Add(new XElement(w+"outlineLvl",new XAttribute(w+"val",0)));body.Add(new XElement(w+"p",prop,new XElement(w+"r",new XElement(w+"rPr",new XElement(w+"b"),new XElement(w+"sz",new XAttribute(w+"val",2*BookPage.HeadingSize(d,18)))),new XElement(w+"t",S(c,"title")))));}
+        RichDocument.Append(body,c,w,d,notes,images,revisions);}
  var geometry=new BookPage(d);
  XNamespace rel="http://schemas.openxmlformats.org/officeDocument/2006/relationships";
  body.Add(new XElement(w+"sectPr",new XElement(w+"headerReference",new XAttribute(w+"type","default"),new XAttribute(rel+"id","header")),
@@ -1135,7 +1141,7 @@ internal static class Model {
  new XElement(w+"pgMar",new XAttribute(w+"top",BookPage.Twips(geometry.Top)),new XAttribute(w+"bottom",BookPage.Twips(geometry.Bottom)),
  new XAttribute(w+"left",BookPage.Twips(geometry.Left)),new XAttribute(w+"right",BookPage.Twips(geometry.Right)),
  new XAttribute(w+"header",BookPage.Twips(geometry.Top/2-2)),new XAttribute(w+"footer",BookPage.Twips(geometry.Bottom/2-2)),new XAttribute(w+"gutter",0)),
- new XElement(w+"pgNumType",new XAttribute(w+"fmt",geometry.NumberFormat),new XAttribute(w+"start",geometry.FirstNumber))));Atomic(path,tmp=>{using(var z=ZipFile.Open(tmp,ZipArchiveMode.Create)){Zip(z,"[Content_Types].xml","<Types xmlns='http://schemas.openxmlformats.org/package/2006/content-types'><Default Extension='rels' ContentType='application/vnd.openxmlformats-package.relationships+xml'/>"+
+ new XElement(w+"pgNumType",new XAttribute(w+"fmt",geometry.NumberFormat),new XAttribute(w+"start",geometry.FirstNumber))));Atomic(path,tmp=>{using(var z=new ZipArchive(new FileStream(tmp,FileMode.CreateNew,FileAccess.Write,FileShare.None),ZipArchiveMode.Create,false)){Zip(z,"[Content_Types].xml","<Types xmlns='http://schemas.openxmlformats.org/package/2006/content-types'><Default Extension='rels' ContentType='application/vnd.openxmlformats-package.relationships+xml'/>"+
  (images.Any?"<Default Extension='png' ContentType='image/png'/>":"")+"<Override PartName='/word/header1.xml' ContentType='application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml'/><Override PartName='/word/footer1.xml' ContentType='application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml'/><Override PartName='/word/styles.xml' ContentType='application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml'/><Override PartName='/word/numbering.xml' ContentType='application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml'/><Override PartName='/word/document.xml' ContentType='application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml'/>"+
  (notes.Any?"<Override PartName='/word/footnotes.xml' ContentType='"+Footnotes.ContentType+"'/>":"")+"</Types>");Zip(z,"_rels/.rels","<Relationships xmlns='http://schemas.openxmlformats.org/package/2006/relationships'><Relationship Id='rId1' Type='http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument' Target='word/document.xml'/></Relationships>");Zip(z,"word/_rels/document.xml.rels","<Relationships xmlns='http://schemas.openxmlformats.org/package/2006/relationships'><Relationship Id='header' Type='http://schemas.openxmlformats.org/officeDocument/2006/relationships/header' Target='header1.xml'/><Relationship Id='footer' Type='http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer' Target='footer1.xml'/><Relationship Id='styles' Type='http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles' Target='styles.xml'/><Relationship Id='list' Type='http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering' Target='numbering.xml'/>"+
  (notes.Any?"<Relationship Id='footnotes' Type='"+Footnotes.Relationship+"' Target='footnotes.xml'/>":"")+images.Relationships()+"</Relationships>");Zip(z,"word/header1.xml",new XElement(w+"hdr",new XElement(w+"p", FolioStyle(w,geometry.HeaderAlign), new XElement(w+"r",new XElement(w+"t",new XAttribute(XNamespace.Xml+"space","preserve"),BookPage.HeaderText(d))))).ToString());

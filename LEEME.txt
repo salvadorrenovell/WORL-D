@@ -1,0 +1,42 @@
+WORL-D   /   Windows x64   /   Candidata 1.2.0   /   GPL-3.0-only
+
+INSTALACIÓN
+1. Guarda tus proyectos y cierra las ventanas de WORL-D.
+2. Pulsa con el botón derecho sobre el ZIP y elige «Extraer todo».
+   Usa una carpeta nueva. Abre esa carpeta en el Explorador.
+3. Ejecuta WORL-D-Instalar.exe con tu cuenta habitual. Elige el idioma y
+   pulsa Instalar. El editor ya está compilado. Requiere .NET Framework 4.8
+   de Windows, sin SDK ni descarga de componentes durante la instalación.
+   Esta compilación no tiene firma pública de editor.
+4. Abre WORL-D desde el asistente o el menú Inicio. Pulsa Nueva novela
+   o Nueva saga. Para la saga, escribe primero su nombre y después el del
+   primer libro. Elige la carpeta de destino del archivo .world.
+5. Abre WORL-D_Manual_de_uso.pdf para consultar el índice interactivo.
+   El Taller narrativo se abre con Ctrl + Mayús + T.
+
+ANTES DE MIGRAR
+Haz una copia de tu carpeta de trabajo, incluidos los medios y el historial.
+La saga completa se guarda en un .world. Las colecciones de la biblioteca
+agrupan archivos independientes. Conserva los originales si necesitas volver
+a una edición anterior. Para la primera prueba usa un proyecto nuevo.
+
+COMPROBACIONES OPCIONALES EN WINDOWS
+Guarda y cierra el editor. Ejecuta los archivos .cmd uno por uno, esperando
+a que termine cada comprobación. Deja libre la pantalla durante las pruebas.
+Comprobar_WORL-D revisa el editor y el intercambio. Comprobar_saga comprueba
+dos ventanas. Comprobar_taller revisa el Taller y el visor de referencias.
+Comprobar_interfaz genera capturas en los tres temas. Conserva los informes
+si se produce un fallo. Estas pruebas no requieren compilar el proyecto.
+
+ALCANCE
+Se han comprobado el empaquetado, la reproducción de los binarios, modelos,
+formatos y recorridos gráficos adaptados en Linux. Siguen pendientes las
+pruebas nativas en Windows, la instalación sin red en un equipo limpio, una
+sesión de doce horas, la accesibilidad con lector de pantalla y la validación
+con proyectos auténticos de Scrivener y aplicaciones externas de destino.
+La carpeta Validacion contiene los resultados disponibles. Para usar el
+programa no necesitas abrir fuente ni ejecutar instrucciones de COMPILAR.
+
+LICENCIA
+WORL-D 1.2.0 se distribuye bajo GPLv3 (solo version 3). Consulta LICENSE.
+NOTICE-MIT.txt conserva el aviso del codigo previamente publicado bajo MIT.

@@ -50,3 +50,7 @@ for source_file in (ROOT / "src").glob("*.cs"):
                 assert positions == actual, (source_file.name, key, sentence)
         literal_count += 1
 print(f"OK: 8 idiomas, {len(catalog)} textos y {literal_count} usos explícitos comprobados.")
+workshop=(ROOT/"src/Workshop.cs").read_text(encoding="utf-8")
+labels=set(re.findall(r'(?:group|option|AddButton)\("([^"]+)"',workshop))
+assert labels and not (labels-set(catalog)), sorted(labels-set(catalog))
+print(f"OK: {len(labels)} acciones y menús del Taller con traducciones en el catálogo.")

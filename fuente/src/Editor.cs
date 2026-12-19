@@ -347,6 +347,10 @@ internal sealed class ChapterComparison {
     int comparisonBudget=1500000;
     internal IEnumerable<Difference> Differences{get{return changes;}}
 
+    internal ChapterComparison(string[] previous,string[] current){
+        before=previous;after=current;
+        Compare(0,before.Length,0,after.Length,0);
+    }
     internal ChapterComparison(string previous,string current){
         before=previous.Split('\n');after=current.Split('\n');
         oldOffsets=Offsets(before);newOffsets=Offsets(after);
@@ -459,6 +463,9 @@ internal sealed class BookPage {
     internal double ContentHeight {get{return Height-Top-Bottom;}}
     internal string PaperLabel {get{return Papers[Array.IndexOf(PaperKeys,Paper)];}}
 
+    internal static int HeadingSize(D book,int fallback){
+        int pt;return Int32.TryParse(Model.S(book,"headingPoints"),out pt)&&pt>=10&&pt<=48?pt:fallback;
+    }
     internal BookPage(D book){
         int index=Math.Max(0,Array.IndexOf(PaperKeys,Model.S(book,"paper")));Paper=PaperKeys[index];
         Width=index==4?Measure(book,"paperWidthMm",100,450,210):Widths[index];
@@ -554,11 +561,12 @@ internal sealed class PageRuler : Control {
             for(int i=0;i<=mm;i+=step){
                 int pos=at(i),tick=i%10==0?7:i%5==0?5:3;
                 if(horizontal)g.DrawLine(line,pos,edge,pos,edge-tick);else g.DrawLine(line,edge,pos,edge-tick,pos);
-                if(i%10==0 && (scale*10>=Font.Height*1.35 || i%20==0)){
+                if(i%10==0 && (scale*10>=Font.Height*1.6 || (i%20==0&&scale*20>=Font.Height*1.6) || i%50==0)){
                     string label=(i/10).ToString();
                     Rectangle box=horizontal?new Rectangle(pos+2,0,Math.Max(16,(int)(scale*10)),edge-5):
                         new Rectangle(0,pos+1,Math.Max(1,edge-6),Font.Height+2);
-                    TextRenderer.DrawText(g,label,Font,box,Surface.Muted,TextFormatFlags.NoPadding|TextFormatFlags.SingleLine);
+                    TextRenderer.DrawText(g,label,Font,box,Surface.Muted,TextFormatFlags.NoPadding|TextFormatFlags.SingleLine|
+                        (horizontal?TextFormatFlags.VerticalCenter:TextFormatFlags.HorizontalCenter));
                 }
             }
             foreach(int pos in new[]{a,b}){
@@ -578,8 +586,8 @@ internal sealed class PaperDesk:ScrollSurface {
     List<ManuscriptTables.Row> tableRows=new List<ManuscriptTables.Row>();
     bool breakCacheDirty=true;
     readonly Panel sheet=new PaintedPanel{BackColor=Color.White},clip=new PaintedPanel{BackColor=Color.White};
-    readonly Label title=new Label{AutoEllipsis=true};
-    readonly Label header=new Label{ForeColor=Surface.Muted,AutoEllipsis=true,TextAlign=ContentAlignment.MiddleLeft},footer=new Label{AutoEllipsis=true,ForeColor=Surface.Muted,TextAlign=ContentAlignment.MiddleCenter};
+    readonly Label title=new Label{AutoEllipsis=true,ForeColor=Color.FromArgb(32,40,55),UseMnemonic=false};
+    readonly Label header=new Label{ForeColor=Color.FromArgb(78,88,103),UseMnemonic=false,AutoEllipsis=true,TextAlign=ContentAlignment.MiddleLeft},footer=new Label{AutoEllipsis=true,ForeColor=Surface.Muted,TextAlign=ContentAlignment.MiddleCenter};
     D pageProject;
     readonly Timer timer=new Timer{Interval=100};
     readonly List<int> starts=new List<int>(),heights=new List<int>();
@@ -776,6 +784,18 @@ internal partial class Studio {
         pager=new Label{AutoSize=true,Margin=new Padding(6,8,6,0)};track.Controls.Add(pager);
         var following=Surface.Button("Página siguiente  →",()=>desk.Step(1));following.MinimumSize=new Size(145,42);track.Controls.Add(following);
         track.Controls.Add(ActionButton("Página…",()=>Safe(PageSetup)));
+        var pageTips=new ToolTip();track.Disposed+=(s,e)=>pageTips.Dispose();
+        string prevText=previous.Text,nextText=following.Text;
+        previous.AccessibleName=prevText;following.AccessibleName=nextText;
+        pageTips.SetToolTip(previous,prevText);pageTips.SetToolTip(following,nextText);
+        Action adjustTrack=()=>{
+            int total=TextRenderer.MeasureText(prevText,previous.Font).Width+TextRenderer.MeasureText(nextText,following.Font).Width+
+                pager.PreferredWidth+track.Controls[3].PreferredSize.Width+NavigatorPixels(135);
+            bool compact=track.ClientSize.Width<total;
+            previous.MinimumSize=following.MinimumSize=new Size(compact?48:145,42);
+            previous.Text=compact?"←":prevText;following.Text=compact?"→":nextText;
+        };
+        track.ClientSizeChanged+=(s,e)=>adjustTrack();pager.TextChanged+=(s,e)=>adjustTrack();
         deskArea.Controls.Add(track);desk.CountChanged=(n,t)=>{previous.Enabled=n>1;following.Enabled=n<t;pager.Text=Locale.F("Página {0} de {1}    ·    {2} %", n, t, desk.ZoomPercent);};
         text.TextChanged+=(s,e)=>{if(!mute&&inspector.Visible&&drawerMode.SelectedIndex==0){inspectorIdle.Stop();inspectorIdle.Start();}};
         page.Controls.Add(deskArea);page.Controls.SetChildIndex(deskArea,0);deskArea.Visible=false;
@@ -1043,9 +1063,29 @@ internal partial class Studio {
         if(writing)RefreshTree();
         if(active){desk.Document(book,chapter);RefreshInspector();FormatState();}
     }
+    readonly Dictionary<string,TreeNode> treeNodes=new Dictionary<string,TreeNode>();
     void RefreshTree(){
         rebuildingTree=true;chapterTree.BeginUpdate();
         try{
+            if(Model.Rows(book,"chapters").Any(n=>Draft.Parent(n)!=""||n.ContainsKey("kind"))){
+                var collapsed=new HashSet<string>(treeNodes.Values.Where(v=>!v.IsExpanded&&v.Nodes.Count>0).Select(v=>Draft.Id(v.Tag as D)));
+                treeNodes.Clear();chapterTree.Nodes.Clear();
+                TreeNode act=null;
+                foreach(var c in Draft.Nodes(book)){
+                    TreeNode parent;
+                    if(!treeNodes.TryGetValue(Draft.Parent(c),out parent)){
+                        if(act==null||act.Text!=ActName(c))act=chapterTree.Nodes.Add(ActName(c));
+                        parent=act;
+                    }
+                    var node=parent.Nodes.Add(Model.Name(c));node.Tag=c;treeNodes.Add(Draft.Id(c),node);
+                    node.ToolTipText=Draft.Kind(c)+"  ·  "+S(c,"state")+"  ·  "+Model.Name(c);
+                }
+                chapterTree.ExpandAll();
+                foreach(var id in collapsed)if(treeNodes.ContainsKey(id))treeNodes[id].Collapse(true);
+                if(chapter!=null&&treeNodes.ContainsKey(Draft.Id(chapter)))chapterTree.SelectedNode=treeNodes[Draft.Id(chapter)];
+                return;
+            }
+            treeNodes.Clear();
             var chapters=Model.Rows(book,"chapters").ToList();var existing=chapterTree.Nodes.Cast<TreeNode>().SelectMany(a=>a.Nodes.Cast<TreeNode>()).ToList();
             bool rebuild=existing.Count!=chapters.Count;
             for(int i=0;!rebuild&&i<chapters.Count;i++)rebuild=existing[i].Tag!=chapters[i]||
@@ -1137,7 +1177,8 @@ internal partial class Studio {
         }finally{text.Select(start,length);text.Focus();FormatState();}
     }
     void PageSetup(){EditPageSetup(this);}
-    void EditPageSetup(IWin32Window owner){
+    void EditPageSetup(IWin32Window owner){EditPageSetup(owner,book);}
+    void EditPageSetup(IWin32Window owner,D book){
         using(var form=new AtlasWindow(Locale.T("Página del manuscrito"),Locale.T("Aplicar cambios"))){
             var geometry=new BookPage(book);
             var paper=form.Section("Papel y márgenes");
@@ -1224,7 +1265,7 @@ internal partial class Studio {
                 return true;
             };
             form.SelectPage(0);
-            if(form.ShowDialog(owner)==DialogResult.OK){Changed();RefreshDesk();}
+            if(form.ShowDialog(owner)==DialogResult.OK&&book==this.book){Changed();RefreshDesk();}
         }
     }
 
@@ -1361,7 +1402,7 @@ internal partial class Studio {
         }
     }
     void PrintWork(bool preview,bool all){
-        Sync();var chapters=all?Model.Rows(book,"chapters").ToList():new List<D>();
+        Sync();var chapters=all?PublicationNodes(book).ToList():new List<D>();
         if(!all&&chapter!=null)chapters.Add(chapter);if(chapters.Count==0)return;
         PrintManuscript(chapters,all?S(book,"name"):S(chapter,"title"),null,doc=>{
             if(preview){using(var dlg=new PrintPreviewDialog{Document=doc,Width=960,Height=740,UseAntiAlias=true})dlg.ShowDialog(this);}
@@ -1370,6 +1411,9 @@ internal partial class Studio {
     }
 
     void SaveManuscriptPdf(string path,IList<D> chapters,PdfPublication edition=null){
+        SaveManuscriptPdf(path,chapters,edition,book);
+    }
+    void SaveManuscriptPdf(string path,IList<D> chapters,PdfPublication edition,D book){
         if(edition==null)edition=new PdfPublication(Model.Name(book));
         bool replace=File.Exists(path);
         Model.Atomic(path,staged=>{
@@ -1416,9 +1460,9 @@ internal partial class Studio {
     }
 
     void ExportPdf(){ExportPdf(null);}
-    void ExportPdf(D[] selection){
-        Sync();
-        var chapters=selection??Model.Rows(book,"chapters").ToArray();
+    void ExportPdf(D[] selection){Sync();ExportPdf(selection,book);}
+    void ExportPdf(D[] selection,D book){
+        var chapters=selection??PublicationNodes(book);
         if(chapters.Length==0){MessageBox.Show(this,Locale.T("Añade un capítulo para exportar la novela."),Locale.T("Exportar PDF"));return;}
         using(var form=new AtlasWindow(Locale.T("Exportar PDF"),Locale.T("Elegir destino"))){
             var metadata=form.Section("Portada y preliminares");
@@ -1472,7 +1516,7 @@ internal partial class Studio {
             if(Same(path))throw new InvalidDataException(Locale.T("Selecciona un destino distinto del proyecto."));
             try{
                 UseWaitCursor=true;
-                SaveManuscriptPdf(path,selected,edition);
+                SaveManuscriptPdf(path,selected,edition,book);
             }finally{UseWaitCursor=false;}
         }
     }
@@ -2434,6 +2478,9 @@ internal partial class Studio{
     }
     void FollowRoles(){
         string now=text.Text;
+        AlignRoles(chapter,roleText,now);roleText=now;
+    }
+    static void AlignRoles(D chapter,string roleText,string now){
         if(chapter!=null&&chapter.ContainsKey("roles")&&roleText!=now){
             var roles=A(chapter,"roles");int first=0,oldEnd=roleText.Length,newEnd=now.Length;
             while(first<oldEnd&&first<newEnd&&roleText[first]==now[first])first++;
@@ -2448,7 +2495,6 @@ internal partial class Studio{
             }
             if(removed!=added)Roles(chapter,now);
         }
-        roleText=now;
     }
     static void ApplyType(RichTextBox box,D style){
         float pt;float.TryParse(S(style,"pt"),NumberStyles.Float,CultureInfo.InvariantCulture,out pt);
@@ -2531,6 +2577,147 @@ internal static class WordStyles {
                 new XElement(W+"rPr",new XElement(W+"rFonts",new XAttribute(W+"ascii",font),new XAttribute(W+"hAnsi",font)),new XElement(W+"sz",new XAttribute(W+"val",(int)Math.Round(points*2))))));
         }
         return root;
+    }
+}
+}
+
+namespace WorldDesktop {
+internal sealed class ReviewSpan {
+    internal int A,B,Left,Right;
+    internal string Label;
+    internal ReviewSpan(int a,int b,int left,int right,string label){
+        A=a;B=b;Left=left;Right=right;Label=label;
+    }
+    internal void Select(RichTextBox oldBox,RichTextBox now){
+        oldBox.Select(A,Left);oldBox.ScrollToCaret();
+        now.Select(B,Right);now.ScrollToCaret();
+    }
+    // Preserve every separator and keep combining marks, flags and joined emoji together.
+    static readonly Regex tokens=new Regex(@"(?:[\u3400-\u9fff\u3040-\u30ff]\p{M}*|(?:(?![\u3400-\u9fff\u3040-\u30ff])[\p{L}\p{M}\p{N}])+|[ \t]+|\r\n|(?:\uD83C[\uDDE6-\uDDFF]){2}|(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[\s\S])\p{M}*(?:\uD83C[\uDFFB-\uDFFF])?(?:\u200D(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[\s\S])\p{M}*(?:\uD83C[\uDFFB-\uDFFF])?)*)");
+    static string[] Parts(string s,bool block){
+        return (block?Regex.Matches(s,@"[^\n]*\n|[^\n]+$"):tokens.Matches(s)).Cast<Match>().Select(m=>m.Value).ToArray();
+    }
+    static int[] OffsetsOf(string[] parts){
+        int[] offsets=new int[parts.Length+1];
+        for(int i=0;i<parts.Length;i++)offsets[i+1]=offsets[i]+parts[i].Length;
+        return offsets;
+    }
+    static string Sample(string s,int at,int len){
+        int take=Math.Min(45,len);
+        if(take<len&&Char.IsHighSurrogate(s[at+take-1]))take--;
+        string sample=s.Substring(at,take).Replace("\n","↵").Replace("\t","⇥");
+        return (sample.Trim()==""?sample.Replace(" ","·"):sample)+(take<len?"…":"");
+    }
+    internal static List<ReviewSpan> TextChanges(string a,string b,bool block){
+        var result=new List<ReviewSpan>();
+        if(a==b)return result;
+        var x=Parts(a,block);var y=Parts(b,block);
+        var l=OffsetsOf(x);var r=OffsetsOf(y);
+        foreach(var d in new ChapterComparison(x,y).Differences){
+            int i=l[d.OldLine],j=r[d.NewLine],u=l[d.OldLine+d.OldCount]-i,v=r[d.NewLine+d.NewCount]-j;
+            string label=(u==0?"+ ":(v==0?"− ":"")+Sample(a,i,u))+(v==0?"":(u==0?"":" → ")+Sample(b,j,v));
+            result.Add(new ReviewSpan(i,j,u,v,label));
+        }
+        return result;
+    }
+    static string StyleOf(RichTextBox box,int start,int length){
+        box.Select(start,length);
+        var font=box.SelectionFont;
+        var ink=box.SelectionColor;var paper=box.SelectionBackColor;
+        if(length>1&&(font==null||ink.IsEmpty||paper.IsEmpty||
+            !NativeType.UniformFont(box)))return null;
+        font=font??box.Font;
+        var p=NativeType.ReadParagraph(box);
+        return String.Join("\t",new[]{
+            font.Name,font.SizeInPoints.ToString("0.##")+" pt",font.Bold?"✓":"–",font.Italic?"✓":"–",
+            font.Underline?"✓":"–",font.Strikeout?"✓":"–","#"+(ink.ToArgb()&0xffffff).ToString("X6"),
+            "#"+(paper.ToArgb()&0xffffff).ToString("X6"),
+            p.Align==4?Locale.T("Justificar"):box.SelectionAlignment.ToString(),
+            (p.Start/20.0)+" pt",(p.Offset/20.0)+" pt",(p.Right/20.0)+" pt",
+            p.Rule==0?"1":p.Rule==1?"1.5":p.Rule==2?"2":p.Rule==5?(p.Line/20.0)+"×":(p.Line/20.0)+" pt",
+            (p.Before/20.0)+" pt",(p.After/20.0)+" pt",p.Number.ToString(),NativeType.HasPageBreak(p)?"✓":"–"});
+    }
+    static string Describe(string old,string current){
+        var from=old.Split('\t');var to=current.Split('\t');
+        string[] labels={"Fuente","Tamaño","Negrita","Cursiva","Subrayado","Tachado","Color","Fondo","Alineación",
+            "Sangría izquierda","Primera línea","Sangría derecha","Interlineado","Antes","Después","Numeración","Salto de página"};
+        return String.Join("   ·   ",Enumerable.Range(0,from.Length).Where(i=>from[i]!=to[i])
+            .Select(i=>Locale.T(labels[i])+"  "+from[i]+" → "+to[i]));
+    }
+    static void FindStyles(List<ReviewSpan> spans,RichTextBox x,RichTextBox y,string text,int a,int b,int length){
+        string old=StyleOf(x,a,length),current=StyleOf(y,b,length);
+        if(old!=null&&current!=null){
+            if(old==current)return;
+            string label=Describe(old,current);
+            var prior=spans.LastOrDefault();
+            if(prior!=null&&prior.A+prior.Left==a&&prior.B+prior.Right==b&&prior.Label==label){
+                prior.Left+=length;prior.Right+=length;
+            }else spans.Add(new ReviewSpan(a,b,length,length,label));
+            return;
+        }
+        int cut=length/2;
+        if(char.IsLowSurrogate(text[a+cut])&&char.IsHighSurrogate(text[a+cut-1]))cut++;
+        if(cut==length)return;
+        FindStyles(spans,x,y,text,a,b,cut);
+        FindStyles(spans,x,y,text,a+cut,b+cut,length-cut);
+    }
+    internal static List<ReviewSpan> Formats(RichTextBox x,RichTextBox y,List<ReviewSpan> edits){
+        x.CreateControl();y.CreateControl();
+        string text=x.Text;var spans=new List<ReviewSpan>();int a=0,b=0;
+        foreach(var e in edits.Concat(new[]{new ReviewSpan(text.Length,y.TextLength,0,0,"")})){
+            while(a<e.A){
+                int end=text.IndexOf('\n',a,e.A-a);if(end<0)end=e.A;
+                if(end>a)FindStyles(spans,x,y,text,a,b,end-a);
+                if(end<e.A)end++;b+=end-a;a=end;
+            }
+            a=e.A+e.Left;b=e.B+e.Right;
+        }
+        x.Select(0,0);y.Select(0,0);return spans;
+    }
+}
+
+internal sealed class ReviewStrip : FlowLayoutPanel {
+    readonly RichTextBox left,right;
+    readonly StudioCombo mode=new StudioCombo{Width=175,DropDownStyle=ComboBoxStyle.DropDownList};
+    readonly StudioCombo list=new StudioCombo{Width=330,DropDownStyle=ComboBoxStyle.DropDownList};
+    readonly List<ReviewSpan>[] cache=new List<ReviewSpan>[3];
+    readonly Button back,next,restore;
+    internal ReviewSpan Current{get{return list.SelectedIndex<0||list.SelectedIndex>=cache[mode.SelectedIndex].Count?null:cache[mode.SelectedIndex][list.SelectedIndex];}}
+    internal ReviewStrip(RichTextBox a,RichTextBox b,Button recover){
+        left=a;right=b;restore=recover;
+        Dock=DockStyle.Top;AutoSize=true;Padding=new Padding(6);BackColor=Surface.Canvas;
+        mode.AccessibleName=Locale.T("Comparar");list.AccessibleName=Locale.T("Cambios");
+        mode.Items.AddRange(new object[]{Locale.T("Palabras"),Locale.T("Bloques"),Locale.T("Formato")});
+        back=Surface.Button("Cambio anterior",()=>{if(list.SelectedIndex>0)list.SelectedIndex--;});
+        next=Surface.Button("Cambio siguiente",()=>{if(list.SelectedIndex+1<list.Items.Count)list.SelectedIndex++;});
+        Controls.AddRange(new Control[]{mode,list,back,next});
+        list.SelectedIndexChanged+=(s,e)=>Navigate();
+        mode.SelectedIndexChanged+=(s,e)=>RefreshItems();
+        mode.SelectedIndex=0;
+    }
+    void RefreshItems(){
+        int k=mode.SelectedIndex;
+        if(cache[k]==null){
+            UseWaitCursor=true;
+            try{cache[k]=k==2?ReviewSpan.Formats(left,right,cache[0]):ReviewSpan.TextChanges(left.Text,right.Text,k==1);}
+            finally{UseWaitCursor=false;}
+        }
+        list.BeginUpdate();
+        try{
+            list.Items.Clear();int count=cache[k].Count;
+            for(int i=0;i<count;i++)list.Items.Add((i+1)+" / "+count+"   "+cache[k][i].Label);
+            if(count==0){list.Items.Add(Locale.T("Sin diferencias"));left.Select(0,0);right.Select(0,0);}
+            list.Enabled=count>0;
+            list.DropDownWidth=Math.Min(800,Screen.FromControl(this).WorkingArea.Width-40);
+            list.SelectedIndex=0;
+        }finally{list.EndUpdate();}
+        Navigate();
+    }
+    void Navigate(){
+        int i=list.SelectedIndex,count=cache[mode.SelectedIndex].Count;
+        back.Enabled=i>0;next.Enabled=i>=0&&i+1<count;
+        if(restore!=null)restore.Enabled=i>=0&&i<count&&mode.SelectedIndex!=2;
+        if(i>=0&&i<count)Current.Select(left,right);
     }
 }
 }

@@ -88,6 +88,12 @@ static class Test {
         ScreenplayBook.Document("Río & Mar","Autora",selected,false).Save(Path.Combine(args[0],"prose.fdx"));
         book["chapters"]=new L{first,last};
         Model.Docx(book,Path.Combine(args[0],"book.docx"));
+        var design=new D(book);design["headingPoints"]=23;design["headingCentered"]="1";
+        Model.Docx(design,Path.Combine(args[0],"designed.docx"));
+        EpubBook.Export(design,new[]{first,last},Path.Combine(args[0],"designed.epub"),"Libro","A","es",null);
+        last["kind"]="Escena";book["sceneHead"]="Separador";book["separator"]="⁂";
+        Model.Docx(book,Path.Combine(args[0],"scene.docx"));
+        book["sceneHead"]="Sin título";Model.Docx(book,Path.Combine(args[0],"nohead.docx"));
     }
 }
 }
@@ -133,6 +139,13 @@ with tempfile.TemporaryDirectory() as work:
     prose = XML.parse(temp / "prose.fdx").getroot()
     assert all(row.attrib["Type"] == "Action" for row in prose.findall("Content/Paragraph"))
     assert prose.findtext("Content/Paragraph[3]/Text") == "@LÍA"
+    with ZipFile(temp / "designed.docx") as archive:
+        w = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+        header = XML.fromstring(archive.read("word/document.xml")).find(f".//{w}p")
+        assert header.find(f".//{w}sz").attrib[w+"val"]=="46" and header.find(f".//{w}jc").attrib[w+"val"]=="center"
+    with ZipFile(temp / "designed.epub") as archive:
+        assert any(b"1.92em;text-align:center" in archive.read(n) for n in archive.namelist() if n.endswith(".css"))
+    print("OK designer DOCX and EPUB heading size and alignment")
     with ZipFile(temp / "book.docx") as zip:
         w = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
         section = XML.fromstring(zip.read("word/document.xml")).find(f".//{w}sectPr")
@@ -144,4 +157,12 @@ with tempfile.TemporaryDirectory() as work:
         assert header.find(f".//{w}jc").attrib[w + "val"] == "right"
         assert footer.find(f".//{w}jc").attrib[w + "val"] == "left"
         assert footer.find(f".//{w}fldSimple/{w}r/{w}t").text == "vii"
+    for name in ("scene","nohead"):
+        with ZipFile(temp / (name+".docx")) as archive:
+            root=XML.fromstring(archive.read("word/document.xml"))
+            strings=[item.text for item in root.iter(w+"t")]
+            assert "Fin & שלום" in strings and "El final" not in strings
+            assert ("⁂" in strings)==(name=="scene")
+            assert not list(root.iter(w+"pageBreakBefore"))
+print("OK: DOCX sin títulos internos de escena, con y sin separador.")
 print("OK: DOCX con geometría independiente, EPUB estándar y Kindle con NCX, FDX con grupos de guion y prosa Unicode.")

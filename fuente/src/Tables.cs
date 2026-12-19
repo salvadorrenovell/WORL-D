@@ -107,7 +107,7 @@ internal static class ManuscriptTables {
         return new InvalidDataException(Locale.T("La tabla tiene una estructura que WORL-D no puede convertir, como una tabla anidada."));
     }
 
-    static int[] Widths(RichTextBox box,Row row){
+    internal static int[] Widths(RichTextBox box,Row row){
         int cellSize=Marshal.SizeOf(typeof(CellParameters)),count=row.Stops.Length;
         if(count>63)throw BadStructure();
         var parameters=new RowParameters{Size=(byte)Marshal.SizeOf(typeof(RowParameters)),CellSize=(byte)cellSize,

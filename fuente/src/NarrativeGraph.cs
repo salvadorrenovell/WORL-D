@@ -50,6 +50,11 @@ internal sealed class NarrativeGraph {
         foreach(var item in Model.Rows(book,"events")){
             string id=S(item,"id");nodes.Add(id,item);eventNodes.Add(id);
         }
+        foreach(var scene in Model.Rows(book,"chapters")){
+            string id=S(scene,"id"),parent=Draft.Parent(scene);
+            if(parent!="")Add(new NarrativeEdge(DerivedId("contains",parent,id),parent,id,EdgeKind.Chapter,"Contiene"));
+            foreach(string dependency in Draft.Needs(scene))Add(new NarrativeEdge(DerivedId("needs",id,dependency),dependency,id,EdgeKind.Chapter,"Prepara"));
+        }
         var schemas=Model.A(book,"cats").Cast<L>().ToDictionary(c=>(string)c[0],c=>((L)c[4]).Cast<D>().Where(f=>S(f,"kind")=="ref").ToArray(),StringComparer.Ordinal);
         foreach(var record in Model.Rows(book,"entries")){
             string id=S(record,"id");
@@ -103,7 +108,7 @@ internal sealed class NarrativeGraph {
     internal string Label(string id){
         var record=Node(id);
         if(record==null)return "Nodo ausente · "+id;
-        string type=record.ContainsKey("cat")?S(record,"cat"):eventNodes.Contains(id)?"Acontecimiento":"Capítulo";
+        string type=record.ContainsKey("cat")?S(record,"cat"):eventNodes.Contains(id)?"Acontecimiento":Draft.Kind(record);
         return Model.Name(record)+" · "+type+(Model.IsArchived(record)?" · Archivada":"");
     }
     static IEnumerable<NarrativeEdge> From(Dictionary<string,List<NarrativeEdge>> index,string id){
@@ -252,6 +257,7 @@ internal sealed class EntryDeletion {
     readonly string preview;
     readonly Dictionary<string,D> nodes,entries;
     readonly HashSet<string> chapters;
+    readonly IEnumerable<D> scopeChapters;
     readonly Dictionary<string,D[]> references;
     readonly Dictionary<Tuple<string,string,string>,D> changes=new Dictionary<Tuple<string,string,string>,D>();
     readonly Dictionary<Tuple<string,string>,D> bindings=new Dictionary<Tuple<string,string>,D>();
@@ -269,7 +275,8 @@ internal sealed class EntryDeletion {
         return book!=null&&book.ContainsKey(Journal)?Model.Rows(book,Journal).LastOrDefault():null;
     }
 
-    internal EntryDeletion(D book,D entry,D replacement,bool merge=false,bool preferSource=false){
+    internal EntryDeletion(D book,D entry,D replacement,bool merge=false,bool preferSource=false,IEnumerable<D> allChapters=null){
+        scopeChapters=allChapters??Model.Rows(book,"chapters");
         this.book=book;this.entry=entry;this.replacement=replacement;id=S(entry,"id");replacementId=S(replacement,"id");
         this.merge=merge;this.preferSource=preferSource;
         entries=Model.Rows(book,"entries").ToDictionary(row=>S(row,"id"),StringComparer.Ordinal);
@@ -279,13 +286,25 @@ internal sealed class EntryDeletion {
             throw new InvalidDataException(Locale.T("La ficha o su sustituta ya no está disponible."));
         if(merge&&(replacement==null||S(replacement,"cat")!=S(entry,"cat")))
             throw new InvalidDataException(Locale.T("Para fusionar, elige dos fichas del mismo tipo."));
-        nodes=entries.Values.Concat(Model.Rows(book,"chapters")).Concat(Model.Rows(book,"events"))
+        nodes=entries.Values.Concat(scopeChapters).Concat(Model.Rows(book,"events"))
             .ToDictionary(row=>S(row,"id"),StringComparer.Ordinal);
-        chapters=new HashSet<string>(Model.Rows(book,"chapters").Select(row=>S(row,"id")),StringComparer.Ordinal);
+        chapters=new HashSet<string>(scopeChapters.Select(row=>S(row,"id")),StringComparer.Ordinal);
         references=Model.A(book,"cats").Cast<L>().ToDictionary(type=>(string)type[0],
             type=>((L)type[4]).Cast<D>().Where(field=>S(field,"kind")=="ref").ToArray(),StringComparer.Ordinal);
         foreach(D field in Model.Schema(book,S(entry,"cat")))
             if(S(Model.Fields(entry),S(field,"key"))!="")RequireField(entry,field);
+        if(scopeChapters.Any(scene=>Draft.Moves(scene).Any(m=>Draft.Actors(m).Contains(id))))
+            throw new InvalidDataException(Locale.T("Revisa los movimientos antes de eliminar o fusionar la ficha."));
+        foreach(var scene in scopeChapters.Where(n=>S(n,"povId")==id)){
+            Set("chapter",scene,"povId",replacement==null?"":replacementId);
+            Report("Punto de vista",Caption(scene),replacement!=null,null);
+        }
+        foreach(var narrator in entries.Values.Where(n=>n.ContainsKey("storyFacts"))){
+            if(Model.Rows(narrator,"storyFacts").Any(f=>S(f,"observer")==id)&&narrator!=entry)
+                throw new InvalidDataException("La ficha observa cambios en «"+Model.Name(narrator)+"». Revisa su historial de hechos antes de eliminarla.");
+        }
+        if(merge&&entry.ContainsKey("storyFacts")&&Model.A(entry,"storyFacts").Count>0)
+            throw new InvalidDataException("La ficha tiene un historial de hechos. Archívala para conservarlo o revisa los hechos antes de fusionarla.");
         PlanEntries();
         PlanEvents();
         PlanRelations();
@@ -498,14 +517,14 @@ internal sealed class EntryDeletion {
     }
 
     internal void Apply(){
-        var current=new EntryDeletion(book,entry,replacement,merge,preferSource);
+        var current=new EntryDeletion(book,entry,replacement,merge,preferSource,scopeChapters);
         if(current.preview!=preview)throw new InvalidDataException(Locale.T("Las dependencias han cambiado. Repite la revisión."));
         current.Commit();
     }
     void Commit(){
         var saved=Model.DecodeObject(preview);
         ValidateOperation(saved);
-        var locations=Locations(book);
+        var locations=Locations(book,scopeChapters);
         var omitted=new HashSet<string>(removedRelations.Cast<D>().Select(row=>S((D)row["record"],"id")),StringComparer.Ordinal);
         var kept=locations["relation"].Values.Where(row=>!omitted.Contains(S(row,"id")));
         ReviewRelationProjection(book,kept,Model.Rows(snapshot,"changes"),"after");
@@ -519,10 +538,10 @@ internal sealed class EntryDeletion {
         history.Add(saved);
     }
 
-    static Dictionary<string,Dictionary<string,D>> Locations(D book){
+    static Dictionary<string,Dictionary<string,D>> Locations(D book,IEnumerable<D> allChapters){
         return new Dictionary<string,Dictionary<string,D>>{
             {"entry",Model.Rows(book,"entries").ToDictionary(row=>S(row,"id"),StringComparer.Ordinal)},
-            {"chapter",Model.Rows(book,"chapters").ToDictionary(row=>S(row,"id"),StringComparer.Ordinal)},
+            {"chapter",(allChapters??Model.Rows(book,"chapters")).ToDictionary(row=>S(row,"id"),StringComparer.Ordinal)},
             {"event",Model.Rows(book,"events").ToDictionary(row=>S(row,"id"),StringComparer.Ordinal)},
             {"relation",Relations(book).ToDictionary(row=>S(row,"id"),StringComparer.Ordinal)}
         };
@@ -559,11 +578,11 @@ internal sealed class EntryDeletion {
         return Object.Equals(a,b);
     }
 
-    internal static D Undo(D book){
+    internal static D Undo(D book,IEnumerable<D> scopeChapters=null){
         var saved=Last(book);
         if(saved==null)throw new InvalidDataException(Locale.T("No hay una ficha eliminada para recuperar."));
         var entry=(D)saved["entry"];string id=S(entry,"id");
-        var locations=Locations(book);
+        var locations=Locations(book,scopeChapters);
         if(new[]{"entry","chapter","event"}.Any(scope=>locations[scope].ContainsKey(id)))
             throw new InvalidDataException(Locale.T("Ya existe un registro con el identificador de la ficha eliminada."));
         foreach(var item in Model.Rows(saved,"required")){
@@ -628,7 +647,7 @@ internal sealed class EntryDeletion {
         foreach(var patch in Model.Rows(saved,"changes")){
             string scope=S(patch,"scope"),id=S(patch,"id"),key=S(patch,"key");
             bool collection=scope=="entry"&&(key=="links"||key=="chapters")||scope=="event"&&key=="participants";
-            bool scalar=scope=="event"&&(key=="place"||key=="chapter")||scope=="relation"&&(key=="from"||key=="to")||
+            bool scalar=scope=="chapter"&&key=="povId"||scope=="event"&&(key=="place"||key=="chapter")||scope=="relation"&&(key=="from"||key=="to")||
                 scope=="entry"&&key=="desc"&&S(saved,"kind")=="merge";
             bool validKey=id!=""&&key!=""&&(collection||scalar||scope=="field")&&seen.Add(Tuple.Create(scope,id,key));
             bool validValues=collection?new[]{"before","after"}.All(label=>patch.ContainsKey(label)&&patch[label] is L&&

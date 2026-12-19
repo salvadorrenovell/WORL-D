@@ -10,7 +10,9 @@ using L=System.Collections.Generic.List<object>;
 namespace WorldDesktop {
 internal sealed class LibraryProject {
     internal readonly string Path,Title,ProjectId;
-    internal LibraryProject(string path,string title,string projectId){
+    internal readonly string[] Volumes;
+    internal LibraryProject(string path,string title,string projectId,IEnumerable<string> volumes=null){
+        Volumes=volumes==null?new string[0]:volumes.ToArray();
         Path=NovelLibrary.ProjectPath(path);Title=title;ProjectId=projectId;
     }
 }
@@ -66,6 +68,7 @@ internal sealed class NovelLibrary {
                 if(project.Title!="")entry["title"]=Limited(project.Title,1000);
             }
         }
+        if(project.ProjectId!="")entry["volumeTitles"]=project.Volumes.Cast<object>().ToList();
         if(opened)entry["opened"]=Stamp();
         return entry;
     }
@@ -82,6 +85,7 @@ internal sealed class NovelLibrary {
         if(existing!=null&&existing!=entry)
             throw new InvalidDataException(Locale.T("Ese archivo ya está en la biblioteca."));
         Paths.Remove(Value(entry,"path"));
+        entry["volumeTitles"]=project.Volumes.Cast<object>().ToList();
         entry["path"]=project.Path;entry["title"]=Limited(project.Title,1000);entry["project"]=project.ProjectId;Paths.Add(project.Path,entry);
     }
 
@@ -170,9 +174,17 @@ internal sealed class NovelLibrary {
                 (Value(row,"saga")!=""&&!sagaIds.Contains(Value(row,"saga")))||
                 !paths.Add(ProjectPath(Value(row,"path"))))
                 throw Invalid();
+            Titles(row);
         }
     }
 
+    internal static string[] Titles(D entry){
+        object raw;
+        if(entry==null||!entry.TryGetValue("volumeTitles",out raw))return new string[0];
+        var titles=raw as L;
+        if(titles==null||titles.Any(t=>!(t is string)))throw Invalid();
+        return titles.Cast<string>().ToArray();
+    }
     internal IEnumerable<D> Search(string query,string shelf,string saga){
         var terms=query.Split((char[])null,StringSplitOptions.RemoveEmptyEntries);
         var comparer=CultureInfo.CurrentCulture.CompareInfo;
@@ -182,10 +194,10 @@ internal sealed class NovelLibrary {
             if(shelf=="archived"?!archived:archived)continue;
             if(saga!=""&&Value(novel,"saga")!=saga)continue;
             if(shelf=="favorite"&&!Flag(novel,"favorite")||shelf=="recent"&&Value(novel,"opened")==""||
-                shelf=="standalone"&&Value(novel,"saga")!="")continue;
+                shelf=="standalone"&&Titles(novel).Length>0||shelf=="series"&&Titles(novel).Length==0)continue;
             if(terms.Length>0){
                 string sagaName;names.TryGetValue(Value(novel,"saga"),out sagaName);
-                string haystack=String.Join(" ",new[]{Label(novel),Value(novel,"title"),Value(novel,"author"),Value(novel,"tags"),sagaName});
+                string haystack=String.Join(" ",new[]{Label(novel),Value(novel,"title"),Value(novel,"author"),Value(novel,"tags"),sagaName,String.Join(" ",Titles(novel))});
                 if(!terms.All(term=>comparer.IndexOf(haystack,term,CompareOptions.IgnoreCase|CompareOptions.IgnoreNonSpace)>=0))continue;
             }
             yield return novel;
@@ -284,7 +296,9 @@ internal static class LibraryChecks {
             second=NovelLibrary.Value(catalog.Observe(new LibraryProject(nextPath,"La isla",secondId),true),"id");
             catalog.Edit(first,"","Ana López","histórica, costa","Borrador",2,saga);
             catalog.Assign(second,saga);catalog.MoveVolume(second,1);catalog.Toggle(first,"favorite");
-            catalog.Observe(new LibraryProject(copyPath,"El río (copia)",firstId),false);
+            catalog.Observe(new LibraryProject(copyPath,"El río (copia)",firstId,new[]{"Bruma","Océano"}),false);
+            Check(catalog.Search("oceano","series","").Single()==catalog.FindPath(copyPath)&&catalog.Search("","standalone","").Count()==2,
+                "búsqueda por título de volumen y distinción entre colección y saga");
             Check(catalog.Novels.Count()==3,"se conserva Guardar como con el mismo identificador interno");
         });
         store.Update(catalog=>{

@@ -178,7 +178,10 @@ internal static class EpubBook {
                 archive.Add("META-INF/container.xml",Xml(new XElement(C+"container",new XAttribute("version","1.0"),
                     new XElement(C+"rootfiles",new XElement(C+"rootfile",new XAttribute("full-path","EPUB/book.opf"),
                         new XAttribute("media-type","application/oebps-package+xml"))))));
-                archive.Add("EPUB/book.css",Utf8.GetBytes(Style));
+                string css=Style;
+                if(book.ContainsKey("headingPoints"))css+="h1{font-size:"+(BookPage.HeadingSize(book,18)/12.0).ToString("0.##",CultureInfo.InvariantCulture)+
+                    "em;text-align:"+(Model.S(book,"headingCentered")=="1"?"center":"left")+"}";
+                archive.Add("EPUB/book.css",Utf8.GetBytes(css));
                 if(cover!=null){
                     manifest.Add(Item("cover-image","media/cover.png","image/png","cover-image"),Item("cover","cover.xhtml","application/xhtml+xml"));
                     spine.Add(new XElement(O+"itemref",new XAttribute("idref","cover")));
@@ -306,7 +309,7 @@ internal static class ScreenplayBook {
 
 internal partial class Studio {
     void CompileBook(){
-        Sync();var chapters=Model.Rows(book,"chapters").ToArray();
+        Sync();var chapters=PublicationNodes(book);
         if(chapters.Length==0){MessageBox.Show(this,Locale.T("Añade un capítulo para exportar la novela."),Locale.T("Compilar libro"));return;}
         D[] selected=chapters;int output;
         using(var form=new AtlasWindow(Locale.T("Compilar libro"),Locale.T("Continuar"))){
@@ -348,6 +351,14 @@ internal partial class Studio {
             form.SelectPage(0);
             if(form.ShowDialog(this)!=DialogResult.OK)return;output=format.SelectedIndex;
         }
+        var included=new HashSet<string>(selected.Select(Draft.Id));
+        if(saga!=null)foreach(var other in saga.Books.TakeWhile(x=>x!=book))included.UnionWith(PublicationNodes(other).Select(Draft.Id));
+        var activeIds=new HashSet<string>(selected.Select(Draft.Id));
+        var documents=AllChapters().ToList();
+        var issues=Draft.CheckOrder(documents,included).Concat(Draft.World(documents,Model.Rows(book,"entries"),included).Issues).Where(x=>activeIds.Contains(Draft.Id(x.Scene))).ToList();
+        if(issues.Count>0&&MessageBox.Show(this,String.Join("\n",issues.Take(6).Select(i=>i.Describe(ChapterLabel)))+
+            "\n\n"+Locale.T("¿Compilar pese a los avisos de continuidad?"),Locale.T("Dependencias")+" · "+issues.Count,
+            MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
         switch(output){
             case 0:ExportWordSelection(selected);break;
             case 1:ExportPdf(selected);break;
@@ -357,7 +368,8 @@ internal partial class Studio {
         }
     }
 
-    void ExportScreenplay(D[] chapters){
+    void ExportScreenplay(D[] chapters){ExportScreenplay(chapters,book);}
+    void ExportScreenplay(D[] chapters,D book){
         using(var form=new AtlasWindow(Locale.T("Exportar a Final Draft"),Locale.T("Elegir destino"))){
             var page=form.Section("Guion");
             var title=AtlasUi.TextField(Model.Name(book),false);title.MaxLength=250;AtlasUi.Field(page,"Título",title);
@@ -381,10 +393,9 @@ internal partial class Studio {
     }
 
     void ExportEpub(){ExportEpub(null,false);}
-    void ExportEpub(D[] selection,bool kindle){
-        if(book==null)return;
-        Sync();
-        var chapters=selection??Model.Rows(book,"chapters").ToArray();
+    void ExportEpub(D[] selection,bool kindle){if(book==null)return;Sync();ExportEpub(selection,kindle,book);}
+    void ExportEpub(D[] selection,bool kindle,D book){
+        var chapters=selection??PublicationNodes(book);
         if(chapters.Length==0){MessageBox.Show(this,Locale.T("Añade un capítulo para exportar la novela."),Locale.T("Exportar EPUB"));return;}
         using(var form=new AtlasWindow(Locale.T(kindle?"Exportar para Kindle":"Exportar EPUB"),Locale.T("Elegir destino"))){
             var page=form.Section("Publicación");

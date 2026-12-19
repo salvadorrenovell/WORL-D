@@ -16594,5 +16594,3065 @@
     "最終閲覧",
     "最近打开",
     "最近開啟"
+  ],
+  "Arrastra + para conectar. Doble clic para abrir. F2 para editar.": [
+    "Drag + to connect. Double-click to open. F2 to edit.",
+    "Faites glisser + pour relier. Double-clic pour ouvrir. F2 pour modifier.",
+    "Trascina + per collegare. Doppio clic per aprire. F2 per modificare.",
+    "जोड़ने के लिए + खींचें। खोलने के लिए डबल-क्लिक करें। संपादन के लिए F2 दबाएँ।",
+    "＋をドラッグして接続。ダブルクリックで開く。F2 で編集。",
+    "拖动 + 连接。双击打开，按 F2 编辑。",
+    "拖曳 + 連接。按兩下開啟，按 F2 編輯。"
+  ],
+  "Colección": [
+    "Collection",
+    "Collection",
+    "Raccolta",
+    "संग्रह",
+    "コレクション",
+    "合集",
+    "合集"
+  ],
+  "Columnas": [
+    "Columns",
+    "Colonnes",
+    "Colonne",
+    "स्तंभ",
+    "列",
+    "列",
+    "欄"
+  ],
+  "Crear saga": [
+    "Create series",
+    "Créer une série",
+    "Crea serie",
+    "श्रृंखला बनाएँ",
+    "シリーズを作成",
+    "创建系列",
+    "建立系列"
+  ],
+  "Disolver colección…": [
+    "Dissolve collection…",
+    "Dissoudre la collection…",
+    "Sciogli raccolta…",
+    "संग्रह भंग करें…",
+    "コレクションを解除…",
+    "解散合集…",
+    "解散合集…"
+  ],
+  "Editar colección…": [
+    "Edit collection…",
+    "Modifier la collection…",
+    "Modifica raccolta…",
+    "संग्रह संपादित करें…",
+    "コレクションを編集…",
+    "编辑合集…",
+    "編輯合集…"
+  ],
+  "Editar tarjeta…": [
+    "Edit card…",
+    "Modifier la carte…",
+    "Modifica scheda…",
+    "कार्ड संपादित करें…",
+    "カードを編集…",
+    "编辑卡片…",
+    "編輯卡片…"
+  ],
+  "Elige otro título para el volumen.": [
+    "Choose a different volume title.",
+    "Choisissez un autre titre pour le tome.",
+    "Scegli un altro titolo per il volume.",
+    "खंड का दूसरा शीर्षक चुनें।",
+    "別の巻名を指定してください。",
+    "请为分卷选择其他标题。",
+    "請為分卷選擇其他標題。"
+  ],
+  "Filtros": [
+    "Filters",
+    "Filtres",
+    "Filtri",
+    "फ़िल्टर",
+    "フィルター",
+    "筛选",
+    "篩選"
+  ],
+  "La estructura de la saga no es válida.": [
+    "The series structure is invalid.",
+    "La structure de la série est incorrecte.",
+    "Struttura della serie non valida.",
+    "श्रृंखला की संरचना अमान्य है।",
+    "シリーズの構成が無効です。",
+    "系列结构无效。",
+    "系列結構無效。"
+  ],
+  "No hay espacio suficiente para todas las ventanas.": [
+    "There is not enough room for all windows.",
+    "Espace insuffisant pour toutes les fenêtres.",
+    "Spazio insufficiente per tutte le finestre.",
+    "सभी विंडो के लिए जगह कम है।",
+    "すべてのウィンドウを並べるスペースがありません。",
+    "空间不足，无法平铺所有窗口。",
+    "空間不足，無法並排所有視窗。"
+  ],
+  "Novela": [
+    "Novel",
+    "Roman",
+    "Romanzo",
+    "उपन्यास",
+    "小説",
+    "小说",
+    "小說"
+  ],
+  "Nueva colección…": [
+    "New collection…",
+    "Nouvelle collection…",
+    "Nuova raccolta…",
+    "नया संग्रह…",
+    "新規コレクション…",
+    "新建合集…",
+    "新增合集…"
+  ],
+  "Nueva tarjeta…": [
+    "New card…",
+    "Nouvelle carte…",
+    "Nuova scheda…",
+    "नया कार्ड…",
+    "新規カード…",
+    "新建卡片…",
+    "新增卡片…"
+  ],
+  "Nuevo volumen": [
+    "New volume",
+    "Nouveau tome",
+    "Nuovo volume",
+    "नया खंड",
+    "新しい巻",
+    "新建分卷",
+    "新增分卷"
+  ],
+  "Organizar ventanas": [
+    "Tile windows",
+    "Mosaïque",
+    "Affianca finestre",
+    "विंडो साथ रखें",
+    "ウィンドウを並べる",
+    "平铺窗口",
+    "並排視窗"
+  ],
+  "Otra ventana": [
+    "New window",
+    "Autre fenêtre",
+    "Altra finestra",
+    "दूसरी विंडो",
+    "別のウィンドウ",
+    "另一窗口",
+    "另一視窗"
+  ],
+  "Posición": [
+    "Position",
+    "Position",
+    "Posizione",
+    "स्थान",
+    "位置",
+    "位置",
+    "位置"
+  ],
+  "Posición en la colección (1–{0})": [
+    "Position in collection (1–{0})",
+    "Position dans la collection (1–{0})",
+    "Posizione nella raccolta (1–{0})",
+    "संग्रह में स्थान (1–{0})",
+    "コレクションの位置 (1–{0})",
+    "合集中的位置 (1–{0})",
+    "合集中的位置 (1–{0})"
+  ],
+  "Posición no válida.": [
+    "Invalid position.",
+    "Position incorrecte.",
+    "Posizione non valida.",
+    "अमान्य स्थान।",
+    "位置が無効です。",
+    "位置无效。",
+    "位置無效。"
+  ],
+  "Restablecer": [
+    "Reset",
+    "Réinitialiser",
+    "Ripristina",
+    "रीसेट",
+    "リセット",
+    "重置",
+    "重設"
+  ],
+  "Sin colección": [
+    "No collection",
+    "Sans collection",
+    "Nessuna raccolta",
+    "बिना संग्रह",
+    "コレクションなし",
+    "无合集",
+    "無合集"
+  ],
+  "Volúmenes": [
+    "Volumes",
+    "Tomes",
+    "Volumi",
+    "खंड",
+    "巻別",
+    "分卷",
+    "分卷"
+  ],
+  "¿Disolver la colección y conservar los proyectos?": [
+    "Dissolve the collection and keep the projects?",
+    "Dissoudre la collection et garder les projets ?",
+    "Sciogliere la raccolta e mantenere i progetti?",
+    "संग्रह भंग करके प्रोजेक्ट रखें?",
+    "プロジェクトを残してコレクションを解除しますか？",
+    "解散合集并保留项目？",
+    "解散合集並保留專案？"
+  ],
+  "Todos los proyectos": [
+    "All projects",
+    "Tous les projets",
+    "Tutti i progetti",
+    "सभी प्रोजेक्ट",
+    "すべてのプロジェクト",
+    "全部项目",
+    "所有專案"
+  ],
+  "Buscar proyectos": [
+    "Search projects",
+    "Rechercher un projet",
+    "Cerca progetti",
+    "प्रोजेक्ट खोजें",
+    "プロジェクトを検索",
+    "搜索项目",
+    "搜尋專案"
+  ],
+  "Sagas": [
+    "Series",
+    "Séries",
+    "Serie",
+    "श्रृंखलाएँ",
+    "シリーズ",
+    "系列",
+    "系列"
+  ],
+  "Proyecto": [
+    "Project",
+    "Projet",
+    "Progetto",
+    "प्रोजेक्ट",
+    "プロジェクト",
+    "项目",
+    "專案"
+  ],
+  "Abrir proyecto": [
+    "Open project",
+    "Ouvrir le projet",
+    "Apri progetto",
+    "प्रोजेक्ट खोलें",
+    "プロジェクトを開く",
+    "打开项目",
+    "開啟專案"
+  ],
+  "{0} proyectos en esta vista": [
+    "{0} projects in this view",
+    "{0} projets dans cette vue",
+    "{0} progetti in questa vista",
+    "इस दृश्य में {0} प्रोजेक्ट",
+    "このビューのプロジェクト数：{0}",
+    "此视图中有 {0} 个项目",
+    "此檢視中有 {0} 個專案"
+  ],
+  "Varios manuscritos, un universo compartido.": [
+    "Multiple manuscripts, one shared universe.",
+    "Plusieurs manuscrits, un univers partagé.",
+    "Più manoscritti, un universo condiviso.",
+    "कई पांडुलिपियाँ, एक साझा संसार।",
+    "複数の原稿でひとつの世界を共有。",
+    "多部手稿，共享一个世界。",
+    "多部手稿，共享一個世界。"
+  ],
+  "Buscar en la saga": [
+    "Search series",
+    "Rechercher dans la série",
+    "Cerca nella serie",
+    "श्रृंखला में खोजें",
+    "シリーズ内を検索",
+    "搜索系列",
+    "搜尋系列"
+  ],
+  "Apariciones": [
+    "Appearances",
+    "Apparitions",
+    "Apparizioni",
+    "उपस्थितियाँ",
+    "登場箇所",
+    "出场记录",
+    "出場紀錄"
+  ],
+  "Color de tarjeta…": [
+    "Card color…",
+    "Couleur de la carte…",
+    "Colore scheda…",
+    "कार्ड का रंग…",
+    "カードの色…",
+    "卡片颜色…",
+    "卡片顏色…"
+  ],
+  "Alternativa": [
+    "Alternative",
+    "Variante",
+    "Alternativa",
+    "विकल्प",
+    "別案",
+    "备选",
+    "備選"
+  ],
+  "Corcho de secuencias": [
+    "Sequence board",
+    "Tableau des séquences",
+    "Bacheca delle sequenze",
+    "अनुक्रम पटल",
+    "シーケンスボード",
+    "序列看板",
+    "序列看板"
+  ],
+  "Crea el primer documento para empezar.": [
+    "Create a document to get started.",
+    "Créez un premier document pour commencer.",
+    "Crea il primo documento per iniziare.",
+    "शुरू करने के लिए पहला दस्तावेज़ बनाएँ।",
+    "最初の文書を作成してください。",
+    "创建首个文档即可开始。",
+    "建立第一份文件即可開始。"
+  ],
+  "Importar desde Scrivener…": [
+    "Import from Scrivener…",
+    "Importer depuis Scrivener…",
+    "Importa da Scrivener…",
+    "Scrivener से आयात करें…",
+    "Scrivener から読み込む…",
+    "从 Scrivener 导入…",
+    "從 Scrivener 匯入…"
+  ],
+  "Orden incompatible con la estructura. Mueve la rama completa en el Taller narrativo.": [
+    "This order breaks the hierarchy. Move the entire branch in Story studio.",
+    "Cet ordre rompt la hiérarchie. Déplacez toute la branche dans l’atelier narratif.",
+    "Questo ordine interrompe la gerarchia. Sposta l’intero ramo nel laboratorio narrativo.",
+    "क्रम संरचना के अनुकूल नहीं है। कथा कार्यशाला में पूरी शाखा खिसकाएँ।",
+    "階層を維持するため、物語スタジオで枝全体を移動してください。",
+    "顺序与层级不符。请在故事工作室中移动整个分支。",
+    "順序與階層不符。請在故事工作室中移動整個分支。"
+  ],
+  "Taller": [
+    "Studio",
+    "Atelier",
+    "Laboratorio",
+    "कार्यशाला",
+    "スタジオ",
+    "工作室",
+    "工作室"
+  ],
+  "Taller narrativo": [
+    "Story studio",
+    "Atelier narratif",
+    "Laboratorio narrativo",
+    "कथा कार्यशाला",
+    "物語スタジオ",
+    "故事工作室",
+    "故事工作室"
+  ],
+  "+ Escena": [
+    "+ Scene",
+    "+ Scène",
+    "+ Scena",
+    "+ दृश्य",
+    "＋ シーン",
+    "＋ 场景",
+    "＋ 場景"
+  ],
+  "Secuencias": [
+    "Sequences",
+    "Séquences",
+    "Sequenze",
+    "अनुक्रम",
+    "シーケンス",
+    "序列",
+    "序列"
+  ],
+  "En paralelo": [
+    "Side by side",
+    "Côte à côte",
+    "Affianca",
+    "साथ-साथ",
+    "並べて表示",
+    "并排",
+    "並排"
+  ],
+  "Contexto": [
+    "Context",
+    "Contexte",
+    "Contesto",
+    "संदर्भ",
+    "文脈",
+    "上下文",
+    "上下文"
+  ],
+  "Organizar": [
+    "Organize",
+    "Organiser",
+    "Organizza",
+    "व्यवस्थित करें",
+    "整理",
+    "整理",
+    "整理"
+  ],
+  "Nuevo documento raíz…": [
+    "New top-level document…",
+    "Nouveau document racine…",
+    "Nuovo documento principale…",
+    "नया शीर्ष दस्तावेज़…",
+    "最上位の文書を作成…",
+    "新建顶层文档…",
+    "新增頂層文件…"
+  ],
+  "Nuevo documento hijo…": [
+    "New subdocument…",
+    "Nouveau sous-document…",
+    "Nuovo sottodocumento…",
+    "नया उपदस्तावेज़…",
+    "子文書を作成…",
+    "新建子文档…",
+    "新增子文件…"
+  ],
+  "Mover a…": [
+    "Move to…",
+    "Déplacer vers…",
+    "Sposta in…",
+    "यहाँ ले जाएँ…",
+    "移動先…",
+    "移动到…",
+    "移動至…"
+  ],
+  "Deshacer movimiento": [
+    "Undo move",
+    "Annuler le déplacement",
+    "Annulla spostamento",
+    "स्थानांतरण पूर्ववत करें",
+    "移動を取り消す",
+    "撤销移动",
+    "復原移動"
+  ],
+  "Rehacer movimiento": [
+    "Redo move",
+    "Rétablir le déplacement",
+    "Ripeti spostamento",
+    "स्थानांतरण फिर करें",
+    "移動をやり直す",
+    "重做移动",
+    "重做移動"
+  ],
+  "Dividir en el cursor": [
+    "Split at cursor",
+    "Scinder au curseur",
+    "Dividi al cursore",
+    "कर्सर पर विभाजित करें",
+    "カーソル位置で分割",
+    "在光标处拆分",
+    "在游標處分割"
+  ],
+  "Fusionar con la siguiente": [
+    "Merge with next",
+    "Fusionner avec le suivant",
+    "Unisci al successivo",
+    "अगले से मिलाएँ",
+    "次と結合",
+    "与下一项合并",
+    "與下一項合併"
+  ],
+  "Duplicar como alternativa": [
+    "Duplicate as alternative",
+    "Dupliquer comme variante",
+    "Duplica come alternativa",
+    "वैकल्पिक प्रतिलिपि बनाएँ",
+    "別案として複製",
+    "复制为备选版本",
+    "複製為備選版本"
+  ],
+  "Incluir o excluir rama": [
+    "Include or exclude branch",
+    "Inclure ou exclure la branche",
+    "Includi o escludi ramo",
+    "शाखा जोड़ें या हटाएँ",
+    "枝を含める・除外する",
+    "包含或排除分支",
+    "包含或排除分支"
+  ],
+  "Ir al manuscrito": [
+    "Go to manuscript",
+    "Aller au manuscrit",
+    "Vai al manoscritto",
+    "पांडुलिपि पर जाएँ",
+    "原稿に移動",
+    "前往书稿",
+    "前往書稿"
+  ],
+  "Lectura": [
+    "Reading",
+    "Lecture",
+    "Lettura",
+    "पठन",
+    "閲覧",
+    "阅读",
+    "閱讀"
+  ],
+  "Leer rama": [
+    "Read branch",
+    "Lire la branche",
+    "Leggi ramo",
+    "शाखा पढ़ें",
+    "枝を読む",
+    "阅读分支",
+    "閱讀分支"
+  ],
+  "Leer selección": [
+    "Read selection",
+    "Lire la sélection",
+    "Leggi selezione",
+    "चयन पढ़ें",
+    "選択範囲を読む",
+    "阅读所选内容",
+    "閱讀所選內容"
+  ],
+  "Leer volumen": [
+    "Read volume",
+    "Lire le tome",
+    "Leggi volume",
+    "खंड पढ़ें",
+    "巻を読む",
+    "阅读本卷",
+    "閱讀本卷"
+  ],
+  "Leer arco de una ficha…": [
+    "Read an entry’s arc…",
+    "Lire l’arc d’une fiche…",
+    "Leggi l’arco di una scheda…",
+    "प्रविष्टि की कथा पढ़ें…",
+    "項目の展開を読む…",
+    "阅读条目故事线…",
+    "閱讀項目故事線…"
+  ],
+  "Leer saga": [
+    "Read series",
+    "Lire la saga",
+    "Leggi saga",
+    "श्रृंखला पढ़ें",
+    "シリーズを読む",
+    "阅读系列",
+    "閱讀系列"
+  ],
+  "Quitar marcas": [
+    "Clear checks",
+    "Tout décocher",
+    "Deseleziona tutto",
+    "चिह्न हटाएँ",
+    "チェックを外す",
+    "取消勾选",
+    "取消勾選"
+  ],
+  "Paneles": [
+    "Panes",
+    "Panneaux",
+    "Pannelli",
+    "फलक",
+    "パネル",
+    "面板",
+    "面板"
+  ],
+  "Segundo documento…": [
+    "Second document…",
+    "Second document…",
+    "Secondo documento…",
+    "दूसरा दस्तावेज़…",
+    "別の文書…",
+    "第二个文档…",
+    "第二份文件…"
+  ],
+  "Otra vista de esta escena": [
+    "Another view of this scene",
+    "Autre vue de cette scène",
+    "Altra vista della scena",
+    "इस दृश्य का दूसरा दृश्यपटल",
+    "同じシーンを別表示",
+    "此场景的另一视图",
+    "此場景的另一檢視"
+  ],
+  "Dividir horizontalmente": [
+    "Split horizontally",
+    "Scinder horizontalement",
+    "Dividi orizzontalmente",
+    "क्षैतिज विभाजन",
+    "上下に分割",
+    "水平拆分",
+    "水平分割"
+  ],
+  "Dividir verticalmente": [
+    "Split vertically",
+    "Scinder verticalement",
+    "Dividi verticalmente",
+    "लंबवत विभाजन",
+    "左右に分割",
+    "垂直拆分",
+    "垂直分割"
+  ],
+  "Mostrar u ocultar árbol": [
+    "Show or hide tree",
+    "Afficher ou masquer l’arborescence",
+    "Mostra o nascondi albero",
+    "वृक्ष दिखाएँ या छिपाएँ",
+    "ツリーを表示・非表示",
+    "显示或隐藏树状图",
+    "顯示或隱藏樹狀圖"
+  ],
+  "Guardar espacio…": [
+    "Save workspace…",
+    "Enregistrer l’espace…",
+    "Salva spazio di lavoro…",
+    "कार्यस्थल सहेजें…",
+    "作業領域を保存…",
+    "保存工作区…",
+    "儲存工作區…"
+  ],
+  "Espacios guardados": [
+    "Saved workspaces",
+    "Espaces enregistrés",
+    "Spazi salvati",
+    "सहेजे कार्यस्थल",
+    "保存済みの作業領域",
+    "已保存的工作区",
+    "已儲存的工作區"
+  ],
+  "Cerrar panel lateral": [
+    "Close side pane",
+    "Fermer le panneau latéral",
+    "Chiudi pannello laterale",
+    "पार्श्व फलक बंद करें",
+    "サイドパネルを閉じる",
+    "关闭侧栏",
+    "關閉側欄"
+  ],
+  "Corcho": [
+    "Board",
+    "Tableau",
+    "Bacheca",
+    "पटल",
+    "ボード",
+    "看板",
+    "看板"
+  ],
+  "Orden del manuscrito": [
+    "Manuscript order",
+    "Ordre du manuscrit",
+    "Ordine del manoscritto",
+    "पांडुलिपि क्रम",
+    "原稿の順序",
+    "书稿顺序",
+    "書稿順序"
+  ],
+  "Punto de vista": [
+    "Point of view",
+    "Point de vue",
+    "Punto di vista",
+    "दृष्टिकोण",
+    "視点",
+    "视角",
+    "視角"
+  ],
+  "Estado de escritura": [
+    "Writing status",
+    "État de rédaction",
+    "Stato di scrittura",
+    "लेखन स्थिति",
+    "執筆状況",
+    "写作状态",
+    "寫作狀態"
+  ],
+  "Líneas argumentales": [
+    "Storylines",
+    "Fils narratifs",
+    "Linee narrative",
+    "कथासूत्र",
+    "筋書き",
+    "故事线",
+    "故事線"
+  ],
+  "Tiempo narrativo": [
+    "Story time",
+    "Temps du récit",
+    "Tempo narrativo",
+    "कथा समय",
+    "物語内の時間",
+    "故事时间",
+    "故事時間"
+  ],
+  "Vincular ficha…": [
+    "Link entry…",
+    "Lier une fiche…",
+    "Collega scheda…",
+    "प्रविष्टि जोड़ें…",
+    "項目をリンク…",
+    "关联条目…",
+    "連結項目…"
+  ],
+  "Registrar cambio…": [
+    "Record change…",
+    "Consigner un changement…",
+    "Registra cambiamento…",
+    "बदलाव दर्ज करें…",
+    "変化を記録…",
+    "记录变化…",
+    "記錄變化…"
+  ],
+  "Evolución y conocimiento": [
+    "Evolution and knowledge",
+    "Évolution et connaissances",
+    "Evoluzione e conoscenze",
+    "विकास और ज्ञान",
+    "変遷と知識",
+    "演变与认知",
+    "演變與認知"
+  ],
+  "Historial de hechos…": [
+    "Fact history…",
+    "Historique des faits…",
+    "Cronologia dei fatti…",
+    "तथ्यों का इतिहास…",
+    "事実の履歴…",
+    "事实历史…",
+    "事實歷史…"
+  ],
+  "Requiere escena anterior…": [
+    "Required earlier scene…",
+    "Scène préalable requise…",
+    "Scena precedente richiesta…",
+    "आवश्यक पिछला दृश्य…",
+    "前提となるシーン…",
+    "所需前序场景…",
+    "所需先前場景…"
+  ],
+  "Comprobar dependencias": [
+    "Check dependencies",
+    "Vérifier les dépendances",
+    "Verifica dipendenze",
+    "निर्भरताएँ जाँचें",
+    "依存関係を確認",
+    "检查依赖关系",
+    "檢查相依關係"
+  ],
+  "Guardar versión del libro…": [
+    "Save book version…",
+    "Enregistrer une version du livre…",
+    "Salva versione del libro…",
+    "पुस्तक संस्करण सहेजें…",
+    "本の版を保存…",
+    "保存图书版本…",
+    "儲存書籍版本…"
+  ],
+  "Versiones del volumen": [
+    "Volume versions",
+    "Versions du tome",
+    "Versioni del volume",
+    "खंड के संस्करण",
+    "巻のバージョン",
+    "本卷版本",
+    "本卷版本"
+  ],
+  "Comparar y recuperar…": [
+    "Compare and recover…",
+    "Comparer et restaurer…",
+    "Confronta e recupera…",
+    "तुलना और पुनर्प्राप्ति…",
+    "比較と復元…",
+    "比较并恢复…",
+    "比較與還原…"
+  ],
+  "Indicadores de estilo": [
+    "Style indicators",
+    "Indicateurs de style",
+    "Indicatori di stile",
+    "शैली संकेतक",
+    "文体指標",
+    "文风指标",
+    "文風指標"
+  ],
+  "Trabajo": [
+    "Work",
+    "Travail",
+    "Lavoro",
+    "काम",
+    "作業",
+    "工作",
+    "工作"
+  ],
+  "Progreso y reparto": [
+    "Progress and distribution",
+    "Progrès et répartition",
+    "Progressi e distribuzione",
+    "प्रगति और वितरण",
+    "進捗と分布",
+    "进度与分布",
+    "進度與分布"
+  ],
+  "Objetivos…": [
+    "Targets…",
+    "Objectifs…",
+    "Obiettivi…",
+    "लक्ष्य…",
+    "目標…",
+    "目标…",
+    "目標…"
+  ],
+  "Añadir referencia…": [
+    "Add reference…",
+    "Ajouter une référence…",
+    "Aggiungi riferimento…",
+    "संदर्भ जोड़ें…",
+    "資料を追加…",
+    "添加参考资料…",
+    "新增參考資料…"
+  ],
+  "Consultar referencias…": [
+    "Browse references…",
+    "Consulter les références…",
+    "Consulta riferimenti…",
+    "संदर्भ देखें…",
+    "資料を参照…",
+    "查看参考资料…",
+    "檢視參考資料…"
+  ],
+  "Perfil de publicación…": [
+    "Publishing profile…",
+    "Profil de publication…",
+    "Profilo di pubblicazione…",
+    "प्रकाशन प्रोफ़ाइल…",
+    "出版設定…",
+    "出版配置…",
+    "出版設定…"
+  ],
+  "Documentos del volumen": [
+    "Volume documents",
+    "Documents du tome",
+    "Documenti del volume",
+    "खंड के दस्तावेज़",
+    "巻の文書",
+    "卷内文档",
+    "卷內文件"
+  ],
+  "ESTRUCTURA": [
+    "STRUCTURE",
+    "STRUCTURE",
+    "STRUTTURA",
+    "संरचना",
+    "構成",
+    "结构",
+    "結構"
+  ],
+  "palabras": [
+    "words",
+    "mots",
+    "parole",
+    "शब्द",
+    "語",
+    "词",
+    "詞"
+  ],
+  "Escena": [
+    "Scene",
+    "Scène",
+    "Scena",
+    "दृश्य",
+    "シーン",
+    "场景",
+    "場景"
+  ],
+  "Editar en Manuscrito": [
+    "Edit in Manuscript",
+    "Modifier dans Manuscrit",
+    "Modifica in Manoscritto",
+    "पांडुलिपि में संपादित करें",
+    "原稿で編集",
+    "在书稿中编辑",
+    "在書稿中編輯"
+  ],
+  "Lectura continua": [
+    "Continuous reading",
+    "Lecture continue",
+    "Lettura continua",
+    "निरंतर पठन",
+    "連続表示",
+    "连续阅读",
+    "連續閱讀"
+  ],
+  "Seleccionar ficha": [
+    "Select entry",
+    "Sélectionner une fiche",
+    "Seleziona scheda",
+    "प्रविष्टि चुनें",
+    "項目を選択",
+    "选择条目",
+    "選擇項目"
+  ],
+  "Tipo personalizado": [
+    "Custom type",
+    "Type personnalisé",
+    "Tipo personalizzato",
+    "कस्टम प्रकार",
+    "カスタム種別",
+    "自定义类型",
+    "自訂類型"
+  ],
+  "Día del universo": [
+    "Day in the story world",
+    "Jour dans l’univers",
+    "Giorno nell’universo",
+    "कथा जगत का दिन",
+    "作中の日付番号",
+    "世界日序",
+    "世界日序"
+  ],
+  "Hora o momento": [
+    "Time or moment",
+    "Heure ou instant",
+    "Ora o momento",
+    "समय या क्षण",
+    "時刻",
+    "时间或时刻",
+    "時間或時刻"
+  ],
+  "Narrador": [
+    "Narrator",
+    "Narrateur",
+    "Narratore",
+    "कथावाचक",
+    "語り手",
+    "叙述者",
+    "敘述者"
+  ],
+  "Objetivo narrativo": [
+    "Narrative goal",
+    "Objectif narratif",
+    "Obiettivo narrativo",
+    "कथा लक्ष्य",
+    "物語上の目的",
+    "叙事目标",
+    "敘事目標"
+  ],
+  "Consecuencia": [
+    "Consequence",
+    "Conséquence",
+    "Conseguenza",
+    "परिणाम",
+    "結果",
+    "后果",
+    "後果"
+  ],
+  "Tensión (0–10)": [
+    "Tension (0–10)",
+    "Tension (0–10)",
+    "Tensione (0–10)",
+    "तनाव (0–10)",
+    "緊張度 (0–10)",
+    "紧张度 (0–10)",
+    "緊張度 (0–10)"
+  ],
+  "Explorar": [
+    "Explore",
+    "Explorer",
+    "Esplora",
+    "खोजें",
+    "探索",
+    "探索",
+    "探索"
+  ],
+  "Conectar…": [
+    "Connect…",
+    "Relier…",
+    "Connetti…",
+    "जोड़ें…",
+    "接続…",
+    "连接…",
+    "連接…"
+  ],
+  "Profundidad": [
+    "Depth",
+    "Profondeur",
+    "Profondità",
+    "गहराई",
+    "深さ",
+    "深度",
+    "深度"
+  ],
+  "Libre": [
+    "Freeform",
+    "Libre",
+    "Libera",
+    "मुक्त",
+    "自由配置",
+    "自由布局",
+    "自由配置"
+  ],
+  "Realidad": [
+    "Reality",
+    "Réalité",
+    "Realtà",
+    "वास्तविकता",
+    "現実",
+    "现实",
+    "現實"
+  ],
+  "Lector": [
+    "Reader",
+    "Lecteur",
+    "Lettore",
+    "पाठक",
+    "読者",
+    "读者",
+    "讀者"
+  ],
+  "Recuperar versión del proyecto…": [
+    "Restore project version…",
+    "Restaurer une version du projet…",
+    "Ripristina versione del progetto…",
+    "प्रोजेक्ट का संस्करण पुनर्स्थापित करें…",
+    "プロジェクトの版を復元…",
+    "恢复项目版本…",
+    "還原專案版本…"
+  ],
+  "Guardar versión del proyecto…": [
+    "Save project version…",
+    "Enregistrer une version du projet…",
+    "Salva versione del progetto…",
+    "प्रोजेक्ट का संस्करण सहेजें…",
+    "プロジェクトの版を保存…",
+    "保存项目版本…",
+    "儲存專案版本…"
+  ],
+  "Debe aparecer antes": [
+    "Must come earlier",
+    "Doit apparaître avant",
+    "Deve apparire prima",
+    "पहले आना चाहिए",
+    "先に配置してください",
+    "必须在前面出现",
+    "必須先出現"
+  ],
+  "Preparación excluida": [
+    "Setup scene excluded",
+    "Scène préparatoire exclue",
+    "Scena preparatoria esclusa",
+    "तैयारी का दृश्य बाहर है",
+    "伏線のシーンが対象外です",
+    "铺垫场景已排除",
+    "鋪陳場景已排除"
+  ],
+  "Dependencias": [
+    "Dependencies",
+    "Dépendances",
+    "Dipendenze",
+    "निर्भरताएँ",
+    "依存関係",
+    "依赖关系",
+    "相依關係"
+  ],
+  "fichas": [
+    "entries",
+    "fiches",
+    "schede",
+    "प्रविष्टियाँ",
+    "項目",
+    "条目",
+    "項目"
+  ],
+  "documentos": [
+    "documents",
+    "documents",
+    "documenti",
+    "दस्तावेज़",
+    "文書",
+    "文档",
+    "文件"
+  ],
+  "Falta la escena de preparación": [
+    "Missing setup scene",
+    "Scène préparatoire manquante",
+    "Scena preparatoria mancante",
+    "तैयारी का दृश्य ग़ायब है",
+    "伏線のシーンがありません",
+    "缺少铺垫场景",
+    "缺少鋪陳場景"
+  ],
+  "¿Compilar pese a los avisos de continuidad?": [
+    "Compile despite continuity warnings?",
+    "Compiler malgré les alertes de continuité ?",
+    "Compilare nonostante gli avvisi di continuità?",
+    "निरंतरता की चेतावनियों के बावजूद संकलित करें?",
+    "整合性の警告を無視して出力しますか？",
+    "忽略连贯性警告并编译？",
+    "忽略連貫性警告並編譯？"
+  ],
+  "Abrir otra versión…": [
+    "Open another version…",
+    "Ouvrir une autre version…",
+    "Apri altra versione…",
+    "दूसरा संस्करण खोलें…",
+    "別の版を開く…",
+    "打开其他版本…",
+    "開啟其他版本…"
+  ],
+  "Escribe un nombre para la versión.": [
+    "Enter a version name.",
+    "Nommez cette version.",
+    "Assegna un nome alla versione.",
+    "संस्करण का नाम लिखें।",
+    "版の名前を入力してください。",
+    "请输入版本名称。",
+    "請輸入版本名稱。"
+  ],
+  "La versión no ha superado la verificación.": [
+    "Version verification failed.",
+    "Échec de la vérification de la version.",
+    "Verifica della versione non riuscita.",
+    "संस्करण सत्यापन विफल रहा।",
+    "版の検証に失敗しました。",
+    "版本验证失败。",
+    "版本驗證失敗。"
+  ],
+  "Se creará una copia independiente. El original se conservará.": [
+    "A separate copy will be created. The original will be kept.",
+    "Une copie indépendante sera créée. L’original sera conservé.",
+    "Verrà creata una copia separata. L’originale sarà conservato.",
+    "अलग प्रति बनेगी। मूल सुरक्षित रहेगा।",
+    "別のコピーを作成し、元のファイルは保持します。",
+    "将创建独立副本并保留原件。",
+    "將建立獨立副本並保留原件。"
+  ],
+  "¿Abrir la copia recuperada?": [
+    "Open the restored copy?",
+    "Ouvrir la copie restaurée ?",
+    "Aprire la copia ripristinata?",
+    "पुनर्स्थापित प्रति खोलें?",
+    "復元したコピーを開きますか？",
+    "打开恢复的副本？",
+    "開啟還原的副本？"
+  ],
+  "La selección crearía una dependencia circular.": [
+    "This selection would create a circular dependency.",
+    "Cette sélection créerait une dépendance circulaire.",
+    "La selezione creerebbe una dipendenza circolare.",
+    "इस चयन से चक्रीय निर्भरता बनेगी।",
+    "この選択では循環参照が発生します。",
+    "所选内容将导致循环依赖。",
+    "選取內容將造成循環相依。"
+  ],
+  "Elige un nombre de archivo nuevo.": [
+    "Choose a new file name.",
+    "Choisissez un nouveau nom de fichier.",
+    "Scegli un nuovo nome file.",
+    "नया फ़ाइल नाम चुनें।",
+    "新しいファイル名を指定してください。",
+    "请选择新文件名。",
+    "請選擇新檔名。"
+  ],
+  "Versión guardada": [
+    "Version saved",
+    "Version enregistrée",
+    "Versione salvata",
+    "संस्करण सहेजा गया",
+    "版を保存しました",
+    "版本已保存",
+    "版本已儲存"
+  ],
+  "Escenas de preparación": [
+    "Setup scenes",
+    "Scènes préparatoires",
+    "Scene preparatorie",
+    "तैयारी के दृश्य",
+    "伏線のシーン",
+    "铺垫场景",
+    "鋪陳場景"
+  ],
+  "Calendario de escritura": [
+    "Writing calendar",
+    "Calendrier d’écriture",
+    "Calendario di scrittura",
+    "लेखन कैलेंडर",
+    "執筆カレンダー",
+    "写作日历",
+    "寫作日曆"
+  ],
+  "Pausar o reanudar": [
+    "Pause or resume",
+    "Suspendre ou reprendre",
+    "Pausa o riprendi",
+    "रोकें या फिर शुरू करें",
+    "一時停止・再開",
+    "暂停或继续",
+    "暫停或繼續"
+  ],
+  "Terminar sesión": [
+    "End session",
+    "Terminer la séance",
+    "Termina sessione",
+    "सत्र समाप्त करें",
+    "セッションを終了",
+    "结束写作时段",
+    "結束寫作時段"
+  ],
+  "Exportar actividad…": [
+    "Export activity…",
+    "Exporter l’activité…",
+    "Esporta attività…",
+    "गतिविधि निर्यात करें…",
+    "活動記録を出力…",
+    "导出活动记录…",
+    "匯出活動記錄…"
+  ],
+  "Sesión": [
+    "Session",
+    "Séance",
+    "Sessione",
+    "सत्र",
+    "セッション",
+    "写作时段",
+    "寫作時段"
+  ],
+  "Duración en minutos": [
+    "Duration in minutes",
+    "Durée en minutes",
+    "Durata in minuti",
+    "अवधि मिनटों में",
+    "時間（分）",
+    "时长（分钟）",
+    "時長（分鐘）"
+  ],
+  "Elige entre 1 y 720 minutos.": [
+    "Choose 1 to 720 minutes.",
+    "Choisissez entre 1 et 720 minutes.",
+    "Scegli da 1 a 720 minuti.",
+    "1 से 720 मिनट चुनें।",
+    "1～720 分を指定してください。",
+    "请选择 1 至 720 分钟。",
+    "請選擇 1 至 720 分鐘。"
+  ],
+  "Sesión terminada": [
+    "Session complete",
+    "Séance terminée",
+    "Sessione terminata",
+    "सत्र समाप्त",
+    "セッション終了",
+    "写作时段结束",
+    "寫作時段結束"
+  ],
+  "Día": [
+    "Day",
+    "Jour",
+    "Giorno",
+    "दिन",
+    "日",
+    "日",
+    "日"
+  ],
+  "Semana": [
+    "Week",
+    "Semaine",
+    "Settimana",
+    "सप्ताह",
+    "週",
+    "周",
+    "週"
+  ],
+  "Mes": [
+    "Month",
+    "Mois",
+    "Mese",
+    "महीना",
+    "月",
+    "月",
+    "月"
+  ],
+  "Palabras por semana": [
+    "Words per week",
+    "Mots par semaine",
+    "Parole a settimana",
+    "साप्ताहिक शब्द",
+    "週の単語数",
+    "每周字数",
+    "每週字數"
+  ],
+  "Palabras por mes": [
+    "Words per month",
+    "Mots par mois",
+    "Parole al mese",
+    "मासिक शब्द",
+    "月の単語数",
+    "每月字数",
+    "每月字數"
+  ],
+  "Editar dependencias": [
+    "Edit dependencies",
+    "Modifier les dépendances",
+    "Modifica dipendenze",
+    "निर्भरताएँ बदलें",
+    "依存関係を編集",
+    "编辑依赖关系",
+    "編輯相依關係"
+  ],
+  "Comparar": [
+    "Compare",
+    "Comparer",
+    "Confronta",
+    "तुलना करें",
+    "比較",
+    "比较",
+    "比較"
+  ],
+  "Dependencias que revisar": [
+    "Dependencies to review",
+    "Dépendances à vérifier",
+    "Dipendenze da controllare",
+    "जाँचने योग्य निर्भरताएँ",
+    "確認が必要な依存関係",
+    "待检查的依赖关系",
+    "待檢查的相依關係"
+  ],
+  "Exportar tablero SVG…": [
+    "Export board as SVG…",
+    "Exporter le tableau en SVG…",
+    "Esporta bacheca SVG…",
+    "बोर्ड SVG में निर्यात करें…",
+    "ボードを SVG で出力…",
+    "导出 SVG 看板…",
+    "匯出 SVG 看板…"
+  ],
+  "Sin resultados": [
+    "No results",
+    "Aucun résultat",
+    "Nessun risultato",
+    "कोई परिणाम नहीं",
+    "結果なし",
+    "无结果",
+    "無結果"
+  ],
+  "Marcar extremo · F8": [
+    "Mark endpoint · F8",
+    "Marquer une extrémité · F8",
+    "Segna un estremo · F8",
+    "छोर चिह्नित करें · F8",
+    "端点を指定 · F8",
+    "标记端点 · F8",
+    "標記端點 · F8"
+  ],
+  "Seleccionar toda la lectura": [
+    "Select entire reading",
+    "Sélectionner toute la lecture",
+    "Seleziona tutta la lettura",
+    "पूरा पाठ चुनें",
+    "表示中の文書をすべて選択",
+    "选择全部阅读内容",
+    "選取全部閱讀內容"
+  ],
+  "Copiar pasaje": [
+    "Copy passage",
+    "Copier le passage",
+    "Copia brano",
+    "अंश कॉपी करें",
+    "範囲をコピー",
+    "复制选段",
+    "複製選段"
+  ],
+  "Color del texto…": [
+    "Text color…",
+    "Couleur du texte…",
+    "Colore del testo…",
+    "पाठ का रंग…",
+    "文字色…",
+    "文字颜色…",
+    "文字顏色…"
+  ],
+  "Borrar pasaje": [
+    "Delete passage",
+    "Supprimer le passage",
+    "Elimina brano",
+    "अंश हटाएँ",
+    "範囲を削除",
+    "删除选段",
+    "刪除選段"
+  ],
+  "Deshacer edición del pasaje": [
+    "Undo passage edit",
+    "Annuler la modification du passage",
+    "Annulla modifica del brano",
+    "अंश का संपादन पूर्ववत करें",
+    "範囲の編集を取り消す",
+    "撤销选段编辑",
+    "復原選段編輯"
+  ],
+  "Cancelar selección": [
+    "Cancel selection",
+    "Annuler la sélection",
+    "Annulla selezione",
+    "चयन रद्द करें",
+    "選択を解除",
+    "取消选择",
+    "取消選取"
+  ],
+  "Inicio marcado. Sitúa el cursor al final y pulsa F8.": [
+    "Start marked. Place the cursor at the end and press F8.",
+    "Début marqué. Placez le curseur à la fin et appuyez sur F8.",
+    "Inizio segnato. Posiziona il cursore alla fine e premi F8.",
+    "आरंभ चिह्नित है। अंत में कर्सर रखकर F8 दबाएँ।",
+    "始点を指定しました。終点にカーソルを置き F8 を押してください。",
+    "起点已标记。请将光标移到终点并按 F8。",
+    "起點已標記。請將游標移到終點並按 F8。"
+  ],
+  "El texto ha cambiado. Vuelve a seleccionar el pasaje.": [
+    "The text has changed. Select the passage again.",
+    "Le texte a changé. Sélectionnez à nouveau le passage.",
+    "Il testo è cambiato. Seleziona di nuovo il brano.",
+    "पाठ बदल गया है। अंश फिर से चुनें।",
+    "本文が変更されました。範囲を選び直してください。",
+    "文本已更改。请重新选择。",
+    "文字已變更。請重新選取。"
+  ],
+  "Se borrará el texto seleccionado. Se conservarán los documentos.": [
+    "The selected text will be deleted. Documents will be kept.",
+    "Le texte sélectionné sera supprimé. Les documents seront conservés.",
+    "Il testo selezionato verrà eliminato. I documenti saranno conservati.",
+    "चुना हुआ पाठ हटेगा। दस्तावेज़ बने रहेंगे।",
+    "選択したテキストを削除します。文書は保持されます。",
+    "所选文本将被删除。文档将保留。",
+    "所選文字將被刪除。文件將保留。"
+  ],
+  "Hay cambios posteriores. Usa el historial de cada escena.": [
+    "There are later changes. Use each scene’s history.",
+    "Des modifications ont suivi. Utilisez l’historique de chaque scène.",
+    "Ci sono modifiche successive. Usa la cronologia di ogni scena.",
+    "बाद में बदलाव हुए हैं। हर दृश्य का इतिहास देखें।",
+    "その後の変更があります。各シーンの履歴を使ってください。",
+    "之后已有更改。请使用各场景的历史记录。",
+    "之後已有變更。請使用各場景的歷程記錄。"
+  ],
+  "La operación alteraría el texto. Se conserva el original.": [
+    "The operation would alter the text. The original is preserved.",
+    "L’opération modifierait le texte. L’original est conservé.",
+    "L’operazione altererebbe il testo. L’originale è conservato.",
+    "इससे पाठ बदल जाएगा। मूल सुरक्षित है।",
+    "本文が変わるため元の内容を保持しました。",
+    "操作会改变文本。已保留原文。",
+    "操作會改變文字。已保留原文。"
+  ],
+  "Editar pasaje…": [
+    "Edit passage…",
+    "Modifier le passage…",
+    "Modifica brano…",
+    "अंश संपादित करें…",
+    "範囲を編集…",
+    "编辑选段…",
+    "編輯選段…"
+  ],
+  "Texto nuevo": [
+    "New text",
+    "Nouveau texte",
+    "Nuovo testo",
+    "नया पाठ",
+    "新しいテキスト",
+    "新文本",
+    "新文字"
+  ],
+  "El cambio afecta a una referencia o a un objeto protegido. Revisa la selección.": [
+    "This change affects a reference or a protected object. Check the selection.",
+    "Cette modification touche une référence ou un objet protégé. Vérifiez la sélection.",
+    "La modifica riguarda un riferimento o un oggetto protetto. Controlla la selezione.",
+    "इस बदलाव से कोई संदर्भ या सुरक्षित वस्तु प्रभावित होगी। चयन जाँचें।",
+    "参照または保護されたオブジェクトに影響します。選択範囲を確認してください。",
+    "此更改会影响引用或受保护的对象。请检查选区。",
+    "此變更會影響參照或受保護的物件。請檢查選取範圍。"
+  ],
+  "Pestañas de lectura": [
+    "Reading tabs",
+    "Onglets de lecture",
+    "Schede di lettura",
+    "पठन टैब",
+    "閲覧タブ",
+    "阅读标签页",
+    "閱讀分頁"
+  ],
+  "Nueva pestaña…": [
+    "New tab…",
+    "Nouvel onglet…",
+    "Nuova scheda…",
+    "नया टैब…",
+    "新しいタブ…",
+    "新建标签页…",
+    "新增分頁…"
+  ],
+  "Cerrar pestaña": [
+    "Close tab",
+    "Fermer l’onglet",
+    "Chiudi scheda",
+    "टैब बंद करें",
+    "タブを閉じる",
+    "关闭标签页",
+    "關閉分頁"
+  ],
+  "Duplicar pestaña": [
+    "Duplicate tab",
+    "Dupliquer l’onglet",
+    "Duplica scheda",
+    "टैब की प्रतिलिपि बनाएँ",
+    "タブを複製",
+    "复制标签页",
+    "複製分頁"
+  ],
+  "Abrir en otra ventana": [
+    "Open in another window",
+    "Ouvrir dans une autre fenêtre",
+    "Apri in un’altra finestra",
+    "दूसरी विंडो में खोलें",
+    "別ウィンドウで開く",
+    "在其他窗口中打开",
+    "在其他視窗中開啟"
+  ],
+  "Acoplar en paralelo": [
+    "Dock alongside",
+    "Ancrer côte à côte",
+    "Affianca",
+    "साथ में डॉक करें",
+    "横にドッキング",
+    "并排停靠",
+    "並排停駐"
+  ],
+  "Mover a una pestaña": [
+    "Move to a tab",
+    "Déplacer vers un onglet",
+    "Sposta in una scheda",
+    "टैब में ले जाएँ",
+    "タブに移動",
+    "移至标签页",
+    "移至分頁"
+  ],
+  "Acoplar a la izquierda": [
+    "Dock left",
+    "Ancrer à gauche",
+    "Ancora a sinistra",
+    "बाईं ओर डॉक करें",
+    "左にドッキング",
+    "停靠到左侧",
+    "停駐於左側"
+  ],
+  "Acoplar a la derecha": [
+    "Dock right",
+    "Ancrer à droite",
+    "Ancora a destra",
+    "दाईं ओर डॉक करें",
+    "右にドッキング",
+    "停靠到右侧",
+    "停駐於右側"
+  ],
+  "Acoplar arriba": [
+    "Dock at top",
+    "Ancrer en haut",
+    "Ancora in alto",
+    "ऊपर डॉक करें",
+    "上にドッキング",
+    "停靠到顶部",
+    "停駐於上方"
+  ],
+  "Acoplar abajo": [
+    "Dock at bottom",
+    "Ancrer en bas",
+    "Ancora in basso",
+    "नीचे डॉक करें",
+    "下にドッキング",
+    "停靠到底部",
+    "停駐於下方"
+  ],
+  "Arrastra a un borde del editor": [
+    "Drag to an edge of the editor",
+    "Faites glisser vers un bord de l’éditeur",
+    "Trascina su un bordo dell’editor",
+    "संपादक के किनारे तक खींचें",
+    "エディターの端にドラッグ",
+    "拖到编辑器边缘",
+    "拖曳到編輯器邊緣"
+  ],
+  "Capas y marcos": [
+    "Layers and frames",
+    "Calques et cadres",
+    "Livelli e cornici",
+    "परतें और फ़्रेम",
+    "レイヤーとフレーム",
+    "图层和框架",
+    "圖層與框架"
+  ],
+  "Capa": [
+    "Layer",
+    "Calque",
+    "Livello",
+    "परत",
+    "レイヤー",
+    "图层",
+    "圖層"
+  ],
+  "Marco": [
+    "Frame",
+    "Cadre",
+    "Cornice",
+    "फ़्रेम",
+    "フレーム",
+    "框架",
+    "框架"
+  ],
+  "Oculta": [
+    "Hidden",
+    "Masqué",
+    "Nascosto",
+    "छिपी हुई",
+    "非表示",
+    "已隐藏",
+    "已隱藏"
+  ],
+  "Seleccionar tarjetas": [
+    "Select cards",
+    "Sélectionner les cartes",
+    "Seleziona schede",
+    "कार्ड चुनें",
+    "カードを選択",
+    "选择卡片",
+    "選取卡片"
+  ],
+  "Cambiar nombre": [
+    "Rename",
+    "Renommer",
+    "Rinomina",
+    "नाम बदलें",
+    "名前を変更",
+    "重命名",
+    "重新命名"
+  ],
+  "Color del marco…": [
+    "Frame color…",
+    "Couleur du cadre…",
+    "Colore della cornice…",
+    "फ़्रेम का रंग…",
+    "フレームの色…",
+    "框架颜色…",
+    "框架顏色…"
+  ],
+  "Mostrar capa": [
+    "Show layer",
+    "Afficher le calque",
+    "Mostra livello",
+    "परत दिखाएँ",
+    "レイヤーを表示",
+    "显示图层",
+    "顯示圖層"
+  ],
+  "Ocultar capa": [
+    "Hide layer",
+    "Masquer le calque",
+    "Nascondi livello",
+    "परत छिपाएँ",
+    "レイヤーを非表示",
+    "隐藏图层",
+    "隱藏圖層"
+  ],
+  "Añadir selección": [
+    "Add selection",
+    "Ajouter la sélection",
+    "Aggiungi selezione",
+    "चयन जोड़ें",
+    "選択範囲を追加",
+    "添加所选内容",
+    "加入所選項目"
+  ],
+  "Quitar selección": [
+    "Remove selection",
+    "Retirer la sélection",
+    "Rimuovi selezione",
+    "चयन हटाएँ",
+    "選択範囲を除外",
+    "移除所选内容",
+    "移除所選項目"
+  ],
+  "Eliminar grupo": [
+    "Delete group",
+    "Supprimer le groupe",
+    "Elimina gruppo",
+    "समूह हटाएँ",
+    "グループを削除",
+    "删除组",
+    "刪除群組"
+  ],
+  "Se conservarán las tarjetas.": [
+    "Cards will be kept.",
+    "Les cartes seront conservées.",
+    "Le schede verranno conservate.",
+    "कार्ड बने रहेंगे।",
+    "カードは保持されます。",
+    "将保留卡片。",
+    "將保留卡片。"
+  ],
+  "El grupo quedaría vacío. Usa Eliminar grupo.": [
+    "The group would be empty. Use Delete group.",
+    "Le groupe serait vide. Utilisez Supprimer le groupe.",
+    "Il gruppo rimarrebbe vuoto. Usa Elimina gruppo.",
+    "समूह खाली हो जाएगा। समूह हटाएँ चुनें।",
+    "空になるため、グループを削除してください。",
+    "组将为空。请选择删除组。",
+    "群組將為空。請選擇刪除群組。"
+  ],
+  "Usa un nombre único de hasta 90 caracteres.": [
+    "Use a unique name up to 90 characters long.",
+    "Choisissez un nom unique de 90 caractères maximum.",
+    "Usa un nome univoco di massimo 90 caratteri.",
+    "90 अक्षरों तक का अलग नाम चुनें।",
+    "90 文字以内で重複しない名前を指定してください。",
+    "请使用不超过 90 个字符的唯一名称。",
+    "請使用不超過 90 個字元的唯一名稱。"
+  ],
+  "Ctrl + clic para seleccionar varias tarjetas. Mayús + arrastre para marcar un área.": [
+    "Ctrl + click selects multiple cards. Shift + drag selects an area.",
+    "Ctrl + clic pour sélectionner plusieurs cartes. Maj + glisser pour une zone.",
+    "Ctrl + clic per selezionare più schede. Maiusc + trascina per un’area.",
+    "कई कार्ड के लिए Ctrl + क्लिक। क्षेत्र के लिए Shift दबाकर खींचें।",
+    "Ctrl＋クリックで複数選択。Shift＋ドラッグで範囲選択。",
+    "Ctrl + 单击多选卡片。Shift + 拖动选择区域。",
+    "Ctrl + 點擊多選卡片。Shift + 拖曳選取區域。"
+  ],
+  "Posiciones diferentes": [
+    "Different positions",
+    "Positions différentes",
+    "Posizioni diverse",
+    "अलग स्थान",
+    "位置の違い",
+    "位置不同",
+    "位置不同"
+  ],
+  "Restaurar distribución y filtros": [
+    "Restore layout and filters",
+    "Restaurer la disposition et les filtres",
+    "Ripristina disposizione e filtri",
+    "लेआउट और फ़िल्टर पुनर्स्थापित करें",
+    "配置とフィルターを復元",
+    "恢复布局和筛选条件",
+    "還原配置與篩選條件"
+  ],
+  "Abrir vista": [
+    "Open view",
+    "Ouvrir la vue",
+    "Apri vista",
+    "दृश्य खोलें",
+    "ビューを開く",
+    "打开视图",
+    "開啟檢視"
+  ],
+  "La selección está vacía.": [
+    "The selection is empty.",
+    "La sélection est vide.",
+    "La selezione è vuota.",
+    "चयन खाली है।",
+    "何も選択されていません。",
+    "未选择任何内容。",
+    "尚未選取任何內容。"
+  ],
+  "Cronología alternativa": [
+    "Alternate timeline",
+    "Chronologie alternative",
+    "Cronologia alternativa",
+    "वैकल्पिक समयरेखा",
+    "別の時間軸",
+    "其他时间线",
+    "其他時間線"
+  ],
+  "Común a todas las cronologías": [
+    "Shared by all timelines",
+    "Commun à toutes les chronologies",
+    "Comune a tutte le cronologie",
+    "सभी समयरेखाओं में साझा",
+    "全時間軸で共通",
+    "所有时间线共用",
+    "所有時間線共用"
+  ],
+  "Trayecto": [
+    "Journey",
+    "Trajet",
+    "Tragitto",
+    "यात्रा",
+    "移動",
+    "行程",
+    "行程"
+  ],
+  "Entrada de recursos": [
+    "Receive resources",
+    "Entrée de ressources",
+    "Entrata di risorse",
+    "संसाधन प्राप्ति",
+    "資源の入手",
+    "资源入库",
+    "資源入庫"
+  ],
+  "Consumo": [
+    "Consumption",
+    "Consommation",
+    "Consumo",
+    "खपत",
+    "消費",
+    "消耗",
+    "消耗"
+  ],
+  "Transferencia": [
+    "Transfer",
+    "Transfert",
+    "Trasferimento",
+    "हस्तांतरण",
+    "譲渡",
+    "转移",
+    "轉移"
+  ],
+  "Movimientos de la escena": [
+    "Scene transactions and journeys",
+    "Mouvements de la scène",
+    "Movimenti della scena",
+    "दृश्य की गतिविधियाँ",
+    "シーンの移動と取引",
+    "场景中的行程与交易",
+    "場景中的行程與交易"
+  ],
+  "Revisa las fichas y la cantidad.": [
+    "Check the entries and quantity.",
+    "Vérifiez les fiches et la quantité.",
+    "Verifica le schede e la quantità.",
+    "प्रविष्टियाँ और मात्रा जाँचें।",
+    "項目と数量を確認してください。",
+    "请检查条目和数量。",
+    "請檢查項目和數量。"
+  ],
+  "Falta una ficha vinculada": [
+    "Missing linked entry",
+    "Fiche liée introuvable",
+    "Scheda collegata mancante",
+    "संबद्ध प्रविष्टि नहीं मिली",
+    "関連項目がありません",
+    "缺少关联条目",
+    "缺少關聯項目"
+  ],
+  "Indica día y hora (HH:mm).": [
+    "Enter the day and time (HH:mm).",
+    "Indiquez le jour et l’heure (HH:mm).",
+    "Indica giorno e ora (HH:mm).",
+    "दिन और समय दर्ज करें (HH:mm)।",
+    "日と時刻を入力してください (HH:mm)。",
+    "请输入日期和时间 (HH:mm)。",
+    "請輸入日期與時間 (HH:mm)。"
+  ],
+  "Trayectos solapados": [
+    "Overlapping journeys",
+    "Trajets qui se chevauchent",
+    "Tragitti sovrapposti",
+    "यात्राओं के समय में टकराव",
+    "移動時間の重複",
+    "行程时间冲突",
+    "行程時間衝突"
+  ],
+  "Origen incoherente": [
+    "Inconsistent starting point",
+    "Point de départ incohérent",
+    "Partenza incoerente",
+    "प्रस्थान स्थान में विसंगति",
+    "出発地の不一致",
+    "出发地不一致",
+    "出發地不一致"
+  ],
+  "Saldo negativo": [
+    "Negative balance",
+    "Solde négatif",
+    "Saldo negativo",
+    "ऋणात्मक शेष",
+    "残高不足",
+    "余额为负",
+    "餘額為負"
+  ],
+  "Llegada": [
+    "Arrival",
+    "Arrivée",
+    "Arrivo",
+    "आगमन",
+    "到着",
+    "到达",
+    "抵達"
+  ],
+  "Preparación en otra cronología": [
+    "Setup in a different timeline",
+    "Préparation dans une autre chronologie",
+    "Preparazione in un’altra cronologia",
+    "दूसरी समयरेखा में तैयारी",
+    "別の時間軸の伏線",
+    "铺垫在其他时间线",
+    "鋪陳在其他時間線"
+  ],
+  "Revisa los movimientos antes de eliminar o fusionar la ficha.": [
+    "Review journeys and transactions before deleting or merging this entry.",
+    "Vérifiez les mouvements avant de supprimer ou de fusionner la fiche.",
+    "Controlla i movimenti prima di eliminare o unire la scheda.",
+    "प्रविष्टि हटाने या मिलाने से पहले गतिविधियाँ जाँचें।",
+    "項目の削除や統合の前に移動と取引を確認してください。",
+    "删除或合并条目前请检查行程和交易。",
+    "刪除或合併項目前請檢查行程和交易。"
+  ],
+  "Duración (minutos)": [
+    "Duration (minutes)",
+    "Durée (minutes)",
+    "Durata (minuti)",
+    "अवधि (मिनट)",
+    "所要時間（分）",
+    "时长（分钟）",
+    "時間長度（分鐘）"
+  ],
+  "Cantidad": [
+    "Quantity",
+    "Quantité",
+    "Quantità",
+    "मात्रा",
+    "数量",
+    "数量",
+    "數量"
+  ],
+  "Titular o viajero": [
+    "Holder or traveller",
+    "Détenteur ou voyageur",
+    "Titolare o viaggiatore",
+    "धारक या यात्री",
+    "所有者または移動者",
+    "持有者或旅行者",
+    "持有者或旅行者"
+  ],
+  "Recurso": [
+    "Resource",
+    "Ressource",
+    "Risorsa",
+    "संसाधन",
+    "資源",
+    "资源",
+    "資源"
+  ],
+  "Hora de la escena (HH:mm)": [
+    "Scene time (HH:mm)",
+    "Heure de la scène (HH:mm)",
+    "Ora della scena (HH:mm)",
+    "दृश्य का समय (HH:mm)",
+    "シーンの時刻 (HH:mm)",
+    "场景时间 (HH:mm)",
+    "場景時間 (HH:mm)"
+  ],
+  "Trayectos y recursos": [
+    "Journeys and resources",
+    "Trajets et ressources",
+    "Tragitti e risorse",
+    "यात्राएँ और संसाधन",
+    "移動と資源",
+    "行程和资源",
+    "行程與資源"
+  ],
+  "Lectura en voz alta": [
+    "Read aloud",
+    "Lecture à voix haute",
+    "Lettura ad alta voce",
+    "ज़ोर से पढ़ें",
+    "読み上げ",
+    "朗读",
+    "朗讀"
+  ],
+  "Voz": [
+    "Voice",
+    "Voix",
+    "Voce",
+    "आवाज़",
+    "音声",
+    "语音",
+    "語音"
+  ],
+  "Velocidad": [
+    "Speed",
+    "Vitesse",
+    "Velocità",
+    "गति",
+    "速度",
+    "速度",
+    "速度"
+  ],
+  "Reproducir": [
+    "Play",
+    "Lire",
+    "Riproduci",
+    "चलाएँ",
+    "再生",
+    "播放",
+    "播放"
+  ],
+  "Pausa": [
+    "Pause",
+    "Pause",
+    "Pausa",
+    "विराम",
+    "一時停止",
+    "暂停",
+    "暫停"
+  ],
+  "Reanudar": [
+    "Resume",
+    "Reprendre",
+    "Riprendi",
+    "फिर शुरू करें",
+    "再開",
+    "继续",
+    "繼續"
+  ],
+  "Detener": [
+    "Stop",
+    "Arrêter",
+    "Interrompi",
+    "रोकें",
+    "停止",
+    "停止",
+    "停止"
+  ],
+  "Anterior": [
+    "Previous",
+    "Précédent",
+    "Precedente",
+    "पिछला",
+    "前へ",
+    "上一个",
+    "上一個"
+  ],
+  "No hay voces disponibles.": [
+    "No voices available.",
+    "Aucune voix disponible.",
+    "Nessuna voce disponibile.",
+    "कोई आवाज़ उपलब्ध नहीं है।",
+    "利用可能な音声がありません。",
+    "没有可用的语音。",
+    "沒有可用的語音。"
+  ],
+  "No hay texto para leer.": [
+    "No text to read.",
+    "Aucun texte à lire.",
+    "Nessun testo da leggere.",
+    "पढ़ने के लिए कोई पाठ नहीं है।",
+    "読み上げるテキストがありません。",
+    "没有可朗读的文本。",
+    "沒有可朗讀的文字。"
+  ],
+  "No se pudo reproducir la voz.": [
+    "Voice playback failed.",
+    "Impossible de lire le texte à voix haute.",
+    "Riproduzione vocale non riuscita.",
+    "आवाज़ चलाने में त्रुटि हुई।",
+    "音声を再生できませんでした。",
+    "无法播放语音。",
+    "無法播放語音。"
+  ],
+  "Cambios": [
+    "Changes",
+    "Modifications",
+    "Modifiche",
+    "परिवर्तन",
+    "変更点",
+    "更改",
+    "變更"
+  ],
+  "Bloques": [
+    "Blocks",
+    "Blocs",
+    "Blocchi",
+    "खंड",
+    "ブロック",
+    "文本块",
+    "文字區塊"
+  ],
+  "Palabras": [
+    "Words",
+    "Mots",
+    "Parole",
+    "शब्द",
+    "単語",
+    "词语",
+    "詞語"
+  ],
+  "Sin diferencias": [
+    "No differences",
+    "Aucune différence",
+    "Nessuna differenza",
+    "कोई अंतर नहीं",
+    "相違なし",
+    "没有差异",
+    "沒有差異"
+  ],
+  "Recuperar selección": [
+    "Restore selection",
+    "Restaurer la sélection",
+    "Ripristina selezione",
+    "चयन पुनर्स्थापित करें",
+    "選択範囲を復元",
+    "恢复所选内容",
+    "還原選取範圍"
+  ],
+  "Tamaño": [
+    "Size",
+    "Taille",
+    "Dimensione",
+    "आकार",
+    "サイズ",
+    "大小",
+    "大小"
+  ],
+  "Tachado": [
+    "Strikethrough",
+    "Barré",
+    "Barrato",
+    "स्ट्राइकथ्रू",
+    "取り消し線",
+    "删除线",
+    "刪除線"
+  ],
+  "Color": [
+    "Colour",
+    "Couleur",
+    "Colore",
+    "रंग",
+    "色",
+    "颜色",
+    "顏色"
+  ],
+  "Alineación": [
+    "Alignment",
+    "Alignement",
+    "Allineamento",
+    "संरेखण",
+    "配置",
+    "对齐",
+    "對齊"
+  ],
+  "Sangría izquierda": [
+    "Left indent",
+    "Retrait gauche",
+    "Rientro sinistro",
+    "बायाँ इंडेंट",
+    "左インデント",
+    "左缩进",
+    "左縮排"
+  ],
+  "Sangría derecha": [
+    "Right indent",
+    "Retrait droit",
+    "Rientro destro",
+    "दायाँ इंडेंट",
+    "右インデント",
+    "右缩进",
+    "右縮排"
+  ],
+  "Primera línea": [
+    "First line",
+    "Première ligne",
+    "Prima riga",
+    "पहली पंक्ति",
+    "最初の行",
+    "首行",
+    "首行"
+  ],
+  "Numeración": [
+    "Numbering",
+    "Numérotation",
+    "Numerazione",
+    "क्रमांकन",
+    "段落番号",
+    "编号",
+    "編號"
+  ],
+  "Centro de investigación": [
+    "Research centre",
+    "Centre de recherche",
+    "Centro di ricerca",
+    "शोध केंद्र",
+    "資料センター",
+    "研究中心",
+    "研究中心"
+  ],
+  "Ficha bibliográfica": [
+    "Source details",
+    "Notice bibliographique",
+    "Scheda bibliografica",
+    "स्रोत विवरण",
+    "書誌情報",
+    "书目信息",
+    "書目資訊"
+  ],
+  "Bibliografía": [
+    "Bibliography",
+    "Bibliographie",
+    "Bibliografia",
+    "ग्रंथसूची",
+    "参考文献",
+    "参考文献",
+    "參考文獻"
+  ],
+  "Autor": [
+    "Author",
+    "Auteur",
+    "Autore",
+    "लेखक",
+    "著者",
+    "作者",
+    "作者"
+  ],
+  "Año": [
+    "Year",
+    "Année",
+    "Anno",
+    "वर्ष",
+    "年",
+    "年份",
+    "年份"
+  ],
+  "Editorial": [
+    "Publisher",
+    "Éditeur",
+    "Editore",
+    "प्रकाशक",
+    "出版社",
+    "出版社",
+    "出版社"
+  ],
+  "Etiquetas": [
+    "Tags",
+    "Étiquettes",
+    "Etichette",
+    "टैग",
+    "タグ",
+    "标签",
+    "標籤"
+  ],
+  "Cita": [
+    "Quotation",
+    "Citation",
+    "Citazione",
+    "उद्धरण",
+    "引用",
+    "引文",
+    "引文"
+  ],
+  "Citas": [
+    "Quotations",
+    "Citations",
+    "Citazioni",
+    "उद्धरण",
+    "引用一覧",
+    "引文列表",
+    "引文清單"
+  ],
+  "Nueva cita": [
+    "New quotation",
+    "Nouvelle citation",
+    "Nuova citazione",
+    "नया उद्धरण",
+    "引用を追加",
+    "新增引文",
+    "新增引文"
+  ],
+  "Página o tiempo": [
+    "Page or timestamp",
+    "Page ou minutage",
+    "Pagina o tempo",
+    "पृष्ठ या समय",
+    "ページまたは時刻",
+    "页码或时间",
+    "頁碼或時間"
+  ],
+  "Página": [
+    "Page",
+    "Page",
+    "Pagina",
+    "पृष्ठ",
+    "ページ",
+    "页",
+    "頁"
+  ],
+  "Línea": [
+    "Line",
+    "Ligne",
+    "Riga",
+    "पंक्ति",
+    "行",
+    "行",
+    "行"
+  ],
+  "Añadir archivo": [
+    "Add file",
+    "Ajouter un fichier",
+    "Aggiungi file",
+    "फ़ाइल जोड़ें",
+    "ファイルを追加",
+    "添加文件",
+    "新增檔案"
+  ],
+  "Nueva fuente": [
+    "New source",
+    "Nouvelle source",
+    "Nuova fonte",
+    "नया स्रोत",
+    "出典を追加",
+    "新增来源",
+    "新增來源"
+  ],
+  "Solo esta escena": [
+    "This scene only",
+    "Cette scène uniquement",
+    "Solo questa scena",
+    "केवल यह दृश्य",
+    "このシーンのみ",
+    "仅此场景",
+    "僅此場景"
+  ],
+  "Vincular": [
+    "Link",
+    "Associer",
+    "Collega",
+    "जोड़ें",
+    "関連付け",
+    "关联",
+    "關聯"
+  ],
+  "Desvincular": [
+    "Unlink",
+    "Dissocier",
+    "Scollega",
+    "संबंध हटाएँ",
+    "関連付けを解除",
+    "取消关联",
+    "解除關聯"
+  ],
+  "Escenas": [
+    "Scenes",
+    "Scènes",
+    "Scene",
+    "दृश्य",
+    "シーン",
+    "场景",
+    "場景"
+  ],
+  "Ir a la escena": [
+    "Go to scene",
+    "Aller à la scène",
+    "Vai alla scena",
+    "दृश्य पर जाएँ",
+    "シーンに移動",
+    "前往场景",
+    "前往場景"
+  ],
+  "Editar": [
+    "Edit",
+    "Modifier",
+    "Modifica",
+    "संपादित करें",
+    "編集",
+    "编辑",
+    "編輯"
+  ],
+  "Eliminar": [
+    "Delete",
+    "Supprimer",
+    "Elimina",
+    "हटाएँ",
+    "削除",
+    "删除",
+    "刪除"
+  ],
+  "Mostrar archivo": [
+    "Show file",
+    "Afficher le fichier",
+    "Mostra file",
+    "फ़ाइल दिखाएँ",
+    "ファイルを表示",
+    "显示文件",
+    "顯示檔案"
+  ],
+  "Volumen de audio": [
+    "Volume",
+    "Volume",
+    "Volume",
+    "ध्वनि स्तर",
+    "音量",
+    "音量",
+    "音量"
+  ],
+  "Documentación": [
+    "Research material",
+    "Documentation",
+    "Documentazione",
+    "शोध सामग्री",
+    "資料",
+    "资料",
+    "資料"
+  ],
+  "Referencia inválida.": [
+    "Invalid reference.",
+    "Référence invalide.",
+    "Riferimento non valido.",
+    "अमान्य संदर्भ।",
+    "無効な参照です。",
+    "无效的引用。",
+    "無效的引用。"
+  ],
+  "Cita inválida.": [
+    "Invalid quotation.",
+    "Citation invalide.",
+    "Citazione non valida.",
+    "अमान्य उद्धरण।",
+    "無効な引用です。",
+    "无效的引文。",
+    "無效的引文。"
+  ],
+  "Vista previa no disponible.": [
+    "Preview unavailable.",
+    "Aperçu indisponible.",
+    "Anteprima non disponibile.",
+    "पूर्वावलोकन उपलब्ध नहीं है।",
+    "プレビューできません。",
+    "无法预览。",
+    "無法預覽。"
+  ],
+  "Se quitarán también las citas de esta escena.": [
+    "This scene’s quotations will also be removed.",
+    "Les citations de cette scène seront également supprimées.",
+    "Verranno rimosse anche le citazioni di questa scena.",
+    "इस दृश्य के उद्धरण भी हट जाएँगे।",
+    "このシーンの引用も削除されます。",
+    "此场景的引文也将被移除。",
+    "此場景的引文也將移除。"
+  ],
+  "Añade una referencia a la escena activa.": [
+    "Add a reference to the current scene.",
+    "Ajoutez une référence à la scène active.",
+    "Aggiungi una fonte alla scena attiva.",
+    "सक्रिय दृश्य में संदर्भ जोड़ें।",
+    "現在のシーンに資料を追加してください。",
+    "请为当前场景添加参考资料。",
+    "請為目前場景新增參考資料。"
+  ],
+  "Recurso ausente o modificado. Comprueba WORL-D.media.": [
+    "Missing or modified file. Check WORL-D.media.",
+    "Fichier absent ou modifié. Vérifiez WORL-D.media.",
+    "File mancante o modificato. Controlla WORL-D.media.",
+    "फ़ाइल अनुपलब्ध या बदली गई। WORL-D.media जाँचें।",
+    "ファイルが見つからないか変更されています。WORL-D.media を確認してください。",
+    "文件丢失或已更改。请检查 WORL-D.media。",
+    "檔案遺失或已變更。請檢查 WORL-D.media。"
+  ],
+  "Plan de escritura": [
+    "Writing plan",
+    "Plan d’écriture",
+    "Piano di scrittura",
+    "लेखन योजना",
+    "執筆計画",
+    "写作计划",
+    "寫作計畫"
+  ],
+  "Días de escritura": [
+    "Writing days",
+    "Jours d’écriture",
+    "Giorni di scrittura",
+    "लेखन के दिन",
+    "執筆日",
+    "写作日",
+    "寫作日"
+  ],
+  "Selecciona al menos un día.": [
+    "Select at least one day.",
+    "Sélectionnez au moins un jour.",
+    "Seleziona almeno un giorno.",
+    "कम से कम एक दिन चुनें।",
+    "曜日を選択してください。",
+    "请至少选择一天。",
+    "請至少選擇一天。"
+  ],
+  "Comprueba las cantidades y la fecha.": [
+    "Check the quantities and date.",
+    "Vérifiez les quantités et la date.",
+    "Controlla le quantità e la data.",
+    "संख्या और तारीख जाँचें।",
+    "数値と日付を確認してください。",
+    "请检查数量和日期。",
+    "請檢查數量與日期。"
+  ],
+  "Agenda": [
+    "Schedule",
+    "Agenda",
+    "Agenda",
+    "कार्यसूची",
+    "予定",
+    "日程",
+    "日程"
+  ],
+  "Actividad": [
+    "Activity",
+    "Activité",
+    "Attività",
+    "गतिविधि",
+    "活動",
+    "活动",
+    "活動"
+  ],
+  "Documentos": [
+    "Documents",
+    "Documents",
+    "Documenti",
+    "दस्तावेज़",
+    "文書",
+    "文档",
+    "文件"
+  ],
+  "Solo pendientes": [
+    "Outstanding only",
+    "En attente uniquement",
+    "Solo in sospeso",
+    "केवल शेष",
+    "未達成のみ",
+    "仅未完成",
+    "僅未完成"
+  ],
+  "Palabras del libro": [
+    "Book word count goal",
+    "Objectif de mots du livre",
+    "Obiettivo parole del libro",
+    "पुस्तक का शब्द लक्ष्य",
+    "目標文字・単語数",
+    "全书目标字数",
+    "全書目標字數"
+  ],
+  "Palabras al día": [
+    "Words per day",
+    "Mots par jour",
+    "Parole al giorno",
+    "शब्द प्रति दिन",
+    "1日あたりの単語数",
+    "每日字数",
+    "每日字數"
+  ],
+  "Fecha límite (aaaa-mm-dd)": [
+    "Deadline (yyyy-mm-dd)",
+    "Échéance (aaaa-mm-jj)",
+    "Scadenza (aaaa-mm-gg)",
+    "अंतिम तिथि (yyyy-mm-dd)",
+    "締切 (yyyy-mm-dd)",
+    "截止日期 (yyyy-mm-dd)",
+    "截止日期 (yyyy-mm-dd)"
+  ],
+  "Descansos (aaaa-mm-dd)": [
+    "Days off (yyyy-mm-dd)",
+    "Jours de repos (aaaa-mm-jj)",
+    "Giorni di riposo (aaaa-mm-gg)",
+    "अवकाश (yyyy-mm-dd)",
+    "休み (yyyy-mm-dd)",
+    "休息日 (yyyy-mm-dd)",
+    "休息日 (yyyy-mm-dd)"
+  ],
+  "Sin objetivo": [
+    "No goal",
+    "Sans objectif",
+    "Nessun obiettivo",
+    "लक्ष्य नहीं",
+    "目標未設定",
+    "无目标",
+    "無目標"
+  ],
+  "Objetivo alcanzado": [
+    "Goal reached",
+    "Objectif atteint",
+    "Obiettivo raggiunto",
+    "लक्ष्य पूरा",
+    "目標達成",
+    "已达成目标",
+    "已達成目標"
+  ],
+  "Sin fecha límite": [
+    "No deadline",
+    "Sans échéance",
+    "Nessuna scadenza",
+    "समय सीमा नहीं",
+    "締切なし",
+    "未设截止日期",
+    "未設截止日期"
+  ],
+  "Plazo vencido": [
+    "Overdue",
+    "En retard",
+    "Scadenza superata",
+    "समय सीमा बीत गई",
+    "期限超過",
+    "已逾期",
+    "已逾期"
+  ],
+  "Sin días disponibles": [
+    "No days available",
+    "Aucun jour disponible",
+    "Nessun giorno disponibile",
+    "कोई दिन उपलब्ध नहीं",
+    "執筆日なし",
+    "无可用日期",
+    "無可用日期"
+  ],
+  "palabras por jornada": [
+    "words per writing day",
+    "mots par jour d’écriture",
+    "parole per giorno di scrittura",
+    "शब्द प्रति लेखन दिवस",
+    "語／執筆日",
+    "字／写作日",
+    "字／寫作日"
+  ],
+  "Libro": [
+    "Book",
+    "Livre",
+    "Libro",
+    "पुस्तक",
+    "書籍",
+    "书籍",
+    "書籍"
+  ],
+  "Pendientes": [
+    "Remaining",
+    "Restants",
+    "Rimanenti",
+    "शेष",
+    "残り",
+    "剩余",
+    "剩餘"
+  ],
+  "Fin estimado": [
+    "Estimated finish",
+    "Fin estimée",
+    "Fine prevista",
+    "अनुमानित समाप्ति",
+    "完了予定",
+    "预计完成",
+    "預計完成"
+  ],
+  "Fecha límite": [
+    "Deadline",
+    "Échéance",
+    "Scadenza",
+    "अंतिम तिथि",
+    "締切",
+    "截止日期",
+    "截止日期"
+  ],
+  "Plan": [
+    "Plan",
+    "Plan",
+    "Piano",
+    "योजना",
+    "計画",
+    "计划",
+    "計畫"
+  ],
+  "Acumulado": [
+    "Running total",
+    "Cumul",
+    "Totale progressivo",
+    "संचयी",
+    "累計",
+    "累计",
+    "累計"
+  ],
+  "Fuera de plazo": [
+    "Past deadline",
+    "Hors délai",
+    "Oltre la scadenza",
+    "समय सीमा के बाद",
+    "期限後",
+    "超过期限",
+    "超過期限"
+  ],
+  "Descanso": [
+    "Rest",
+    "Repos",
+    "Riposo",
+    "विश्राम",
+    "休み",
+    "休息",
+    "休息"
+  ],
+  "Hoy": [
+    "Today",
+    "Aujourd’hui",
+    "Oggi",
+    "आज",
+    "今日",
+    "今天",
+    "今天"
+  ],
+  "Días disponibles": [
+    "Available days",
+    "Jours disponibles",
+    "Giorni disponibili",
+    "उपलब्ध दिन",
+    "残りの執筆日",
+    "可用天数",
+    "可用天數"
+  ],
+  "Ritmo observado": [
+    "Observed pace",
+    "Rythme observé",
+    "Ritmo osservato",
+    "वास्तविक गति",
+    "実績ペース",
+    "实际进度",
+    "實際進度"
+  ],
+  "Últimos 28 días completos": [
+    "Last 28 full days",
+    "28 derniers jours complets",
+    "Ultimi 28 giorni completi",
+    "पिछले 28 पूरे दिन",
+    "直近の完了した28日間",
+    "过去28个完整日",
+    "過去28個完整日"
+  ],
+  "Balance neto": [
+    "Net change",
+    "Solde net",
+    "Saldo netto",
+    "शुद्ध बदलाव",
+    "純増減",
+    "净变化",
+    "淨變化"
+  ],
+  "Periodo anterior": [
+    "Previous period",
+    "Période précédente",
+    "Periodo precedente",
+    "पिछली अवधि",
+    "前の期間",
+    "上一周期",
+    "上一週期"
+  ],
+  "Días con escritura": [
+    "Days with edits",
+    "Jours de rédaction",
+    "Giorni di scrittura",
+    "लेखन वाले दिन",
+    "執筆した日",
+    "写作天数",
+    "寫作天數"
+  ],
+  "Racha": [
+    "Streak",
+    "Série",
+    "Serie",
+    "लगातार दिन",
+    "連続日数",
+    "连续天数",
+    "連續天數"
+  ],
+  "Tiempo registrado": [
+    "Recorded time",
+    "Temps enregistré",
+    "Tempo registrato",
+    "दर्ज समय",
+    "記録時間",
+    "记录时间",
+    "記錄時間"
+  ],
+  "Añadidas": [
+    "Added",
+    "Ajoutés",
+    "Aggiunte",
+    "जोड़े गए",
+    "追加",
+    "新增",
+    "新增"
+  ],
+  "Retiradas": [
+    "Removed",
+    "Supprimés",
+    "Rimosse",
+    "हटाए गए",
+    "削除",
+    "删除",
+    "刪除"
+  ],
+  "Objetivo diario": [
+    "Daily goal",
+    "Objectif quotidien",
+    "Obiettivo giornaliero",
+    "दैनिक लक्ष्य",
+    "1日の目標",
+    "每日目标",
+    "每日目標"
+  ],
+  "Trama": [
+    "Plot",
+    "Intrigue",
+    "Trama",
+    "कथानक",
+    "プロット",
+    "情节",
+    "情節"
+  ],
+  "Doble clic para abrir": [
+    "Double-click to open",
+    "Double-cliquez pour ouvrir",
+    "Doppio clic per aprire",
+    "खोलने के लिए डबल क्लिक करें",
+    "ダブルクリックで開く",
+    "双击打开",
+    "按兩下開啟"
+  ],
+  "Diseñador editorial": [
+    "Publication designer",
+    "Conception éditoriale",
+    "Progettazione editoriale",
+    "प्रकाशन डिज़ाइनर",
+    "出版デザイナー",
+    "出版设计器",
+    "出版設計工具"
+  ],
+  "Glosario": [
+    "Glossary",
+    "Glossaire",
+    "Glossario",
+    "शब्दावली",
+    "用語集",
+    "术语表",
+    "術語表"
+  ],
+  "Revisa las plantillas de títulos.": [
+    "Check the title templates.",
+    "Vérifiez les modèles de titres.",
+    "Controlla i modelli dei titoli.",
+    "शीर्षक के टेम्पलेट जाँचें।",
+    "タイトルのテンプレートを確認してください。",
+    "请检查标题模板。",
+    "請檢查標題範本。"
+  ],
+  "Selección inválida.": [
+    "Invalid selection.",
+    "Sélection incorrecte.",
+    "Selezione non valida.",
+    "चयन अमान्य है।",
+    "選択が無効です。",
+    "选择无效。",
+    "選取無效。"
+  ],
+  "Crea una ficha en Universo para definir un término.": [
+    "Create a Universe entry to define a term.",
+    "Créez une fiche dans Univers pour définir un terme.",
+    "Crea una scheda in Universo per definire un termine.",
+    "शब्द की परिभाषा के लिए जगत में प्रविष्टि बनाएँ।",
+    "用語を定義するには世界設定で項目を作成します。",
+    "请先在世界设定中创建条目来定义术语。",
+    "請先在世界設定中建立項目來定義術語。"
+  ],
+  "Definición pública": [
+    "Public definition",
+    "Définition publique",
+    "Definizione pubblica",
+    "सार्वजनिक परिभाषा",
+    "公開用の定義",
+    "公开定义",
+    "公開定義"
+  ],
+  "Centrar títulos": [
+    "Center headings",
+    "Centrer les titres",
+    "Centra i titoli",
+    "शीर्षक बीच में रखें",
+    "見出しを中央揃え",
+    "标题居中",
+    "標題置中"
+  ],
+  "Recordar el diseño en esta obra": [
+    "Remember layout for this book",
+    "Mémoriser la mise en page pour ce livre",
+    "Ricorda il layout per questo libro",
+    "इस पुस्तक के लिए लेआउट याद रखें",
+    "この作品のレイアウトを保存",
+    "记住本书的版式",
+    "記住本書的版面配置"
+  ],
+  "Separar volúmenes con su título": [
+    "Add a heading before each volume",
+    "Ajouter un titre avant chaque tome",
+    "Inserisci il titolo prima di ogni volume",
+    "हर खंड से पहले शीर्षक जोड़ें",
+    "各巻の前に巻名を挿入",
+    "在每卷前插入卷名",
+    "在每卷前插入卷名"
+  ],
+  "Reiniciar la numeración en cada obra": [
+    "Restart numbering for each book",
+    "Recommencer la numérotation à chaque livre",
+    "Ricomincia la numerazione per ogni libro",
+    "हर पुस्तक से क्रमांक फिर शुरू करें",
+    "作品ごとに番号を振り直す",
+    "每部作品重新编号",
+    "每部作品重新編號"
+  ],
+  "Volumen": [
+    "Volume",
+    "Tome",
+    "Volume",
+    "खंड",
+    "巻",
+    "卷",
+    "卷"
+  ],
+  "Aplicar plantilla": [
+    "Apply template",
+    "Appliquer le modèle",
+    "Applica modello",
+    "टेम्पलेट लागू करें",
+    "テンプレートを適用",
+    "应用模板",
+    "套用範本"
+  ],
+  "Plantilla": [
+    "Template",
+    "Modèle",
+    "Modello",
+    "टेम्पलेट",
+    "テンプレート",
+    "模板",
+    "範本"
+  ],
+  "Configurar página…": [
+    "Page setup…",
+    "Mise en page…",
+    "Imposta pagina…",
+    "पृष्ठ सेटिंग…",
+    "ページ設定…",
+    "页面设置…",
+    "頁面設定…"
+  ],
+  "Tamaño de títulos (pt)": [
+    "Heading size (pt)",
+    "Taille des titres (pt)",
+    "Dimensione dei titoli (pt)",
+    "शीर्षक का आकार (pt)",
+    "見出しサイズ (pt)",
+    "标题字号 (磅)",
+    "標題字級 (點)"
+  ],
+  "Actualizar vista previa": [
+    "Refresh preview",
+    "Actualiser l’aperçu",
+    "Aggiorna anteprima",
+    "पूर्वावलोकन अपडेट करें",
+    "プレビューを更新",
+    "更新预览",
+    "更新預覽"
+  ],
+  "Títulos y numeración": [
+    "Headings and numbering",
+    "Titres et numérotation",
+    "Titoli e numerazione",
+    "शीर्षक और क्रमांक",
+    "見出しと番号",
+    "标题与编号",
+    "標題與編號"
+  ],
+  "{title} título · {book} obra · {n} número · {volume} volumen": [
+    "{title} title · {book} book · {n} number · {volume} volume",
+    "{title} titre · {book} livre · {n} numéro · {volume} tome",
+    "{title} titolo · {book} libro · {n} numero · {volume} volume",
+    "{title} शीर्षक · {book} पुस्तक · {n} क्रमांक · {volume} खंड",
+    "{title} タイトル · {book} 作品 · {n} 番号 · {volume} 巻",
+    "{title} 标题 · {book} 作品 · {n} 编号 · {volume} 卷号",
+    "{title} 標題 · {book} 作品 · {n} 編號 · {volume} 卷號"
+  ],
+  "Se respeta el perfil de publicación de cada obra.": [
+    "Each book uses its publication profile.",
+    "Le profil de publication de chaque livre est respecté.",
+    "Ogni libro usa il proprio profilo di pubblicazione.",
+    "हर पुस्तक की प्रकाशन प्रोफ़ाइल लागू है।",
+    "各作品の出版設定が適用されます。",
+    "每本书使用各自的出版配置。",
+    "每本書使用各自的出版設定。"
+  ],
+  "Solo se publican las definiciones marcadas. Edítalas desde Glosario en el menú Archivo.": [
+    "Only checked definitions are published. Edit them in File → Glossary.",
+    "Seules les définitions cochées sont publiées. Modifiez-les dans Fichier → Glossaire.",
+    "Si pubblicano solo le definizioni selezionate. Modificale in File → Glossario.",
+    "केवल चुनी परिभाषाएँ प्रकाशित होंगी। फ़ाइल → शब्दावली में संपादित करें।",
+    "選択した定義だけが公開されます。ファイル → 用語集で編集できます。",
+    "仅发布勾选的定义。请在文件 → 术语表中编辑。",
+    "僅發佈勾選的定義。請在檔案 → 術語表中編輯。"
+  ],
+  "Word y PDF usan la página definida. EPUB y Kindle adaptan el texto. Final Draft usa formato de guion.": [
+    "Word and PDF use your page settings. EPUB and Kindle reflow text. Final Draft uses screenplay formatting.",
+    "Word et PDF utilisent votre mise en page. EPUB et Kindle adaptent le texte. Final Draft utilise le format scénario.",
+    "Word e PDF usano le impostazioni di pagina. EPUB e Kindle adattano il testo. Final Draft usa il formato sceneggiatura.",
+    "Word और PDF में पृष्ठ सेटिंग लागू हैं। EPUB और Kindle में पाठ अनुकूलित होता है। Final Draft में पटकथा प्रारूप है।",
+    "Word と PDF はページ設定を使用し、EPUB と Kindle は画面に合わせます。Final Draft は脚本形式です。",
+    "Word 和 PDF 使用页面设置。EPUB 和 Kindle 自动重排。Final Draft 使用剧本格式。",
+    "Word 和 PDF 使用頁面設定。EPUB 和 Kindle 自動重排。Final Draft 使用劇本格式。"
+  ],
+  "Diseñador editorial…": [
+    "Publication designer…",
+    "Conception éditoriale…",
+    "Progettazione editoriale…",
+    "प्रकाशन डिज़ाइनर…",
+    "出版デザイナー…",
+    "出版设计器…",
+    "出版設計工具…"
+  ],
+  "Glosario…": [
+    "Glossary…",
+    "Glossaire…",
+    "Glossario…",
+    "शब्दावली…",
+    "用語集…",
+    "术语表…",
+    "術語表…"
+  ],
+  "Escenas en Word": [
+    "Scenes in Word",
+    "Scènes dans Word",
+    "Scene in Word",
+    "Word में दृश्य",
+    "Word のシーン",
+    "Word 场景",
+    "Word 場景"
+  ],
+  "Título y salto": [
+    "Heading and page break",
+    "Titre et saut de page",
+    "Titolo e salto pagina",
+    "शीर्षक और पृष्ठ विराम",
+    "見出しと改ページ",
+    "标题和分页",
+    "標題與分頁"
+  ],
+  "Separador": [
+    "Separator",
+    "Séparateur",
+    "Separatore",
+    "विभाजक",
+    "区切り",
+    "分隔符",
+    "分隔符"
   ]
 }

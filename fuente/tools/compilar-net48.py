@@ -17,8 +17,8 @@ def main():
     assemblies = (
         "mscorlib", "System", "System.Core", "System.Drawing", "System.Windows.Forms",
         "System.Web.Extensions", "System.Xml", "System.Xml.Linq", "System.IO.Compression",
-        "System.IO.Compression.FileSystem", "WindowsBase", "PresentationCore",
-        "PresentationFramework", "System.Xaml",
+        "WindowsBase", "PresentationCore",
+        "PresentationFramework", "WindowsFormsIntegration", "System.Xaml",
     )
     references = [args.references.resolve() / (name + ".dll") for name in assemblies]
     missing = [str(path) for path in references if not path.is_file()]
